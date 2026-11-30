@@ -1,5 +1,8 @@
-## gDRutils 1.13.6 - 2026-11-26
+## gDRutils 1.13.7 - 2026-11-30
 * fix `loop(use_batch = TRUE)` to process the last batch when it is shorter than `batch_size`
+
+## gDRutils 1.13.6 - 2026-11-26
+* fix `merge_SE()` to stop when a `fit_source` comes from another function or solver of the same package
 
 ## gDRutils 1.13.5 - 2026-11-24
 * add `merge_compatibility()`, a report of what the inputs of `merge_SE()` have in common and where they differ
