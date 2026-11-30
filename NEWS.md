@@ -1,6 +1,10 @@
-## gDRutils 1.13.7 - 2026-11-30
+## gDRutils 1.13.8 - 2026-11-30
 * fix `get_env_identifiers(simplify = FALSE)` returning an empty list instead of every identifier when no key is given
 * fix `set_env_identifier()` deleting the identifier when given `NULL`; it now stops on `NULL` or an empty vector
+
+## gDRutils 1.13.7 - 2026-11-30
+* fix `merge_SE()` and `merge_assay()` for inputs without a name, now named by their position
+* fix `merge_SE()` to keep the identifiers it was built with in the metadata
 
 ## gDRutils 1.13.6 - 2026-11-26
 * fix `merge_SE()` to stop when a `fit_source` comes from another function or solver of the same package
