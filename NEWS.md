@@ -1,3 +1,6 @@
+## gDRutils 1.13.9 - 2026-11-30
+* fix the MAE JSON schema to accept time-course experiments
+
 ## gDRutils 1.13.8 - 2026-11-30
 * fix `get_env_identifiers(simplify = FALSE)` returning an empty list instead of every identifier when no key is given
 * fix `set_env_identifier()` deleting the identifier when given `NULL`; it now stops on `NULL` or an empty vector
