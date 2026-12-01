@@ -46,6 +46,14 @@
 - [`merge_assay()`](https://gdrplatform.github.io/gDRstyle/reference/merge_assay.md)
   : Merge assay data
 
+- [`merge_compatibility()`](https://gdrplatform.github.io/gDRstyle/reference/merge_compatibility.md)
+  [`print(`*`<merge_compatibility>`*`)`](https://gdrplatform.github.io/gDRstyle/reference/merge_compatibility.md)
+  :
+
+  Compare the SummarizedExperiments that
+  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  would combine
+
 - [`merge_metadata()`](https://gdrplatform.github.io/gDRstyle/reference/merge_metadata.md)
   : Merge metadata
 

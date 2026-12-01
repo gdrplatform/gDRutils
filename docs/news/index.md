@@ -1,5 +1,59 @@
 # Changelog
 
+## gDRutils 1.13.10 - 2026-12-01
+
+- fix `loop(use_batch = TRUE)` to process the last batch when it is
+  shorter than `batch_size`
+
+## gDRutils 1.13.9 - 2026-11-30
+
+- fix the MAE JSON schema to accept time-course experiments
+
+## gDRutils 1.13.8 - 2026-11-30
+
+- fix `get_env_identifiers(simplify = FALSE)` returning an empty list
+  instead of every identifier when no key is given
+- fix
+  [`set_env_identifier()`](https://gdrplatform.github.io/gDRstyle/reference/identifiers.md)
+  deleting the identifier when given `NULL`; it now stops on `NULL` or
+  an empty vector
+
+## gDRutils 1.13.7 - 2026-11-30
+
+- fix
+  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  and
+  [`merge_assay()`](https://gdrplatform.github.io/gDRstyle/reference/merge_assay.md)
+  for inputs without a name, now named by their position
+- fix
+  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  to keep the identifiers it was built with in the metadata
+
+## gDRutils 1.13.6 - 2026-11-26
+
+- fix
+  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  to stop when a `fit_source` comes from another function or solver of
+  the same package
+
+## gDRutils 1.13.5 - 2026-11-24
+
+- add
+  [`merge_compatibility()`](https://gdrplatform.github.io/gDRstyle/reference/merge_compatibility.md),
+  a report of what the inputs of
+  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  have in common and where they differ
+- change
+  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  to rename identifiers to the first input’s and keep every input’s
+  provenance in `provenance$sources`
+- change
+  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  and
+  [`merge_MAE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_MAE.md)
+  to stop on a `fit_source` fitted differently, unless
+  `allow_mismatch = TRUE`
+
 ## gDRutils 1.13.4 - 2026-11-24
 
 - add a `fit_id` column (hash of fit source, function, settings) and

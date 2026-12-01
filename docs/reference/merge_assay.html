@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,8 @@
 <span>  <span class="va">SElist</span>,</span>
 <span>  <span class="va">assay_name</span>,</span>
 <span>  additional_col_name <span class="op">=</span> <span class="st">"data_source"</span>,</span>
-<span>  discard_keys <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  discard_keys <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  target_identifiers <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -53,7 +54,8 @@
 
 
 <dl><dt id="arg-selist">SElist<a class="anchor" aria-label="anchor" href="#arg-selist"></a></dt>
-<dd><p>named list of Summarized Experiments</p></dd>
+<dd><p>named list of Summarized Experiments; an input without a name is
+named by its position</p></dd>
 
 
 <dt id="arg-assay-name">assay_name<a class="anchor" aria-label="anchor" href="#arg-assay-name"></a></dt>
@@ -69,6 +71,12 @@ that can arise from multiple projects</p></dd>
 <dt id="arg-discard-keys">discard_keys<a class="anchor" aria-label="anchor" href="#arg-discard-keys"></a></dt>
 <dd><p>character vector of string that will be discarded
 during creating BumpyMatrix object</p></dd>
+
+
+<dt id="arg-target-identifiers">target_identifiers<a class="anchor" aria-label="anchor" href="#arg-target-identifiers"></a></dt>
+<dd><p>named list of identifiers that name the columns of the
+result; the columns of an input that names them otherwise are renamed. <code>NULL</code>
+takes the identifiers of the first input.</p></dd>
 
 </dl></div>
     <div class="section level2">

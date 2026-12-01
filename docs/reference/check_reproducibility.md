@@ -69,10 +69,10 @@ se <- apply_fit(
 check_reproducibility(se)
 #>          assay fit_source       fit_id reproducible n_rows
 #>         <char>     <char>       <char>       <lgcl>  <int>
-#> 1:     Metrics        gDR          gDR        FALSE    200
+#> 1:     Metrics        gDR 7207b9e81092        FALSE    200
 #> 2: custom_hill       hill 74e28759241a         TRUE    200
-#>                                                                                                                                                                                                                    detail
-#>                                                                                                                                                                                                                    <char>
-#> 1: Column 'ec50': Mean relative difference: 2.838961e-07; gDRutils::fit_drug_response_metrics was recorded with version 1.11.22 but 1.13.4 is installed; results may differ; the fit now has fit_id 7207b9e81092, not gDR
-#> 2:                                                                                                                                                                                                          results match
+#>                                                                                                                                                                      detail
+#>                                                                                                                                                                      <char>
+#> 1: Column 'ec50': Mean relative difference: 2.688453e-07; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.10 is installed; results may differ
+#> 2:                                                                                                                                                            results match
 ```

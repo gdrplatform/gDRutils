@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,8 @@
 <span>  <span class="va">SElist</span>,</span>
 <span>  additional_col_name <span class="op">=</span> <span class="st">"data_source"</span>,</span>
 <span>  discard_keys <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"normalization_type"</span>, <span class="st">"fit_source"</span>, <span class="st">"record_id"</span>, <span class="st">"isDay0"</span>, <span class="st">"swap_sa"</span>,</span>
-<span>    <span class="st">"control_type"</span>, <span class="st">"iso_level"</span>, <span class="st">"conc_1"</span>, <span class="st">"conc_2"</span><span class="op">)</span></span>
+<span>    <span class="st">"control_type"</span>, <span class="st">"iso_level"</span>, <span class="st">"conc_1"</span>, <span class="st">"conc_2"</span><span class="op">)</span>,</span>
+<span>  allow_mismatch <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -53,7 +54,8 @@
 
 
 <dl><dt id="arg-selist">SElist<a class="anchor" aria-label="anchor" href="#arg-selist"></a></dt>
-<dd><p>named list of Summarized Experiments</p></dd>
+<dd><p>named list of Summarized Experiments; an input without a name is
+named by its position</p></dd>
 
 
 <dt id="arg-additional-col-name">additional_col_name<a class="anchor" aria-label="anchor" href="#arg-additional-col-name"></a></dt>
@@ -66,10 +68,27 @@ that can arise from multiple projects</p></dd>
 <dd><p>character vector of string that will be discarded
 during creating BumpyMatrix object</p></dd>
 
+
+<dt id="arg-allow-mismatch">allow_mismatch<a class="anchor" aria-label="anchor" href="#arg-allow-mismatch"></a></dt>
+<dd><p>logical; merge even when the inputs contradict each other,
+i.e. the same <code>fit_source</code> was produced by different fits in different
+inputs. A warning then lists the contradictions. See <code><a href="merge_compatibility.html">merge_compatibility</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>merged SummarizedExperiment object</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The inputs are first compared with <code><a href="merge_compatibility.html">merge_compatibility</a></code>; the report
+is kept in <code>metadata(se)$merge_report</code>. The identifiers of the first input are
+the identifiers of the result: a column another input names differently (e.g. its
+<code>drug</code> column) is renamed to the first input's before the inputs are stacked.
+The session identifiers are not changed. The provenance of every input, with its
+identifiers, fit parameters and package versions, is kept under
+<code>metadata(se)$provenance$sources</code>, named as in <code>SElist</code>; an input without
+provenance is listed there with <code>recorded = FALSE</code>.</p>
     </div>
 
     <div class="section level2">
@@ -78,7 +97,7 @@ during creating BumpyMatrix object</p></dd>
 <span class="r-in"><span><span class="fu">merge_SE</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>se1 <span class="op">=</span> <span class="va">se1</span>, se2 <span class="op">=</span> <span class="va">se1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> class: SummarizedExperiment </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> dim: 10 10 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> metadata(6): experiment_metadata Keys ... .internal identifiers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> metadata(7): experiment_metadata Keys ... identifiers merge_report</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> assays(5): RawTreated Controls Normalized Averaged Metrics</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> rownames(10): G00002_drug_002_moa_A_72 G00003_drug_003_moa_A_72 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   G00010_drug_010_moa_A_72 G00011_drug_011_moa_B_72</span>

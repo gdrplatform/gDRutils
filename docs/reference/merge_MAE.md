@@ -10,6 +10,7 @@ merge_MAE(
   additional_col_name = "data_source",
   discard_keys = c("normalization_type", "fit_source", "record_id", "isDay0", "swap_sa",
     "control_type", "iso_level", "conc_1", "conc_2"),
+  allow_mismatch = FALSE,
   title = NULL,
   description = NULL,
   source_name = NULL,
@@ -33,6 +34,13 @@ merge_MAE(
 
   Character vector of strings that will be discarded during creating
   BumpyMatrix object.
+
+- allow_mismatch:
+
+  Logical; merge even when the inputs contradict each other, i.e. the
+  same `fit_source` was produced by different fits (see
+  [`merge_compatibility`](https://gdrplatform.github.io/gDRstyle/reference/merge_compatibility.md)).
+  A warning then lists the contradictions.
 
 - title:
 

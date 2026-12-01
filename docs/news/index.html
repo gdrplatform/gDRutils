@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,37 @@
       <small>Source: <a href="https://github.com/gdrplatform/gDRutils/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.10" id="gdrutils-11310---2026-12-01">gDRutils 1.13.10 - 2026-12-01<a class="anchor" aria-label="anchor" href="#gdrutils-11310---2026-12-01"></a></h2>
+<ul><li>fix <code>loop(use_batch = TRUE)</code> to process the last batch when it is shorter than <code>batch_size</code>
+</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.9" id="gdrutils-1139---2026-11-30">gDRutils 1.13.9 - 2026-11-30<a class="anchor" aria-label="anchor" href="#gdrutils-1139---2026-11-30"></a></h2>
+<ul><li>fix the MAE JSON schema to accept time-course experiments</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.8" id="gdrutils-1138---2026-11-30">gDRutils 1.13.8 - 2026-11-30<a class="anchor" aria-label="anchor" href="#gdrutils-1138---2026-11-30"></a></h2>
+<ul><li>fix <code>get_env_identifiers(simplify = FALSE)</code> returning an empty list instead of every identifier when no key is given</li>
+<li>fix <code><a href="../reference/identifiers.html">set_env_identifier()</a></code> deleting the identifier when given <code>NULL</code>; it now stops on <code>NULL</code> or an empty vector</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.7" id="gdrutils-1137---2026-11-30">gDRutils 1.13.7 - 2026-11-30<a class="anchor" aria-label="anchor" href="#gdrutils-1137---2026-11-30"></a></h2>
+<ul><li>fix <code><a href="../reference/merge_SE.html">merge_SE()</a></code> and <code><a href="../reference/merge_assay.html">merge_assay()</a></code> for inputs without a name, now named by their position</li>
+<li>fix <code><a href="../reference/merge_SE.html">merge_SE()</a></code> to keep the identifiers it was built with in the metadata</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.6" id="gdrutils-1136---2026-11-26">gDRutils 1.13.6 - 2026-11-26<a class="anchor" aria-label="anchor" href="#gdrutils-1136---2026-11-26"></a></h2>
+<ul><li>fix <code><a href="../reference/merge_SE.html">merge_SE()</a></code> to stop when a <code>fit_source</code> comes from another function or solver of the same package</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.5" id="gdrutils-1135---2026-11-24">gDRutils 1.13.5 - 2026-11-24<a class="anchor" aria-label="anchor" href="#gdrutils-1135---2026-11-24"></a></h2>
+<ul><li>add <code><a href="../reference/merge_compatibility.html">merge_compatibility()</a></code>, a report of what the inputs of <code><a href="../reference/merge_SE.html">merge_SE()</a></code> have in common and where they differ</li>
+<li>change <code><a href="../reference/merge_SE.html">merge_SE()</a></code> to rename identifiers to the first input’s and keep every input’s provenance in <code>provenance$sources</code>
+</li>
+<li>change <code><a href="../reference/merge_SE.html">merge_SE()</a></code> and <code><a href="../reference/merge_MAE.html">merge_MAE()</a></code> to stop on a <code>fit_source</code> fitted differently, unless <code>allow_mismatch = TRUE</code>
+</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.13.4" id="gdrutils-1134---2026-11-24">gDRutils 1.13.4 - 2026-11-24<a class="anchor" aria-label="anchor" href="#gdrutils-1134---2026-11-24"></a></h2>
 <ul><li>add a <code>fit_id</code> column (hash of fit source, function, settings) and <code><a href="../reference/fit_provenance.html">get_fit_recipe()</a></code>; wide tables widen it</li>

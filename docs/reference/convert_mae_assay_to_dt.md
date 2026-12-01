@@ -140,30 +140,30 @@ convert_mae_assay_to_dt(mae, "Metrics")
 #> 198: 0.0018424204 5.718652e-11     1  0.09235428 DRC3pHillFitModelFixS0
 #> 199: 0.0064842414 7.403286e-11     1 -0.73401896 DRC3pHillFitModelFixS0
 #> 200: 0.0018446214 8.773134e-11     1  0.09662172 DRC3pHillFitModelFixS0
-#>      fit_source Gnumber DrugName drug_moa Duration    clid CellLineName
-#>          <char>  <char>   <char>   <char>    <num>  <char>       <char>
-#>   1:        gDR  G00002 drug_002    moa_A       72 CL00011  cellline_BA
-#>   2:        gDR  G00002 drug_002    moa_A       72 CL00011  cellline_BA
-#>   3:        gDR  G00003 drug_003    moa_A       72 CL00011  cellline_BA
-#>   4:        gDR  G00003 drug_003    moa_A       72 CL00011  cellline_BA
-#>   5:        gDR  G00004 drug_004    moa_A       72 CL00011  cellline_BA
-#>  ---                                                                   
-#> 196:        gDR  G00009 drug_009    moa_A       72 CL00020  cellline_KB
-#> 197:        gDR  G00010 drug_010    moa_A       72 CL00020  cellline_KB
-#> 198:        gDR  G00010 drug_010    moa_A       72 CL00020  cellline_KB
-#> 199:        gDR  G00011 drug_011    moa_B       72 CL00020  cellline_KB
-#> 200:        gDR  G00011 drug_011    moa_B       72 CL00020  cellline_KB
-#>        Tissue ReferenceDivisionTime
-#>        <char>                 <num>
-#>   1: tissue_x                    26
-#>   2: tissue_x                    26
-#>   3: tissue_x                    26
-#>   4: tissue_x                    26
-#>   5: tissue_x                    26
-#>  ---                               
-#> 196: tissue_z                    62
-#> 197: tissue_z                    62
-#> 198: tissue_z                    62
-#> 199: tissue_z                    62
-#> 200: tissue_z                    62
+#>      fit_message fit_source       fit_id Gnumber DrugName drug_moa Duration
+#>           <char>     <char>       <char>  <char>   <char>   <char>    <num>
+#>   1:                    gDR 7207b9e81092  G00002 drug_002    moa_A       72
+#>   2:                    gDR 7207b9e81092  G00002 drug_002    moa_A       72
+#>   3:                    gDR 7207b9e81092  G00003 drug_003    moa_A       72
+#>   4:                    gDR 7207b9e81092  G00003 drug_003    moa_A       72
+#>   5:                    gDR 7207b9e81092  G00004 drug_004    moa_A       72
+#>  ---                                                                       
+#> 196:                    gDR 7207b9e81092  G00009 drug_009    moa_A       72
+#> 197:                    gDR 7207b9e81092  G00010 drug_010    moa_A       72
+#> 198:                    gDR 7207b9e81092  G00010 drug_010    moa_A       72
+#> 199:                    gDR 7207b9e81092  G00011 drug_011    moa_B       72
+#> 200:                    gDR 7207b9e81092  G00011 drug_011    moa_B       72
+#>         clid CellLineName   Tissue ReferenceDivisionTime
+#>       <char>       <char>   <char>                 <num>
+#>   1: CL00011  cellline_BA tissue_x                    26
+#>   2: CL00011  cellline_BA tissue_x                    26
+#>   3: CL00011  cellline_BA tissue_x                    26
+#>   4: CL00011  cellline_BA tissue_x                    26
+#>   5: CL00011  cellline_BA tissue_x                    26
+#>  ---                                                    
+#> 196: CL00020  cellline_KB tissue_z                    62
+#> 197: CL00020  cellline_KB tissue_z                    62
+#> 198: CL00020  cellline_KB tissue_z                    62
+#> 199: CL00020  cellline_KB tissue_z                    62
+#> 200: CL00020  cellline_KB tissue_z                    62
 ```

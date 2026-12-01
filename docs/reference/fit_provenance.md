@@ -117,19 +117,19 @@ se <- apply_fit(
 summarize_fit_provenance(se)
 #>          assay fit_source       fit_id
 #>         <char>     <char>       <char>
-#> 1:     Metrics        gDR          gDR
+#> 1:     Metrics        gDR 7207b9e81092
 #> 2: custom_hill hill_loose 619a8233dc7f
 #>                                               fn solver
 #>                                           <char> <char>
-#> 1: gDRutils::fit_drug_response_metrics (1.11.22)   <NA>
-#> 2:  gDRutils::fit_drug_response_metrics (1.13.4)    drc
+#> 1:  gDRutils::fit_drug_response_metrics (1.13.4)    drc
+#> 2: gDRutils::fit_drug_response_metrics (1.13.10)    drc
 #>                                                                                                        fit_args
 #>                                                                                                          <char>
 #> 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1
 #> 2:                                                                                                pcutoff = 0.1
 #>                                                                                                          model
 #>                                                                                                         <char>
-#> 1:                                           3-parameter log-logistic (drc::LL.3u), upper asymptote fixed at 1
+#> 1: 3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)
 #> 2: 3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)
 get_fit_provenance(se, "custom_hill", "hill_loose")$fit_args
 #> $pcutoff

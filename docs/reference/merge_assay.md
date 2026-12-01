@@ -9,7 +9,8 @@ merge_assay(
   SElist,
   assay_name,
   additional_col_name = "data_source",
-  discard_keys = NULL
+  discard_keys = NULL,
+  target_identifiers = NULL
 )
 ```
 
@@ -17,7 +18,8 @@ merge_assay(
 
 - SElist:
 
-  named list of Summarized Experiments
+  named list of Summarized Experiments; an input without a name is named
+  by its position
 
 - assay_name:
 
@@ -33,6 +35,12 @@ merge_assay(
 
   character vector of string that will be discarded during creating
   BumpyMatrix object
+
+- target_identifiers:
+
+  named list of identifiers that name the columns of the result; the
+  columns of an input that names them otherwise are renamed. `NULL`
+  takes the identifiers of the first input.
 
 ## Value
 

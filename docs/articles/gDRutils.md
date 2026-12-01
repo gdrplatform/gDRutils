@@ -126,36 +126,36 @@ head(mdt, 3)
 #> 1: G00004_drug_004_moa_A_G00021_drug_021_moa_D_72
 #> 2: G00004_drug_004_moa_A_G00021_drug_021_moa_D_72
 #> 3: G00004_drug_004_moa_A_G00021_drug_021_moa_D_72
-#>                                cId     x_mean    x_AOC x_AOC_range        xc50
-#>                             <char>      <num>    <num>       <num>       <num>
-#> 1: CL00016_cellline_GB_tissue_y_46 -0.3662448 1.366245    1.612468 0.002839358
-#> 2: CL00016_cellline_GB_tissue_y_46 -0.3662448 1.366245    1.612468 0.002839358
-#> 3: CL00016_cellline_GB_tissue_y_46 -0.3662448 1.366245    1.612468 0.002839358
-#>      x_max        ec50      x_inf   x_0        h        r2      p_value
-#>      <num>       <num>      <num> <num>    <num>     <num>        <num>
-#> 1: -0.7046 0.004155247 -0.6702389     1 2.233111 0.9971451 2.326869e-08
-#> 2: -0.7046 0.004155247 -0.6702389     1 2.233111 0.9971451 2.326869e-08
-#> 3: -0.7046 0.004155247 -0.6702389     1 2.233111 0.9971451 2.326869e-08
-#>            rss maxlog10Concentration N_conc x_sd_avg               fit_type
-#>          <num>                 <num>  <int>    <num>                 <char>
-#> 1: 0.007949021             0.4996871      8        0 DRC3pHillFitModelFixS0
-#> 2: 0.007949021             0.4996871      8        0 DRC3pHillFitModelFixS0
-#> 3: 0.007949021             0.4996871      8        0 DRC3pHillFitModelFixS0
-#>    normalization_type fit_source cotrt_value ratio dilution_drug Gnumber
-#>                <char>     <char>       <num> <num>        <char>  <char>
-#> 1:                 GR        gDR     0.00100    NA        drug_1  G00004
-#> 2:                 GR        gDR     0.00316    NA        drug_1  G00004
-#> 3:                 GR        gDR     0.01000    NA        drug_1  G00004
-#>    DrugName drug_moa Gnumber_2 DrugName_2 drug_moa_2 Duration    clid
-#>      <char>   <char>    <char>     <char>     <char>    <num>  <char>
-#> 1: drug_004    moa_A    G00021   drug_021      moa_D       72 CL00016
-#> 2: drug_004    moa_A    G00021   drug_021      moa_D       72 CL00016
-#> 3: drug_004    moa_A    G00021   drug_021      moa_D       72 CL00016
-#>    CellLineName   Tissue ReferenceDivisionTime
-#>          <char>   <char>                 <num>
-#> 1:  cellline_GB tissue_y                    46
-#> 2:  cellline_GB tissue_y                    46
-#> 3:  cellline_GB tissue_y                    46
+#>                                cId normalization_type     x_mean    x_AOC
+#>                             <char>             <char>      <num>    <num>
+#> 1: CL00016_cellline_GB_tissue_y_46                 GR -0.3662448 1.366245
+#> 2: CL00016_cellline_GB_tissue_y_46                 GR -0.3662448 1.366245
+#> 3: CL00016_cellline_GB_tissue_y_46                 GR -0.3662448 1.366245
+#>    x_AOC_range   x_max x_sd_avg N_conc maxlog10Concentration        ec50
+#>          <num>   <num>    <num>  <int>                 <num>       <num>
+#> 1:    1.612468 -0.7046        0      8             0.4996871 0.004155247
+#> 2:    1.612468 -0.7046        0      8             0.4996871 0.004155247
+#> 3:    1.612468 -0.7046        0      8             0.4996871 0.004155247
+#>           xc50        h        r2         rss      p_value   x_0      x_inf
+#>          <num>    <num>     <num>       <num>        <num> <num>      <num>
+#> 1: 0.002839358 2.233111 0.9971451 0.007949021 2.326869e-08     1 -0.6702389
+#> 2: 0.002839358 2.233111 0.9971451 0.007949021 2.326869e-08     1 -0.6702389
+#> 3: 0.002839358 2.233111 0.9971451 0.007949021 2.326869e-08     1 -0.6702389
+#>                  fit_type fit_message fit_source cotrt_value ratio
+#>                    <char>      <char>     <char>       <num> <num>
+#> 1: DRC3pHillFitModelFixS0                    gDR     0.00100    NA
+#> 2: DRC3pHillFitModelFixS0                    gDR     0.00316    NA
+#> 3: DRC3pHillFitModelFixS0                    gDR     0.01000    NA
+#>    dilution_drug Gnumber DrugName drug_moa Gnumber_2 DrugName_2 drug_moa_2
+#>           <char>  <char>   <char>   <char>    <char>     <char>     <char>
+#> 1:        drug_1  G00004 drug_004    moa_A    G00021   drug_021      moa_D
+#> 2:        drug_1  G00004 drug_004    moa_A    G00021   drug_021      moa_D
+#> 3:        drug_1  G00004 drug_004    moa_A    G00021   drug_021      moa_D
+#>    Duration    clid CellLineName   Tissue ReferenceDivisionTime fit_id
+#>       <num>  <char>       <char>   <char>                 <num> <char>
+#> 1:       72 CL00016  cellline_GB tissue_y                    46   <NA>
+#> 2:       72 CL00016  cellline_GB tissue_y                    46   <NA>
+#> 3:       72 CL00016  cellline_GB tissue_y                    46   <NA>
 ```
 
 or alternatively for `SummarizedExperiment` object:
@@ -169,36 +169,36 @@ head(sdt, 3)
 #> 1: G00004_drug_004_moa_A_G00021_drug_021_moa_D_72
 #> 2: G00004_drug_004_moa_A_G00021_drug_021_moa_D_72
 #> 3: G00004_drug_004_moa_A_G00021_drug_021_moa_D_72
-#>                                cId     x_mean    x_AOC x_AOC_range        xc50
-#>                             <char>      <num>    <num>       <num>       <num>
-#> 1: CL00016_cellline_GB_tissue_y_46 -0.3662448 1.366245    1.612468 0.002839358
-#> 2: CL00016_cellline_GB_tissue_y_46 -0.3662448 1.366245    1.612468 0.002839358
-#> 3: CL00016_cellline_GB_tissue_y_46 -0.3662448 1.366245    1.612468 0.002839358
-#>      x_max        ec50      x_inf   x_0        h        r2      p_value
-#>      <num>       <num>      <num> <num>    <num>     <num>        <num>
-#> 1: -0.7046 0.004155247 -0.6702389     1 2.233111 0.9971451 2.326869e-08
-#> 2: -0.7046 0.004155247 -0.6702389     1 2.233111 0.9971451 2.326869e-08
-#> 3: -0.7046 0.004155247 -0.6702389     1 2.233111 0.9971451 2.326869e-08
-#>            rss maxlog10Concentration N_conc x_sd_avg               fit_type
-#>          <num>                 <num>  <int>    <num>                 <char>
-#> 1: 0.007949021             0.4996871      8        0 DRC3pHillFitModelFixS0
-#> 2: 0.007949021             0.4996871      8        0 DRC3pHillFitModelFixS0
-#> 3: 0.007949021             0.4996871      8        0 DRC3pHillFitModelFixS0
-#>    normalization_type fit_source cotrt_value ratio dilution_drug Gnumber
-#>                <char>     <char>       <num> <num>        <char>  <char>
-#> 1:                 GR        gDR     0.00100    NA        drug_1  G00004
-#> 2:                 GR        gDR     0.00316    NA        drug_1  G00004
-#> 3:                 GR        gDR     0.01000    NA        drug_1  G00004
-#>    DrugName drug_moa Gnumber_2 DrugName_2 drug_moa_2 Duration    clid
-#>      <char>   <char>    <char>     <char>     <char>    <num>  <char>
-#> 1: drug_004    moa_A    G00021   drug_021      moa_D       72 CL00016
-#> 2: drug_004    moa_A    G00021   drug_021      moa_D       72 CL00016
-#> 3: drug_004    moa_A    G00021   drug_021      moa_D       72 CL00016
-#>    CellLineName   Tissue ReferenceDivisionTime
-#>          <char>   <char>                 <num>
-#> 1:  cellline_GB tissue_y                    46
-#> 2:  cellline_GB tissue_y                    46
-#> 3:  cellline_GB tissue_y                    46
+#>                                cId normalization_type     x_mean    x_AOC
+#>                             <char>             <char>      <num>    <num>
+#> 1: CL00016_cellline_GB_tissue_y_46                 GR -0.3662448 1.366245
+#> 2: CL00016_cellline_GB_tissue_y_46                 GR -0.3662448 1.366245
+#> 3: CL00016_cellline_GB_tissue_y_46                 GR -0.3662448 1.366245
+#>    x_AOC_range   x_max x_sd_avg N_conc maxlog10Concentration        ec50
+#>          <num>   <num>    <num>  <int>                 <num>       <num>
+#> 1:    1.612468 -0.7046        0      8             0.4996871 0.004155247
+#> 2:    1.612468 -0.7046        0      8             0.4996871 0.004155247
+#> 3:    1.612468 -0.7046        0      8             0.4996871 0.004155247
+#>           xc50        h        r2         rss      p_value   x_0      x_inf
+#>          <num>    <num>     <num>       <num>        <num> <num>      <num>
+#> 1: 0.002839358 2.233111 0.9971451 0.007949021 2.326869e-08     1 -0.6702389
+#> 2: 0.002839358 2.233111 0.9971451 0.007949021 2.326869e-08     1 -0.6702389
+#> 3: 0.002839358 2.233111 0.9971451 0.007949021 2.326869e-08     1 -0.6702389
+#>                  fit_type fit_message fit_source cotrt_value ratio
+#>                    <char>      <char>     <char>       <num> <num>
+#> 1: DRC3pHillFitModelFixS0                    gDR     0.00100    NA
+#> 2: DRC3pHillFitModelFixS0                    gDR     0.00316    NA
+#> 3: DRC3pHillFitModelFixS0                    gDR     0.01000    NA
+#>    dilution_drug Gnumber DrugName drug_moa Gnumber_2 DrugName_2 drug_moa_2
+#>           <char>  <char>   <char>   <char>    <char>     <char>     <char>
+#> 1:        drug_1  G00004 drug_004    moa_A    G00021   drug_021      moa_D
+#> 2:        drug_1  G00004 drug_004    moa_A    G00021   drug_021      moa_D
+#> 3:        drug_1  G00004 drug_004    moa_A    G00021   drug_021      moa_D
+#>    Duration    clid CellLineName   Tissue ReferenceDivisionTime
+#>       <num>  <char>       <char>   <char>                 <num>
+#> 1:       72 CL00016  cellline_GB tissue_y                    46
+#> 2:       72 CL00016  cellline_GB tissue_y                    46
+#> 3:       72 CL00016  cellline_GB tissue_y                    46
 ```
 
 ### Managing gDR identifiers
@@ -565,27 +565,27 @@ sessionInfo()
 #> [8] base     
 #> 
 #> other attached packages:
-#>  [1] MultiAssayExperiment_1.40.0 SummarizedExperiment_1.44.0
-#>  [3] Biobase_2.74.0              GenomicRanges_1.66.0       
-#>  [5] Seqinfo_1.4.0               IRanges_2.48.0             
-#>  [7] S4Vectors_0.52.0            BiocGenerics_0.60.0        
-#>  [9] generics_0.1.4              MatrixGenerics_1.26.0      
-#> [11] matrixStats_1.5.0           gDRutils_1.13.4            
-#> [13] BiocStyle_2.42.0           
+#>  [1] MultiAssayExperiment_1.41.0 SummarizedExperiment_1.45.0
+#>  [3] Biobase_2.75.0              GenomicRanges_1.67.0       
+#>  [5] Seqinfo_1.5.0               IRanges_2.49.0             
+#>  [7] S4Vectors_0.53.0            BiocGenerics_0.61.0        
+#>  [9] generics_0.1.4              MatrixGenerics_1.27.0      
+#> [11] matrixStats_1.5.0           gDRutils_1.13.10           
+#> [13] BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] sass_0.5.0          SparseArray_1.13.5  stringi_1.8.9      
+#>  [1] sass_0.5.0          SparseArray_1.15.0  stringi_1.8.9      
 #>  [4] lattice_0.23-1      magrittr_2.0.5      digest_0.6.39      
 #>  [7] evaluate_1.0.5      grid_4.6.2          bookdown_0.48      
-#> [10] fastmap_1.2.0       qs2_0.4.0           jsonlite_2.0.0     
-#> [13] Matrix_1.7-6        charport_0.2.0      backports_1.5.1    
+#> [10] fastmap_1.2.0       qs2_0.5.0           jsonlite_2.0.0     
+#> [13] Matrix_1.7-6        charport_0.3.0      backports_1.5.1    
 #> [16] BiocManager_1.30.27 textshaping_1.1.0   jquerylib_0.1.4    
 #> [19] abind_1.4-8         cli_3.6.6           rlang_1.3.0        
-#> [22] XVector_0.54.0      cachem_1.1.0        DelayedArray_0.40.0
-#> [25] yaml_2.3.12         otel_0.3.0          S4Arrays_1.14.0    
+#> [22] XVector_0.55.0      cachem_1.1.0        DelayedArray_0.41.0
+#> [25] yaml_2.3.12         otel_0.3.0          S4Arrays_1.15.0    
 #> [28] tools_4.6.2         checkmate_2.3.4     vctrs_0.7.3        
 #> [31] R6_2.6.1            lifecycle_1.0.5     stringr_1.6.0      
-#> [34] fs_2.1.0            BumpyMatrix_1.22.0  ragg_1.5.2         
+#> [34] fs_2.1.0            BumpyMatrix_1.23.0  ragg_1.5.2         
 #> [37] desc_1.4.3          pillar_1.11.1       pkgdown_2.2.1      
 #> [40] RcppParallel_6.2.1  bslib_0.12.0        glue_1.8.1         
 #> [43] data.table_1.18.6.1 Rcpp_1.1.2          systemfonts_1.3.4  
