@@ -1,5 +1,11 @@
 # Changelog
 
+## gDRutils 1.13.11 - 2026-12-01
+
+- fix the number of dilution steps in
+  [`.standardize_conc()`](https://gdrplatform.github.io/gDRstyle/reference/dot-standardize_conc.md),
+  which cut the series short for a top above 1
+
 ## gDRutils 1.13.10 - 2026-12-01
 
 - fix `loop(use_batch = TRUE)` to process the last batch when it is
