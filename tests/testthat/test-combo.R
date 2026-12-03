@@ -106,3 +106,71 @@ test_that("round_concentration", {
   expect_error(round_concentration(x, ndigit = 1.5))
   expect_error(round_concentration(x, ndigit = "str"))
 })
+
+test_that("get_combo_layout labels the layouts of the synthetic combination data", {
+  layout_of <- function(name, experiment = get_supported_experiments("combo")) {
+    se <- get_synthetic_data(name)[[experiment]]
+    get_combo_layout(convert_se_assay_to_dt(se, "Averaged"))
+  }
+
+  mx <- layout_of("finalMAE_combo_matrix_small")
+  expect_true(all(mx$combo_layout == "matrix"))
+  expect_true(all(is.na(mx$fixed_drug)))
+  expect_true(all(mx$n_conc_1 == 8 & mx$n_conc_2 == 8))
+  expect_equal(unique(mx$grid_fill), 1)
+
+  ct <- layout_of("finalMAE_combo_2dose_nonoise")
+  expect_true(all(ct$combo_layout == "cotreatment"))
+  expect_true(all(ct$fixed_drug == "drug_2"))
+  expect_true(all(ct$n_conc_2 == 2))
+
+  cd <- layout_of("finalMAE_combo_codilution_small", get_supported_experiments("cd"))
+  expect_true(all(cd$combo_layout == "codilution"))
+  expect_true(all(cd$n_ratios == 1))
+
+  # one experiment with both matrix and co-treatment pairs
+  tr <- layout_of("finalMAE_combo_triple")
+  expect_setequal(unique(tr[DrugName_2 == "drug_010"]$combo_layout), "cotreatment")
+  expect_setequal(unique(tr[DrugName_2 != "drug_010"]$combo_layout), "matrix")
+})
+
+test_that("get_combo_layout handles the edge cases", {
+  conc <- 10 ^ seq(-3, 0.5, 0.5)
+  grid <- function(c1, c2, drug_2 = "drug_b") {
+    dt <- data.table::CJ(Concentration = c(0, c1), Concentration_2 = c(0, c2))
+    cbind(data.table::data.table(DrugName = "drug_a", DrugName_2 = drug_2, CellLineName = "cl_1"), dt)
+  }
+
+  # drug 1 at fixed concentrations, drug 2 diluted
+  res <- get_combo_layout(grid(c(0.1, 1), conc))
+  expect_identical(res$combo_layout, "cotreatment")
+  expect_identical(res$fixed_drug, "drug_1")
+
+  # 3 concentrations are a co-treatment, 4 a matrix
+  expect_identical(get_combo_layout(grid(conc, conc[1:3]))$combo_layout, "cotreatment")
+  expect_identical(get_combo_layout(grid(conc, conc[1:4]))$combo_layout, "matrix")
+  expect_identical(get_combo_layout(grid(conc, conc[1:4]), max_fixed = 4L)$combo_layout, "cotreatment")
+
+  # two dose ratios are a co-dilution
+  diag_dt <- rbind(
+    data.table::data.table(Concentration = conc, Concentration_2 = conc),
+    data.table::data.table(Concentration = conc, Concentration_2 = conc / 10))
+  diag_dt <- cbind(data.table::data.table(DrugName = "drug_a", DrugName_2 = "drug_b", CellLineName = "cl_1"),
+                   diag_dt)
+  res <- get_combo_layout(diag_dt)
+  expect_identical(res$combo_layout, "codilution")
+  expect_identical(res$n_ratios, 2L)
+
+  # share of the grid with a well
+  half <- grid(conc, conc)[!(Concentration > 0 & Concentration_2 > 0 & Concentration < Concentration_2)]
+  expect_lt(get_combo_layout(half)$grid_fill, 1)
+
+  # one row per drug pair and cell line, none for a pair without wells with both drugs
+  two <- rbind(grid(conc, conc), grid(conc, conc[1:2], drug_2 = "drug_c"), grid(0, conc, drug_2 = "drug_d"))
+  res <- get_combo_layout(two)
+  expect_identical(NROW(res), 2L)
+  expect_identical(res[DrugName_2 == "drug_c"]$combo_layout, "cotreatment")
+
+  expect_error(get_combo_layout(data.table::data.table(a = 1)), "must include the elements")
+  expect_error(get_combo_layout(grid(conc, conc), max_fixed = 0L), "Element 1 is not >= 1")
+})

@@ -179,3 +179,84 @@ round_concentration <- function(x, ndigit = 3) {
 
   round(10 ^ (round(log10(x), ndigit)), ndigit - 1 - floor(log10(x)))
 }
+
+#' Get the layout of the drug pairs of combination data
+#'
+#' Labels each drug pair and cell line by the concentrations of the wells that have both drugs:
+#' \itemize{
+#'   \item \code{"codilution"}: the wells lie on at most \code{max_ratios} dose ratios;
+#'   \item \code{"cotreatment"}: one drug has at most \code{max_fixed} concentrations
+#'     while the other is diluted;
+#'   \item \code{"matrix"}: both drugs have more than \code{max_fixed} concentrations.
+#' }
+#' The co-dilution rule is checked first.
+#'
+#' @param dt data.table with the concentrations of both drugs, for example the \code{Averaged}
+#'   assay of a combination experiment converted with \code{\link{convert_se_assay_to_dt}}
+#' @param max_ratios integer, the largest number of dose ratios of a co-dilution
+#' @param max_fixed integer, the largest number of concentrations of the fixed drug of a
+#'   co-treatment; the default of 3 is one less than the 4 concentrations needed to fit a curve,
+#'   so a drug with 3 or fewer concentrations has no curve of its own
+#' @param additional_group_cols character vector with other columns that define a series,
+#'   for example the duration
+#'
+#' @return data.table with one row per drug pair and cell line (and \code{additional_group_cols})
+#'   and the columns:
+#' \itemize{
+#'   \item \code{combo_layout}: \code{"matrix"}, \code{"cotreatment"} or \code{"codilution"};
+#'   \item \code{fixed_drug}: \code{"drug_1"} or \code{"drug_2"}, the drug at fixed
+#'     concentrations of a co-treatment, \code{NA} otherwise;
+#'   \item \code{n_conc_1}, \code{n_conc_2}: number of concentrations of each drug in the
+#'     wells with both drugs;
+#'   \item \code{n_ratios}: number of dose ratios;
+#'   \item \code{grid_fill}: share of the \code{n_conc_1} x \code{n_conc_2} grid that has a well.
+#' }
+#' Drug pairs without a well with both drugs are not returned.
+#'
+#' @examples
+#' se <- get_synthetic_data("combo_matrix_small")[["combination"]]
+#' get_combo_layout(convert_se_assay_to_dt(se, "Averaged"))
+#'
+#' @keywords combination_data
+#' @export
+get_combo_layout <- function(dt,
+                             max_ratios = 2L,
+                             max_fixed = 3L,
+                             additional_group_cols = NULL) {
+  checkmate::assert_data_table(dt)
+  checkmate::assert_int(max_ratios, lower = 1)
+  checkmate::assert_int(max_fixed, lower = 1)
+  checkmate::assert_character(additional_group_cols, any.missing = FALSE, null.ok = TRUE)
+
+  conc <- get_env_identifiers("concentration")
+  conc_2 <- get_env_identifiers("concentration2")
+  group_cols <- c(
+    as.character(get_env_identifiers(c("drug_name", "drug_name2", "cellline_name"), simplify = FALSE)),
+    additional_group_cols)
+  checkmate::assert_names(names(dt), must.include = c(group_cols, conc, conc_2))
+
+  # the wells with both drugs, one row per pair of concentrations
+  both <- dt[get(conc) > 0 & get(conc_2) > 0, c(group_cols, conc, conc_2), with = FALSE]
+  both[, conc_1_r := round_concentration(get(conc))]
+  both[, conc_2_r := round_concentration(get(conc_2))]
+  both <- unique(both[, c(group_cols, "conc_1_r", "conc_2_r"), with = FALSE])
+
+  out <- both[, list(n_conc_1 = data.table::uniqueN(conc_1_r),
+                     n_conc_2 = data.table::uniqueN(conc_2_r),
+                     n_ratios = data.table::uniqueN(round(log10(conc_2_r / conc_1_r), 2)),
+                     n_wells = .N),
+              by = group_cols]
+  out[, grid_fill := n_wells / (n_conc_1 * n_conc_2)]
+  out[, combo_layout := data.table::fifelse(
+    n_ratios <= max_ratios,
+    "codilution",
+    data.table::fifelse(pmin(n_conc_1, n_conc_2) <= max_fixed, "cotreatment", "matrix"))]
+  out[, fixed_drug := data.table::fifelse(
+    combo_layout == "cotreatment",
+    data.table::fifelse(n_conc_2 <= n_conc_1, "drug_2", "drug_1"),
+    NA_character_)]
+  out[, n_wells := NULL]
+  data.table::setcolorder(out, c(group_cols, "combo_layout", "fixed_drug", "n_conc_1", "n_conc_2",
+                                 "n_ratios", "grid_fill"))
+  out[]
+}
