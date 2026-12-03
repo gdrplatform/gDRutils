@@ -50,7 +50,16 @@ if (getRversion() >= "2.15.1") {
       "UsedVersion",
       "Version",
       "dilution_drug",
-      "cotrt_value"
+      "cotrt_value",
+      "conc_1_r",
+      "conc_2_r",
+      "n_conc_1",
+      "n_conc_2",
+      "n_ratios",
+      "n_wells",
+      "grid_fill",
+      "combo_layout",
+      "fixed_drug"
     ),
     utils::packageName())
 }

@@ -1,3 +1,6 @@
+## gDRutils 1.13.12 - 2026-12-03
+* add `get_combo_layout()` to label the drug pairs of combination data as matrix, co-treatment or co-dilution
+
 ## gDRutils 1.13.11 - 2026-12-01
 * fix the number of dilution steps in `.standardize_conc()`, which cut the series short for a top above 1
 
