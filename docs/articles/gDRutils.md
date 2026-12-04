@@ -566,11 +566,11 @@ sessionInfo()
 #> 
 #> other attached packages:
 #>  [1] MultiAssayExperiment_1.41.0 SummarizedExperiment_1.45.0
-#>  [3] Biobase_2.75.0              GenomicRanges_1.67.0       
+#>  [3] Biobase_2.75.1              GenomicRanges_1.67.0       
 #>  [5] Seqinfo_1.5.0               IRanges_2.49.0             
-#>  [7] S4Vectors_0.53.0            BiocGenerics_0.61.0        
+#>  [7] S4Vectors_0.53.1            BiocGenerics_0.61.1        
 #>  [9] generics_0.1.4              MatrixGenerics_1.27.0      
-#> [11] matrixStats_1.5.0           gDRutils_1.13.11           
+#> [11] matrixStats_1.5.0           gDRutils_1.13.12           
 #> [13] BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):
@@ -588,7 +588,7 @@ sessionInfo()
 #> [34] fs_2.1.0            BumpyMatrix_1.23.0  ragg_1.5.2         
 #> [37] desc_1.4.3          pillar_1.11.1       pkgdown_2.2.1      
 #> [40] RcppParallel_6.2.1  bslib_0.12.0        glue_1.8.1         
-#> [43] data.table_1.18.6.1 Rcpp_1.1.2          systemfonts_1.3.4  
-#> [46] xfun_0.62           knitr_1.52          htmltools_0.5.9    
+#> [43] data.table_1.18.6.1 Rcpp_1.1.2          systemfonts_1.3.5  
+#> [46] xfun_0.63           knitr_1.52          htmltools_0.5.9    
 #> [49] rmarkdown_2.32      compiler_4.6.2
 ```
