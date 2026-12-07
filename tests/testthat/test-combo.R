@@ -171,6 +171,24 @@ test_that("get_combo_layout handles the edge cases", {
   expect_identical(NROW(res), 2L)
   expect_identical(res[DrugName_2 == "drug_c"]$combo_layout, "cotreatment")
 
+  # two drugs with the same name are not pooled when their identifiers differ
+  same_name <- rbind(cbind(grid(conc, conc), Gnumber = "G00001"), cbind(grid(conc, conc[1:2]), Gnumber = "G00002"))
+  res <- get_combo_layout(same_name)
+  expect_identical(NROW(res), 2L)
+  expect_identical(res[Gnumber == "G00002"]$combo_layout, "cotreatment")
+
+  # near-equal dose ratios of one design count as one, as in the co-dilution fits
+  near_one <- diag_dt[Concentration_2 == Concentration]
+  near_one[, Concentration_2 := Concentration * c(0.98, 1.02)]
+  res <- get_combo_layout(near_one)
+  expect_identical(res$n_ratios, 1L)
+  expect_identical(res$combo_layout, "codilution")
+
+  # a small grid of both drugs is a co-treatment with drug 2 as the fixed drug
+  res <- get_combo_layout(grid(conc[1:3], conc[1:3]))
+  expect_identical(res$combo_layout, "cotreatment")
+  expect_identical(res$fixed_drug, "drug_2")
+
   expect_error(get_combo_layout(data.table::data.table(a = 1)), "must include the elements")
   expect_error(get_combo_layout(grid(conc, conc), max_fixed = 0L), "Element 1 is not >= 1")
 })

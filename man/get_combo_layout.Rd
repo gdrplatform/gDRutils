@@ -46,7 +46,15 @@ Labels each drug pair and cell line by the concentrations of the wells that have
 while the other is diluted;
 \item \code{"matrix"}: both drugs have more than \code{max_fixed} concentrations.
 }
-The co-dilution rule is checked first.
+The co-dilution rule is checked first. A pair where both drugs have at most \code{max_fixed}
+concentrations, such as a 3 x 3 grid, is a co-treatment; its fixed drug is drug 2 unless
+drug 1 has fewer concentrations.
+}
+\details{
+Pairs are told apart by the drug and cell line names and, where the table has them, by their
+identifiers, so two drugs with the same name are not pooled. Dose ratios are rounded as in the
+co-dilution fits (\code{round_concentration(ratio, ndigit = 1)}), so near-equal ratios of one
+design count as one.
 }
 \examples{
 se <- get_synthetic_data("combo_matrix_small")[["combination"]]

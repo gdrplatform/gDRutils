@@ -189,7 +189,14 @@ round_concentration <- function(x, ndigit = 3) {
 #'     while the other is diluted;
 #'   \item \code{"matrix"}: both drugs have more than \code{max_fixed} concentrations.
 #' }
-#' The co-dilution rule is checked first.
+#' The co-dilution rule is checked first. A pair where both drugs have at most \code{max_fixed}
+#' concentrations, such as a 3 x 3 grid, is a co-treatment; its fixed drug is drug 2 unless
+#' drug 1 has fewer concentrations.
+#'
+#' Pairs are told apart by the drug and cell line names and, where the table has them, by their
+#' identifiers, so two drugs with the same name are not pooled. Dose ratios are rounded as in the
+#' co-dilution fits (\code{round_concentration(ratio, ndigit = 1)}), so near-equal ratios of one
+#' design count as one.
 #'
 #' @param dt data.table with the concentrations of both drugs, for example the \code{Averaged}
 #'   assay of a combination experiment converted with \code{\link{convert_se_assay_to_dt}}
@@ -230,10 +237,10 @@ get_combo_layout <- function(dt,
 
   conc <- get_env_identifiers("concentration")
   conc_2 <- get_env_identifiers("concentration2")
-  group_cols <- c(
-    as.character(get_env_identifiers(c("drug_name", "drug_name2", "cellline_name"), simplify = FALSE)),
-    additional_group_cols)
-  checkmate::assert_names(names(dt), must.include = c(group_cols, conc, conc_2))
+  name_cols <- as.character(get_env_identifiers(c("drug_name", "drug_name2", "cellline_name"), simplify = FALSE))
+  id_cols <- as.character(get_env_identifiers(c("drug", "drug2", "cellline"), simplify = FALSE))
+  checkmate::assert_names(names(dt), must.include = c(name_cols, additional_group_cols, conc, conc_2))
+  group_cols <- c(name_cols, intersect(id_cols, names(dt)), additional_group_cols)
 
   # the wells with both drugs, one row per pair of concentrations
   both <- dt[get(conc) > 0 & get(conc_2) > 0, c(group_cols, conc, conc_2), with = FALSE]
@@ -243,7 +250,7 @@ get_combo_layout <- function(dt,
 
   out <- both[, list(n_conc_1 = data.table::uniqueN(conc_1_r),
                      n_conc_2 = data.table::uniqueN(conc_2_r),
-                     n_ratios = data.table::uniqueN(round(log10(conc_2_r / conc_1_r), 2)),
+                     n_ratios = data.table::uniqueN(round_concentration(conc_2_r / conc_1_r, ndigit = 1)),
                      n_wells = .N),
               by = group_cols]
   out[, grid_fill := n_wells / (n_conc_1 * n_conc_2)]
