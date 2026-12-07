@@ -1,3 +1,6 @@
+## gDRutils 1.13.13 - 2026-12-07
+* support time-course experiments in `validate_SE()` and `validate_MAE()` via the new `data_type` argument
+
 ## gDRutils 1.13.12 - 2026-12-03
 * use `deparse1()` in `.deparse_fn()` and `.format_args()` to pass lintr 3.4.0; output is unchanged
 
