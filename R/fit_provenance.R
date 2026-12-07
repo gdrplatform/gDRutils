@@ -692,10 +692,10 @@ record_processing_step <- function(se,
 # hash) does not depend on how the function was created.
 #' @keywords internal
 .deparse_fn <- function(fn) {
-  if (is.primitive(fn)) return(paste(deparse(fn), collapse = "\n"))
+  if (is.primitive(fn)) return(deparse1(fn, collapse = "\n", width.cutoff = 60L))
   fn <- utils::removeSource(fn)
   attributes(fn) <- NULL
-  paste(deparse(fn, width.cutoff = 80L), collapse = "\n")
+  deparse1(fn, collapse = "\n", width.cutoff = 80L)
 }
 
 
@@ -1324,7 +1324,7 @@ record_processing_step <- function(se,
 .format_args <- function(args) {
   if (length(args) == 0L) return("")
   toString(vapply(names(args), function(nm) {
-    sprintf("%s = %s", nm, paste(deparse(args[[nm]], width.cutoff = 60L), collapse = " "))
+    sprintf("%s = %s", nm, deparse1(args[[nm]], collapse = " ", width.cutoff = 60L))
   }, character(1)))
 }
 
