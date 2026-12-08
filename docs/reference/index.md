@@ -173,6 +173,9 @@
 - [`get_combo_excess_field_names()`](https://gdrplatform.github.io/gDRstyle/reference/get_combo_excess_field_names.md)
   : get names of combo excess fields
 
+- [`get_combo_layout()`](https://gdrplatform.github.io/gDRstyle/reference/get_combo_layout.md)
+  : Get the layout of the drug pairs of combination data
+
 - [`get_combo_score_field_names()`](https://gdrplatform.github.io/gDRstyle/reference/get_combo_score_field_names.md)
   : get names of combo score fields
 
