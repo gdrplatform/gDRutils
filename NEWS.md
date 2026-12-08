@@ -1,5 +1,5 @@
 ## gDRutils 1.13.14 - 2026-12-08
-* update the tests of co-dilution data, which gDRtestData now stores as combination experiments
+* update `get_testdata_codilution()` and the tests for the co-dilution data of gDRtestData, now combination experiments
 
 ## gDRutils 1.13.13 - 2026-12-07
 * add `get_combo_layout()` to label the drug pairs of combination data as matrix, co-treatment or co-dilution
