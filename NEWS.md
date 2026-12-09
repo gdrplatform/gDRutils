@@ -1,6 +1,15 @@
-## gDRutils 1.13.12 - 2026-12-01
-* export `local_SE_identifiers()`, which makes the identifiers of an SE the active ones until the calling function returns; it replaces the internal `.local_SE_identifiers()`
-* add tests that pin down which functions leave the session identifiers alone, on success and on error, with `expect_session_unchanged()`; the two functions that still reset the session (`standardize_se()`, `standardize_mae()`) are recorded as known leaks
+## gDRutils 1.13.15 - 2026-12-09
+* export `local_SE_identifiers()` to make the identifiers of an SE the active ones until the calling function returns
+* test which functions leave the session identifiers alone; `standardize_se()` and `standardize_mae()` are known leaks
+
+## gDRutils 1.13.14 - 2026-12-08
+* update `get_testdata_codilution()` and the tests for the co-dilution data of gDRtestData, now combination experiments
+
+## gDRutils 1.13.13 - 2026-12-07
+* add `get_combo_layout()` to label the drug pairs of combination data as matrix, co-treatment or co-dilution
+
+## gDRutils 1.13.12 - 2026-12-03
+* use `deparse1()` in `.deparse_fn()` and `.format_args()` to pass lintr 3.4.0; output is unchanged
 
 ## gDRutils 1.13.11 - 2026-12-01
 * fix the number of dilution steps in `.standardize_conc()`, which cut the series short for a top above 1

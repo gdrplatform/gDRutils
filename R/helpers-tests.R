@@ -98,13 +98,15 @@ get_testdata_codilution <- function() {
 
   # getting first occurrence of drug_names for each cell_line to avoid aggregation
   dt <- raw_data[, .SD[1], by = c("DrugName", "CellLineName")]
+  # the co-dilution data are a combination experiment: the fits along the diagonal have a dose ratio
+  # instead of the concentration of drug 2
   data.table::setnames(dt,
                        c("CellLineName", "DrugName", "drug_moa", "DrugName_2", "drug_moa_2",
                          "x_inf", "x_0", "xc50", "h", "r2", "x_sd_avg", "x_mean", "x_AOC_range",
-                         "x_max", "maxlog10Concentration", "Concentration_2"),
+                         "x_max", "maxlog10Concentration"),
                        c("Cell Line Name", "Drug Name", "Drug MOA", "Drug Name 2", "Drug MOA2",
                          "GR Inf", "GR 0", "GEC50", "h GR", "E Inf", "E0", "EC50", "h RV",
-                         "GR Max", "Concentration", "Concentration 2"))
+                         "GR Max", "Concentration"))
   dt$GR50 <- dt$EC50
   dt$IC50 <- dt$EC50
   dt$`E Max` <- dt$EC50
