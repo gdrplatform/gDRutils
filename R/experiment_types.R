@@ -26,6 +26,16 @@
 #   fit_profiles       character; names in the fit-profile registry
 #   profiles           NULL for a built-in; for a registered type the BODIES of its fit profiles, so
 #                      that an object can carry them (apply_fit() needs them in a fresh session)
+#   normalizations     list of entries, one per normalization the type is analysed with: id (unique
+#                      in the record, the value of normalization_type, for example "RV"), label (axis
+#                      label), description, requires (character; the data it needs, empty if none)
+#                      and direction ("lower_is_stronger", "higher_is_stronger" or "none"). Every
+#                      slicing value of a fit profile of the type is declared here. Nothing reads
+#                      the field yet; the fit helpers, the plots and the report will
+#   metrics            list of entries, one per column of the Metrics assay the type declares: name,
+#                      label, unit (may be empty), better ("lower", "higher" or "none": the direction
+#                      of a stronger effect) and normalizations (character; the ids it applies to, empty
+#                      for all of the record). Nothing reads the field yet
 #   report             flag; does the analysis report know the type
 #   fixed_headers      character; headers of pipeline-created tables that are not roles and are not
 #                      customizable
@@ -56,6 +66,9 @@
 #   required_assays_subset_of_assays    every required assay is a declared assay
 #   fit_profile_input_assays_declared   the input assay of every fit profile is a declared assay
 .EXPERIMENT_INVARIANTS <- c("required_assays_subset_of_assays", "fit_profile_input_assays_declared")
+# the closed vocabularies of the fields of a normalization and of a metric
+.EXPERIMENT_NORMALIZATION_DIRECTIONS <- c("lower_is_stronger", "higher_is_stronger", "none")
+.EXPERIMENT_METRIC_BETTER <- c("lower", "higher", "none")
 # the character fields of a record that are written as JSON arrays whatever their length
 .EXPERIMENT_ARRAY_FIELDS <- c("nested_roles", "required_assays", "required_metadata", "fit_profiles",
                               "fixed_headers", "invariant_exceptions")
@@ -143,6 +156,8 @@
                                    partner_drug_allowed = FALSE,
                                    fit_profiles,
                                    profiles = NULL,
+                                   normalizations,
+                                   metrics,
                                    report = FALSE,
                                    fixed_headers = .EXPERIMENT_FIXED_HEADERS,
                                    invariant_exceptions = character(0)) {
@@ -161,6 +176,8 @@
     partner_drug_allowed = partner_drug_allowed,
     fit_profiles = fit_profiles,
     profiles = profiles,
+    normalizations = normalizations,
+    metrics = metrics,
     report = report,
     fixed_headers = fixed_headers,
     invariant_exceptions = invariant_exceptions,
@@ -176,7 +193,7 @@
 .normalize_experiment_record <- function(x) {
   checkmate::assert_list(x, names = "unique", .var.name = "experiment type record")
   missing_fields <- setdiff(c("name", "key", "group", "nested_roles", "assays", "required_assays",
-                              "fit_profiles"), names(x))
+                              "fit_profiles", "normalizations", "metrics"), names(x))
   if (length(missing_fields)) {
     stop(sprintf("The experiment type record lacks the field(s) %s", toString(sQuote(missing_fields, FALSE))),
          call. = FALSE)
@@ -211,10 +228,81 @@
     partner_drug_allowed = x[["partner_drug_allowed"]] %||% FALSE,
     fit_profiles = .as_chr(x[["fit_profiles"]]),
     profiles = profiles,
+    normalizations = .normalize_entry_list(x[["normalizations"]], "normalizations", .normalize_normalization),
+    metrics = .normalize_entry_list(x[["metrics"]], "metrics", .normalize_metric),
     report = x[["report"]] %||% FALSE,
     fixed_headers = .as_chr(x[["fixed_headers"]] %||% .EXPERIMENT_FIXED_HEADERS),
     invariant_exceptions = .as_chr(x[["invariant_exceptions"]])
   )
+}
+
+# The entries of `normalizations` or `metrics` in canonical form: an unnamed list with one named list
+# per entry (from a caller, or from read_json()/fromJSON(simplifyVector = FALSE)). What an entry holds
+# is checked by .assert_experiment_record(), not here.
+#' @noRd
+.normalize_entry_list <- function(x, what, normalize_entry) {
+  if (!is.list(x) || !is.null(names(x))) {
+    stop(sprintf(paste0("'%s' must be a list of entries, one list per entry (for a single entry: ",
+                        "%s = list(list(...)))"), what, what), call. = FALSE)
+  }
+  lapply(x, normalize_entry)
+}
+
+# One normalization: id, label, description, requires, direction. A missing id or label stays NULL
+# and is refused by .assert_experiment_record(), with a message that says which entry lacks it.
+#' @noRd
+.normalize_normalization <- function(x) {
+  if (!is.list(x) || is.null(names(x))) {
+    stop("Every entry of 'normalizations' must be a named list with at least the fields id and label, ",
+         "for example list(id = \"EI\", label = \"Enzyme inhibition\")", call. = FALSE)
+  }
+  list(
+    id = x[["id"]],
+    label = x[["label"]],
+    description = x[["description"]] %||% "",
+    requires = .as_chr(x[["requires"]]),
+    direction = x[["direction"]] %||% "none"
+  )
+}
+
+# One metric: name, label, unit, better, normalizations (the ids it applies to; empty for all).
+#' @noRd
+.normalize_metric <- function(x) {
+  if (!is.list(x) || is.null(names(x))) {
+    stop("Every entry of 'metrics' must be a named list with at least the fields name and label, ",
+         "for example list(name = \"xc50\", label = \"IC50\", unit = \"uM\", better = \"lower\")",
+         call. = FALSE)
+  }
+  list(
+    name = x[["name"]],
+    label = x[["label"]],
+    unit = x[["unit"]] %||% "",
+    better = x[["better"]] %||% "none",
+    normalizations = .as_chr(x[["normalizations"]])
+  )
+}
+
+# The normalizations a type gets when it declares none: the slicing values of its fit profiles, in
+# the order of the profiles, each id once, with its id as label and no requirement. `profiles` are
+# the fit profiles (get_fit_profile()) by name. A profile with no slicing values (all values found
+# in the data) declares nothing.
+#' @noRd
+.derive_normalizations <- function(profiles) {
+  out <- list()
+  for (p in names(profiles)) {
+    for (id in profiles[[p]][["slicing_values"]]) {
+      if (!id %in% names(out)) {
+        out[[id]] <- list(
+          id = id,
+          label = id,
+          description = sprintf("Declared by the slicing values of the fit profile '%s'", p),
+          requires = character(0),
+          direction = "none"
+        )
+      }
+    }
+  }
+  unname(out)
 }
 
 # The fields of a fit profile, as .load_fit_profiles() builds them.
@@ -276,6 +364,8 @@
                               .var.name = "invariant_exceptions")
   checkmate::assert_subset(rec[["invariant_exceptions"]], .EXPERIMENT_INVARIANTS,
                            .var.name = "invariant_exceptions")
+  .assert_normalizations(rec[["normalizations"]])
+  .assert_metrics(rec[["metrics"]], vapply(rec[["normalizations"]], function(n) n[["id"]], character(1)))
   layouts <- rec[["layouts"]]
   if (!is.null(layouts)) {
     checkmate::assert_list(layouts, names = "unique", .var.name = "layouts")
@@ -290,6 +380,94 @@
   if (!is.null(profiles)) {
     checkmate::assert_list(profiles, names = "unique", .var.name = "profiles")
     checkmate::assert_subset(rec[["fit_profiles"]], names(profiles), .var.name = "fit_profiles (a body for each)")
+  }
+  invisible(rec)
+}
+
+# The normalizations of a record: every entry has an id and a label, the ids are unique, and the other
+# fields have the shape and the vocabulary of the layout. The id is the value of normalization_type
+# in the assays, so it is a string without spaces, like the name of a type.
+#' @noRd
+.assert_normalizations <- function(norms) {
+  for (i in seq_along(norms)) {
+    n <- norms[[i]]
+    if (!checkmate::test_string(n[["id"]], min.chars = 1L, pattern = "^[^[:space:]]+$")) {
+      stop(sprintf(paste0("normalizations[[%d]] has no usable id (%s): every normalization needs an id, a string ",
+                          "without spaces such as 'RV', and a label"),
+                   i, if (is.null(n[["id"]])) "missing" else deparse(n[["id"]])), call. = FALSE)
+    }
+    id <- n[["id"]]
+    if (!checkmate::test_string(n[["label"]], min.chars = 1L)) {
+      stop(sprintf(paste0("The normalization '%s' has no label: every normalization needs an id and a label ",
+                          "(the label of an axis, such as 'Relative Viability')"), id), call. = FALSE)
+    }
+    what <- function(field) sprintf("normalizations '%s': %s", id, field)
+    checkmate::assert_string(n[["description"]], .var.name = what("description"))
+    checkmate::assert_character(n[["requires"]], any.missing = FALSE, min.chars = 1L, unique = TRUE,
+                                .var.name = what("requires"))
+    checkmate::assert_choice(n[["direction"]], .EXPERIMENT_NORMALIZATION_DIRECTIONS, .var.name = what("direction"))
+  }
+  ids <- vapply(norms, function(n) n[["id"]], character(1))
+  if (anyDuplicated(ids)) {
+    stop(sprintf("The ids of the normalizations must be unique; %s is declared more than once",
+                 toString(sQuote(unique(ids[duplicated(ids)]), FALSE))), call. = FALSE)
+  }
+  invisible(norms)
+}
+
+# The metrics of a record: every entry has a name and a label, the names are unique, `better` is in
+# its vocabulary, and a metric that names the normalizations it applies to names declared ones.
+#' @noRd
+.assert_metrics <- function(metrics, normalization_ids) {
+  for (i in seq_along(metrics)) {
+    m <- metrics[[i]]
+    if (!checkmate::test_string(m[["name"]], min.chars = 1L, pattern = "^[^[:space:]]+$")) {
+      stop(sprintf(paste0("metrics[[%d]] has no usable name (%s): every metric needs a name, the name of its ",
+                          "column in the Metrics assay, and a label"),
+                   i, if (is.null(m[["name"]])) "missing" else deparse(m[["name"]])), call. = FALSE)
+    }
+    name <- m[["name"]]
+    if (!checkmate::test_string(m[["label"]], min.chars = 1L)) {
+      stop(sprintf("The metric '%s' has no label: every metric needs a name and a label", name), call. = FALSE)
+    }
+    what <- function(field) sprintf("metrics '%s': %s", name, field)
+    checkmate::assert_string(m[["unit"]], .var.name = what("unit"))
+    checkmate::assert_choice(m[["better"]], .EXPERIMENT_METRIC_BETTER, .var.name = what("better"))
+    checkmate::assert_character(m[["normalizations"]], any.missing = FALSE, min.chars = 1L, unique = TRUE,
+                                .var.name = what("normalizations"))
+    unknown <- setdiff(m[["normalizations"]], normalization_ids)
+    if (length(unknown)) {
+      stop(sprintf(paste0("The metric '%s' applies to the normalization(s) %s, which the record does not ",
+                          "declare (declared: %s)"),
+                   name, toString(sQuote(unknown, FALSE)),
+                   if (length(normalization_ids)) toString(normalization_ids) else "none"), call. = FALSE)
+    }
+  }
+  metric_names <- vapply(metrics, function(m) m[["name"]], character(1))
+  if (anyDuplicated(metric_names)) {
+    stop(sprintf("The names of the metrics must be unique; %s is declared more than once",
+                 toString(sQuote(unique(metric_names[duplicated(metric_names)]), FALSE))), call. = FALSE)
+  }
+  invisible(metrics)
+}
+
+# Every slicing value of every fit profile of the record is a declared normalization: the fit
+# helpers slice the assays by these values, so a value that is not declared would be a normalization
+# nobody described. The slicing values come from the bodies of the profiles that a record carries (a
+# registered type and a stored record always carry them).
+#' @noRd
+.assert_slicing_values_declared <- function(rec) {
+  declared <- vapply(rec[["normalizations"]], function(n) n[["id"]], character(1))
+  for (p in rec[["fit_profiles"]]) {
+    values <- rec[["profiles"]][[p]][["slicing_values"]]
+    missing <- setdiff(values, declared)
+    if (length(missing)) {
+      stop(sprintf(paste0("The fit profile '%s' slices by %s, but the normalization(s) %s are not declared in ",
+                          "'normalizations' of '%s' (declared: %s). Declare each one with an id and a label, or ",
+                          "leave 'normalizations' NULL to derive them from the fit profiles"),
+                   p, toString(sQuote(values, FALSE)), toString(sQuote(missing, FALSE)), rec[["name"]],
+                   if (length(declared)) toString(declared) else "none"), call. = FALSE)
+    }
   }
   invisible(rec)
 }
@@ -328,7 +506,8 @@
 #   - the name is not a built-in name, and the name and key collide with no other type;
 #   - required_assays is a subset of assays; no invariant is broken on purpose (an exception is for
 #     the built-in records);
-#   - the bodies of the fit profiles are there, so that apply_fit() needs nothing from the session.
+#   - the bodies of the fit profiles are there, so that apply_fit() needs nothing from the session;
+#   - every slicing value of a fit profile is a declared normalization.
 #' @noRd
 .assert_registrable_experiment_record <- function(rec) {
   .assert_experiment_record(rec)
@@ -346,6 +525,7 @@
                         "them cannot be used by apply_fit() in a session that does not know the type"),
                  rec[["name"]], toString(rec[["fit_profiles"]])), call. = FALSE)
   }
+  .assert_slicing_values_declared(rec)
   .assert_no_experiment_type_collision(rec)
   invisible(rec)
 }
@@ -431,6 +611,29 @@ get_experiment_types <- function(status = NULL) {
 #'   \item{\code{profiles}}{\code{NULL} for a built-in type. For a registered type the bodies
 #'     of its fit profiles as they were when the type was registered, so that a stored record
 #'     is complete.}
+#'   \item{\code{normalizations}}{The normalizations the type is analysed with, an unnamed
+#'     list with one entry per normalization. An entry has \code{id} (unique in the record; the
+#'     value of \code{normalization_type}, for example \code{"RV"}), \code{label} (the label of
+#'     an axis), \code{description}, \code{requires} (a character vector of the data the
+#'     normalization needs besides the readouts and the controls, for example
+#'     \code{"cellline_ref_div_time"}, an identifier role where the data is an identifier; empty when
+#'     it needs nothing more) and \code{direction}
+#'     (\code{"lower_is_stronger"}, \code{"higher_is_stronger"} or \code{"none"}: the direction
+#'     of a stronger effect on the scale of the normalization). Every slicing value of a fit
+#'     profile of the type is declared here. Use \code{\link{get_experiment_normalizations}} for
+#'     the ids alone. A normalization that can be computed from alternative data lists in
+#'     \code{requires} the data of the fallback and says in its \code{description} what the
+#'     alternative is: \code{GR} uses the day 0 readouts when every well has one, and otherwise needs
+#'     the reference division time of the cell line and the treatment duration. Nothing in the
+#'     package reads the entries yet.}
+#'   \item{\code{metrics}}{The columns of the \code{Metrics} assay that the type declares, an
+#'     unnamed list with one entry per column. An entry has \code{name} (the name of the column,
+#'     for example \code{"xc50"}), \code{label}, \code{unit} (a string, empty when the value has
+#'     no unit), \code{better} (\code{"lower"} or \code{"higher"}: the direction of a stronger
+#'     effect; \code{"none"} for a value that does not measure the strength of an effect, such as
+#'     a count or the quality of a fit) and \code{normalizations} (the ids of the normalizations
+#'     the metric applies to; empty when it applies to all the normalizations of the record).
+#'     Nothing in the package reads the entries yet.}
 #'   \item{\code{report}}{Does the analysis report handle the type?}
 #'   \item{\code{fixed_headers}}{Headers of tables the pipeline creates that are not
 #'     identifier roles and cannot be customized.}
@@ -449,9 +652,11 @@ get_experiment_types <- function(status = NULL) {
 #' \code{inst/extdata/experiment_types.json}: every character field (\code{nested_roles},
 #' \code{required_assays}, \code{required_metadata}, \code{fit_profiles},
 #' \code{fixed_headers}, \code{invariant_exceptions}, each stage of \code{assays},
-#' \code{layouts$values} and the \code{slicing_cols}, \code{slicing_values} and
+#' \code{layouts$values}, the \code{requires} of every normalization, the
+#' \code{normalizations} of every metric and the \code{slicing_cols}, \code{slicing_values} and
 #' \code{nested_cols} of a profile body) is a JSON array, whether it holds one element or
-#' several, so that a consumer outside R sees one type per field. Strings are strings, flags
+#' several, so that a consumer outside R sees one type per field. \code{normalizations} and
+#' \code{metrics} are arrays of objects. Strings are strings, flags
 #' are \code{true} or \code{false}, \code{schema_version} is a number and \code{NULL} is
 #' \code{null}. The internal helper \code{gDRutils:::.experiment_record_json()} writes this
 #' form (compact, the fields in the order above), and \code{gDRutils:::.experiment_entry_json()}
@@ -467,8 +672,10 @@ get_experiment_types <- function(status = NULL) {
 #' @examples
 #' get_experiment_type("single-agent")$nested_roles
 #' get_experiment_type("combo")$layouts
+#' vapply(get_experiment_type("single-agent")$normalizations, function(n) n$label, character(1))
 #'
-#' @seealso \code{\link{get_experiment_types}}, \code{\link{register_experiment_type}}
+#' @seealso \code{\link{get_experiment_types}}, \code{\link{register_experiment_type}},
+#'   \code{\link{get_experiment_normalizations}}
 #' @export
 get_experiment_type <- function(name) {
   checkmate::assert_string(name)
@@ -477,6 +684,35 @@ get_experiment_type <- function(name) {
     stop(.unknown_experiment_type_message(name), call. = FALSE)
   }
   .experiment_type_env[[hit]]
+}
+
+#' Get the normalizations of an experiment type
+#'
+#' Returns the ids of the normalizations that the record of an experiment type declares
+#' (the \code{normalizations} field, see \code{\link{get_experiment_type}}): the values that
+#' \code{normalization_type} takes in the assays of the type. The built-in cell-growth types
+#' (single-agent, combination and co-dilution) declare \code{"RV"} (relative viability) and
+#' \code{"GR"} (growth-rate inhibition value); time-course declares \code{"NGR"} (normalized
+#' growth rate). A type registered with \code{\link{register_experiment_type}} declares its own,
+#' or the slicing values of its fit profiles when it declares none.
+#'
+#' The function reads the declaration only: nothing else in the package uses it yet.
+#'
+#' @param name string; the name (\code{"single-agent"}) or the key (\code{"sa"}) of the type.
+#'
+#' @return A plain character vector with the ids in the order of the declaration, empty
+#'   (\code{character(0)}) when the type declares no normalization. Stops, and lists the valid
+#'   names, if the type does not exist.
+#'
+#' @examples
+#' get_experiment_normalizations("single-agent")
+#' get_experiment_normalizations("time-course")
+#'
+#' @seealso \code{\link{get_experiment_type}}, \code{\link{register_experiment_type}}
+#' @export
+get_experiment_normalizations <- function(name) {
+  rec <- get_experiment_type(name)
+  vapply(rec[["normalizations"]], function(n) n[["id"]], character(1))
 }
 
 #' @noRd
@@ -521,11 +757,25 @@ get_experiment_type <- function(name) {
 #' separate and has neither a scoped form nor a function to remove a profile, so the profile
 #' stays registered for the rest of the session (registering it again replaces it).
 #'
+#' A record declares the normalizations it is analysed with and the metrics it reports. Relative
+#' viability (\code{"RV"}) and growth-rate inhibition (\code{"GR"}) make sense for cell-growth
+#' screens only; a biochemical type needs its own, for example enzyme inhibition (\code{"EI"}),
+#' as in the last example. With \code{normalizations = NULL} (the default) they are derived from
+#' the \code{slicing_values} of the fit profiles named in \code{fit_profiles}, with the id as
+#' label, no requirement and the direction \code{"none"}, and \code{metrics} stays empty. An
+#' explicit list overrides: it must declare every slicing value of every fit profile of the type,
+#' and a missing one is reported by name. The slicing values are read as normalization ids, as the
+#' built-in fit profiles slice by \code{normalization_type}; a fit profile that slices by another
+#' column has to have its values declared as well. An entry without an \code{id} or without a
+#' \code{label} is refused, and the ids are unique. Nothing in the package reads the two fields
+#' yet; the fit helpers, the plots and the report will.
+#'
 #' A record that is registered, and a record that an object carries, meet the same rules: the
 #' name and the key collide with no other type (the built-in names and keys included),
 #' \code{required_assays} is a subset of \code{assays}, the bodies of the fit profiles are
-#' there, and no invariant is broken on purpose (see \code{invariant_exceptions} in
-#' \code{\link{get_experiment_type}}).
+#' there, every slicing value of a fit profile is a declared normalization, the ids of the
+#' normalizations and the names of the metrics are unique, and no invariant is broken on purpose
+#' (see \code{invariant_exceptions} in \code{\link{get_experiment_type}}).
 #'
 #' @param name string; the name of the experiment in a \code{MultiAssayExperiment}.
 #' @param key string; a short name, unique among the names and keys of all types.
@@ -547,6 +797,19 @@ get_experiment_type <- function(name) {
 #'   that names the label which tells apart layouts inside the experiment.
 #' @param report flag; does the analysis report handle the type?
 #' @param description string; human-readable description.
+#' @param normalizations \code{NULL}, or an unnamed list with one entry per normalization, each a
+#'   list with \code{id} (a string without spaces, the value of \code{normalization_type}) and
+#'   \code{label} (the label of an axis), and optionally \code{description} (a string, default
+#'   empty), \code{requires} (a character vector of the data the normalization needs besides the
+#'   readouts and the controls, default none) and \code{direction} (\code{"lower_is_stronger"},
+#'   \code{"higher_is_stronger"} or \code{"none"}, the default). \code{NULL} derives the
+#'   normalizations from the slicing values of the fit profiles (see Details); a list, even an
+#'   empty one, declares them and must cover every slicing value.
+#' @param metrics \code{NULL} for no metric, or an unnamed list with one entry per column of the
+#'   \code{Metrics} assay, each a list with \code{name} and \code{label}, and optionally
+#'   \code{unit} (a string, default empty), \code{better} (\code{"lower"}, \code{"higher"} or
+#'   \code{"none"}, the default: the direction of a stronger effect) and \code{normalizations}
+#'   (the ids of the normalizations the metric applies to, default all of the record).
 #'
 #' @return Invisibly, the record that was registered.
 #'
@@ -563,8 +826,32 @@ get_experiment_type <- function(name) {
 #'   get_supported_experiments()
 #' })
 #'
+#' # A biochemical type with its own normalization, enzyme inhibition (EI), and two metrics. The
+#' # slicing value of the fit profile is the id of the normalization.
+#' with_experiment_types({
+#'   register_fit_profile("enzyme-inhibition", slicing_cols = "normalization_type",
+#'                        slicing_values = "EI", input_assay = "Averaged")
+#'   register_experiment_type(
+#'     name = "enzyme-inhibition", key = "ei",
+#'     nested_roles = "concentration",
+#'     assays = list(normalized = "Normalized", averaged = "Averaged", metrics = "Metrics"),
+#'     fit_profiles = "enzyme-inhibition",
+#'     normalizations = list(
+#'       list(id = "EI", label = "Enzyme inhibition (percent)",
+#'            description = "Inhibition of the enzyme activity relative to the uninhibited control",
+#'            requires = "enzyme_activity_control", direction = "higher_is_stronger")
+#'     ),
+#'     metrics = list(
+#'       list(name = "xc50", label = "IC50", unit = "uM", better = "lower"),
+#'       list(name = "x_max", label = "Maximal inhibition", unit = "percent", better = "higher",
+#'            normalizations = "EI")
+#'     )
+#'   )
+#'   get_experiment_normalizations("enzyme-inhibition")
+#' })
+#'
 #' @seealso \code{\link{get_experiment_types}}, \code{\link{unregister_experiment_type}},
-#'   \code{\link{with_experiment_types}}
+#'   \code{\link{with_experiment_types}}, \code{\link{get_experiment_normalizations}}
 #' @export
 register_experiment_type <- function(name,
                                      key,
@@ -577,7 +864,9 @@ register_experiment_type <- function(name,
                                      partner_drug_allowed = FALSE,
                                      layouts = NULL,
                                      report = FALSE,
-                                     description = "") {
+                                     description = "",
+                                     normalizations = NULL,
+                                     metrics = NULL) {
   .ensure_experiment_types()
   checkmate::assert_string(name, min.chars = 1L)
   if (name %in% .builtin_experiment_types()) {
@@ -594,12 +883,17 @@ register_experiment_type <- function(name,
   assays <- stats::setNames(lapply(.EXPERIMENT_STAGES, function(s) .as_chr(assays[[s]])), .EXPERIMENT_STAGES)
   required <- required_assays %||%
     unlist(assays[c("normalized", "averaged", "metrics")], use.names = FALSE)
+  profiles <- stats::setNames(lapply(fit_profiles, get_fit_profile), fit_profiles)
+  # NULL: the normalizations the slicing values of the fit profiles name, with generic labels, and
+  # no metric. A list, even an empty one, is what the caller declares.
   rec <- .normalize_experiment_record(.new_experiment_record(
     name = name, key = key, group = group, description = description,
     nested_roles = nested_roles, layouts = layouts, assays = assays,
     required_assays = required, required_metadata = required_metadata,
     partner_drug_allowed = partner_drug_allowed, fit_profiles = fit_profiles,
-    profiles = stats::setNames(lapply(fit_profiles, get_fit_profile), fit_profiles),
+    profiles = profiles,
+    normalizations = normalizations %||% .derive_normalizations(profiles),
+    metrics = metrics %||% list(),
     report = report
   ))
   # the rules a stored record meets too
@@ -754,6 +1048,14 @@ with_experiment_types <- function(code) {
     rec[[f]] <- arr(rec[[f]])
   }
   rec[["assays"]] <- lapply(rec[["assays"]], arr)
+  rec[["normalizations"]] <- lapply(unname(rec[["normalizations"]]), function(n) {
+    n[["requires"]] <- arr(n[["requires"]])
+    n
+  })
+  rec[["metrics"]] <- lapply(unname(rec[["metrics"]]), function(m) {
+    m[["normalizations"]] <- arr(m[["normalizations"]])
+    m
+  })
   if (!is.null(rec[["layouts"]])) {
     rec[["layouts"]][["values"]] <- arr(rec[["layouts"]][["values"]])
   }

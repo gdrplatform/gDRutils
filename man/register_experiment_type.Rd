@@ -16,7 +16,9 @@ register_experiment_type(
   partner_drug_allowed = FALSE,
   layouts = NULL,
   report = FALSE,
-  description = ""
+  description = "",
+  normalizations = NULL,
+  metrics = NULL
 )
 }
 \arguments{
@@ -51,6 +53,21 @@ that names the label which tells apart layouts inside the experiment.}
 \item{report}{flag; does the analysis report handle the type?}
 
 \item{description}{string; human-readable description.}
+
+\item{normalizations}{\code{NULL}, or an unnamed list with one entry per normalization, each a
+list with \code{id} (a string without spaces, the value of \code{normalization_type}) and
+\code{label} (the label of an axis), and optionally \code{description} (a string, default
+empty), \code{requires} (a character vector of the data the normalization needs besides the
+readouts and the controls, default none) and \code{direction} (\code{"lower_is_stronger"},
+\code{"higher_is_stronger"} or \code{"none"}, the default). \code{NULL} derives the
+normalizations from the slicing values of the fit profiles (see Details); a list, even an
+empty one, declares them and must cover every slicing value.}
+
+\item{metrics}{\code{NULL} for no metric, or an unnamed list with one entry per column of the
+\code{Metrics} assay, each a list with \code{name} and \code{label}, and optionally
+\code{unit} (a string, default empty), \code{better} (\code{"lower"}, \code{"higher"} or
+\code{"none"}, the default: the direction of a stronger effect) and \code{normalizations}
+(the ids of the normalizations the metric applies to, default all of the record).}
 }
 \value{
 Invisibly, the record that was registered.
@@ -88,11 +105,25 @@ exits (nor by \code{\link{unregister_experiment_type}}): the fit-profile registr
 separate and has neither a scoped form nor a function to remove a profile, so the profile
 stays registered for the rest of the session (registering it again replaces it).
 
+A record declares the normalizations it is analysed with and the metrics it reports. Relative
+viability (\code{"RV"}) and growth-rate inhibition (\code{"GR"}) make sense for cell-growth
+screens only; a biochemical type needs its own, for example enzyme inhibition (\code{"EI"}),
+as in the last example. With \code{normalizations = NULL} (the default) they are derived from
+the \code{slicing_values} of the fit profiles named in \code{fit_profiles}, with the id as
+label, no requirement and the direction \code{"none"}, and \code{metrics} stays empty. An
+explicit list overrides: it must declare every slicing value of every fit profile of the type,
+and a missing one is reported by name. The slicing values are read as normalization ids, as the
+built-in fit profiles slice by \code{normalization_type}; a fit profile that slices by another
+column has to have its values declared as well. An entry without an \code{id} or without a
+\code{label} is refused, and the ids are unique. Nothing in the package reads the two fields
+yet; the fit helpers, the plots and the report will.
+
 A record that is registered, and a record that an object carries, meet the same rules: the
 name and the key collide with no other type (the built-in names and keys included),
 \code{required_assays} is a subset of \code{assays}, the bodies of the fit profiles are
-there, and no invariant is broken on purpose (see \code{invariant_exceptions} in
-\code{\link{get_experiment_type}}).
+there, every slicing value of a fit profile is a declared normalization, the ids of the
+normalizations and the names of the metrics are unique, and no invariant is broken on purpose
+(see \code{invariant_exceptions} in \code{\link{get_experiment_type}}).
 }
 \examples{
 with_experiment_types({
@@ -107,8 +138,32 @@ with_experiment_types({
   get_supported_experiments()
 })
 
+# A biochemical type with its own normalization, enzyme inhibition (EI), and two metrics. The
+# slicing value of the fit profile is the id of the normalization.
+with_experiment_types({
+  register_fit_profile("enzyme-inhibition", slicing_cols = "normalization_type",
+                       slicing_values = "EI", input_assay = "Averaged")
+  register_experiment_type(
+    name = "enzyme-inhibition", key = "ei",
+    nested_roles = "concentration",
+    assays = list(normalized = "Normalized", averaged = "Averaged", metrics = "Metrics"),
+    fit_profiles = "enzyme-inhibition",
+    normalizations = list(
+      list(id = "EI", label = "Enzyme inhibition (percent)",
+           description = "Inhibition of the enzyme activity relative to the uninhibited control",
+           requires = "enzyme_activity_control", direction = "higher_is_stronger")
+    ),
+    metrics = list(
+      list(name = "xc50", label = "IC50", unit = "uM", better = "lower"),
+      list(name = "x_max", label = "Maximal inhibition", unit = "percent", better = "higher",
+           normalizations = "EI")
+    )
+  )
+  get_experiment_normalizations("enzyme-inhibition")
+})
+
 }
 \seealso{
 \code{\link{get_experiment_types}}, \code{\link{unregister_experiment_type}},
-\code{\link{with_experiment_types}}
+\code{\link{with_experiment_types}}, \code{\link{get_experiment_normalizations}}
 }

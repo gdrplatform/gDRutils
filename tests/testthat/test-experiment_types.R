@@ -21,8 +21,10 @@ register_toy <- function(name = "biochemical", key = "bio", slicing_values = c("
 
 with_toy_scope <- function(code) {
   on.exit({
-    if (exists("biochemical", envir = gDRutils:::.fit_profile_env, inherits = FALSE)) {
-      rm(list = "biochemical", envir = gDRutils:::.fit_profile_env)
+    for (profile in c("biochemical", "biochemical2", "enzyme-inhibition")) {
+      if (exists(profile, envir = gDRutils:::.fit_profile_env, inherits = FALSE)) {
+        rm(list = profile, envir = gDRutils:::.fit_profile_env)
+      }
     }
   }, add = TRUE)
   with_experiment_types(code)
@@ -802,6 +804,15 @@ test_that("a record is exported to JSON with every character field as an array",
     for (stage in names(parsed$assays)) {
       expect_true(is.list(parsed$assays[[stage]]) && is.null(names(parsed$assays[[stage]])), info = paste(nm, stage))
     }
+    # normalizations and metrics are arrays of objects, whose character fields are arrays too
+    expect_true(is.list(parsed$normalizations) && is.null(names(parsed$normalizations)), info = nm)
+    expect_true(is.list(parsed$metrics) && is.null(names(parsed$metrics)), info = nm)
+    for (n in parsed$normalizations) {
+      expect_true(is.list(n$requires) && is.null(names(n$requires)), info = paste(nm, n$id))
+    }
+    for (m in parsed$metrics) {
+      expect_true(is.list(m$normalizations) && is.null(names(m$normalizations)), info = paste(nm, m$name))
+    }
     # the shape of the shipped file, field for field
     expect_identical(parsed[setdiff(names(parsed), "schema_version")], shipped$experiment_types[[nm]], info = nm)
   }
@@ -812,6 +823,15 @@ test_that("a record is exported to JSON with every character field as an array",
                '"nested_roles":["concentration","concentration2"]', fixed = TRUE)
   expect_match(gDRutils:::.experiment_record_json(get_experiment_type("single-agent")),
                '"other":[]', fixed = TRUE)
+  # a requirement of one element, of two, and of none; a metric that applies to all normalizations
+  expect_match(gDRutils:::.experiment_record_json(get_experiment_type("time-course")),
+               '"requires":["duration"]', fixed = TRUE)
+  expect_match(gDRutils:::.experiment_record_json(get_experiment_type("single-agent")),
+               '"requires":["cellline_ref_div_time","duration"]', fixed = TRUE)
+  expect_match(gDRutils:::.experiment_record_json(get_experiment_type("single-agent")),
+               '"requires":[]', fixed = TRUE)
+  expect_match(gDRutils:::.experiment_record_json(get_experiment_type("single-agent")),
+               '"better":"lower","normalizations":[]', fixed = TRUE)
   expect_match(gDRutils:::.experiment_record_json(get_experiment_type("combination")),
                '"layouts":{"attribute":"combo_layout","values":["matrix","cotreatment","codilution"]',
                fixed = TRUE)
@@ -857,11 +877,15 @@ test_that("the record_id is the digest of the JSON of one shape and is stable", 
            '"required_metadata":["experiment_metadata","Keys"],"partner_drug_allowed":false,',
            '"fit_profiles":["biochemical"],"profiles":{"biochemical":{"slicing_cols":["normalization_type"],',
            '"slicing_values":["GR","RV"],"input_assay":"Averaged","nested_cols":[],',
-           '"nested_cols_note":"","description":""}},"report":false,',
+           '"nested_cols_note":"","description":""}},',
+           '"normalizations":[{"id":"GR","label":"GR","description":',
+           '"Declared by the slicing values of the fit profile \'biochemical\'","requires":[],"direction":"none"},',
+           '{"id":"RV","label":"RV","description":"Declared by the slicing values of the fit profile ',
+           '\'biochemical\'","requires":[],"direction":"none"}],"metrics":[],"report":false,',
            '"fixed_headers":["normalization_type","fit_source","ReadoutValue"],',
            '"invariant_exceptions":[],"steps":null}')
   )
-  expect_identical(entry$record_id, "b834f701bd59")
+  expect_identical(entry$record_id, "67912bbf852f")
   # the id follows the content, also for a field of one element
   expect_false(identical(toy_entry(slicing_values = "RV")$record_id, entry$record_id))
   expect_false(identical(toy_entry(description = "x")$record_id, entry$record_id))
@@ -999,4 +1023,636 @@ test_that("the temporary schema copy of validate_mae_with_schema is removed, aft
   # with nothing registered no copy is made at all, and the type is refused
   expect_false(mae_level_valid(validate_mae_with_schema(toy_mae)))
   expect_identical(toy_files_in_tempdir(), before)
+})
+
+
+####
+# Normalizations and metrics of a record
+####
+
+# The entries of a toy type for an enzyme: its own normalization, enzyme inhibition (EI), and two metrics.
+ei_normalizations <- function() {
+  list(list(id = "EI", label = "Enzyme inhibition (percent)",
+            description = "Inhibition of the enzyme activity relative to the uninhibited control",
+            requires = "enzyme_activity_control", direction = "higher_is_stronger"))
+}
+ei_metrics <- function() {
+  list(list(name = "xc50", label = "IC50", unit = "uM", better = "lower"),
+       list(name = "x_max", label = "Maximal inhibition", unit = "percent", better = "higher",
+            normalizations = "EI"))
+}
+register_ei <- function(...) {
+  register_toy("enzyme-inhibition", "ei", slicing_values = "EI", ...)
+}
+
+# the ids of the normalizations of a record, and the names of its metrics
+norm_ids <- function(rec) vapply(rec$normalizations, function(n) n$id, character(1))
+metric_names <- function(rec) vapply(rec$metrics, function(m) m$name, character(1))
+
+
+test_that("a registered type declares its own normalizations and metrics, EI for an enzyme", {
+  with_toy_scope({
+    rec <- register_ei(normalizations = ei_normalizations(), metrics = ei_metrics())
+    expect_identical(norm_ids(rec), "EI")
+    expect_identical(get_experiment_normalizations("enzyme-inhibition"), "EI")
+    expect_identical(get_experiment_normalizations("ei"), "EI")
+    n <- rec$normalizations[[1]]
+    expect_identical(names(n), c("id", "label", "description", "requires", "direction"))
+    expect_identical(n$label, "Enzyme inhibition (percent)")
+    expect_identical(n$requires, "enzyme_activity_control")
+    expect_identical(n$direction, "higher_is_stronger")
+    expect_identical(metric_names(rec), c("xc50", "x_max"))
+    expect_identical(names(rec$metrics[[1]]), c("name", "label", "unit", "better", "normalizations"))
+    # a metric with no list of normalizations applies to all, one with a list keeps it
+    expect_identical(rec$metrics[[1]]$normalizations, character(0))
+    expect_identical(rec$metrics[[2]]$normalizations, "EI")
+    expect_identical(rec$metrics[[1]]$unit, "uM")
+    expect_identical(rec$metrics[[2]]$better, "higher")
+    # the record is what the registry returns, by name and by key
+    expect_identical(get_experiment_type("ei"), rec)
+    # the fields are in the record after the fit profiles, in the order of the layout
+    expect_identical(names(rec)[match(c("profiles", "normalizations", "metrics", "report"), names(rec))],
+                     c("profiles", "normalizations", "metrics", "report"))
+    expect_identical(which(names(rec) == "normalizations"), which(names(rec) == "profiles") + 1L)
+    expect_identical(which(names(rec) == "metrics"), which(names(rec) == "normalizations") + 1L)
+  })
+})
+
+
+test_that("the entries of normalizations and metrics get defaults, and an explicit list overrides the derivation", {
+  with_toy_scope({
+    # only id and label: description empty, nothing required, no direction; unknown fields are dropped
+    rec <- register_ei(normalizations = list(list(id = "EI", label = "Enzyme inhibition", comment = "dropped")),
+                       metrics = list(list(name = "xc50", label = "IC50")))
+    expect_identical(rec$normalizations,
+                     list(list(id = "EI", label = "Enzyme inhibition", description = "", requires = character(0),
+                               direction = "none")))
+    expect_identical(rec$metrics,
+                     list(list(name = "xc50", label = "IC50", unit = "", better = "none",
+                               normalizations = character(0))))
+    # an explicit list overrides the derivation: the derived label would be the id, here it is not;
+    # more ids than the slicing values are allowed
+    rec2 <- register_toy(slicing_values = c("GR", "RV"),
+                         normalizations = list(list(id = "RV", label = "Relative viability"),
+                                               list(id = "GR", label = "GR value"),
+                                               list(id = "EI", label = "Enzyme inhibition")))
+    expect_identical(get_experiment_normalizations("biochemical"), c("RV", "GR", "EI"))
+    expect_identical(vapply(rec2$normalizations, function(n) n$label, character(1)),
+                     c("Relative viability", "GR value", "Enzyme inhibition"))
+  })
+})
+
+
+test_that("normalizations are derived from the slicing values of the fit profiles, with generic labels", {
+  with_toy_scope({
+    rec <- register_toy()
+    expect_identical(get_experiment_normalizations("biochemical"), c("GR", "RV"))
+    for (n in rec$normalizations) {
+      # generic: the id is the label, nothing is required, no direction, the description names the profile
+      expect_identical(n$label, n$id)
+      expect_identical(n$requires, character(0))
+      expect_identical(n$direction, "none")
+      expect_identical(n$description, "Declared by the slicing values of the fit profile 'biochemical'")
+    }
+    # the metrics stay empty
+    expect_identical(rec$metrics, list())
+    expect_identical(metric_names(rec), character(0))
+
+    # one slicing value, another one
+    expect_identical(get_experiment_normalizations(register_toy(slicing_values = "EI")$name), "EI")
+    # a profile without slicing values (all values found in the data) declares nothing
+    rec0 <- register_toy(slicing_values = NULL)
+    expect_identical(rec0$normalizations, list())
+    expect_identical(get_experiment_normalizations("biochemical"), character(0))
+
+    # two profiles: the union, in the order of the profiles, each id once
+    register_fit_profile("biochemical2", slicing_cols = "normalization_type", slicing_values = c("RV", "EI"),
+                         input_assay = "Averaged")
+    rec2 <- register_toy(fit_profiles = c("biochemical", "biochemical2"))
+    expect_identical(norm_ids(rec2), c("GR", "RV", "EI"))
+    expect_match(rec2$normalizations[[3]]$description, "'biochemical2'", fixed = TRUE)
+    expect_match(rec2$normalizations[[2]]$description, "'biochemical'", fixed = TRUE)
+    # a profile with slicing values and one without
+    register_fit_profile("biochemical2", slicing_cols = "normalization_type", input_assay = "Averaged")
+    expect_identical(get_experiment_normalizations(register_toy(fit_profiles = c("biochemical", "biochemical2"))$name),
+                     c("GR", "RV"))
+  })
+})
+
+
+test_that("every slicing value of a fit profile must be declared, and the error names the missing id", {
+  with_toy_scope({
+    declared <- function(...) lapply(c(...), function(id) list(id = id, label = id))
+    expect_error(register_toy(normalizations = declared("RV")),
+                 "normalization(s) 'GR' are not declared", fixed = TRUE)
+    expect_error(register_toy(normalizations = declared("GR")),
+                 "normalization(s) 'RV' are not declared", fixed = TRUE)
+    expect_error(register_toy(normalizations = declared("RV")), "fit profile 'biochemical' slices by 'GR', 'RV'")
+    expect_error(register_toy(normalizations = list()),
+                 "normalization(s) 'GR', 'RV' are not declared", fixed = TRUE)
+    # an empty list is a declaration, not the default
+    expect_error(register_toy(normalizations = list()), "declared: none")
+    expect_error(register_toy(normalizations = declared("EI")), "declared: EI")
+    # the second profile of the type counts too, and the message says which one
+    register_fit_profile("biochemical2", slicing_cols = "normalization_type", slicing_values = "EI",
+                         input_assay = "Averaged")
+    expect_error(register_toy(fit_profiles = c("biochemical", "biochemical2"), normalizations = declared("GR", "RV")),
+                 "fit profile 'biochemical2' slices by 'EI'")
+    expect_error(register_toy(fit_profiles = c("biochemical", "biochemical2"), normalizations = declared("GR", "RV")),
+                 "normalization(s) 'EI' are not declared", fixed = TRUE)
+    # nothing was registered by the failed calls
+    expect_identical(get_supported_experiments(), unname(old_supported))
+    # all of them declared: accepted
+    expect_silent(register_toy(fit_profiles = c("biochemical", "biochemical2"),
+                               normalizations = declared("GR", "RV", "EI")))
+    # a type whose profiles slice by nothing needs no declaration
+    register_fit_profile("biochemical", slicing_cols = "normalization_type", input_assay = "Averaged")
+    expect_silent(register_experiment_type("bare", "bar", "concentration", list(averaged = "Averaged"), "biochemical",
+                                           normalizations = list()))
+  })
+})
+
+
+test_that("a normalization without an id or without a label is refused", {
+  with_toy_scope({
+    reg <- function(n) register_ei(normalizations = n)
+    expect_error(reg(list(list(label = "Enzyme inhibition"))), "normalizations[[1]] has no usable id (missing)",
+                 fixed = TRUE)
+    expect_error(reg(list(list(id = "EI", label = "x"), list(label = "No id"))), "normalizations[[2]] has no usable id",
+                 fixed = TRUE)
+    expect_error(reg(list(list(id = "EI"))), "The normalization 'EI' has no label", fixed = TRUE)
+    expect_error(reg(list(list(id = "EI", label = ""))), "The normalization 'EI' has no label", fixed = TRUE)
+    expect_error(reg(list(list(id = "EI", label = NA_character_))), "has no label")
+    expect_error(reg(list(list(id = "EI", label = c("a", "b")))), "has no label")
+    expect_error(reg(list(list(id = "", label = "x"))), "has no usable id")
+    expect_error(reg(list(list(id = "E I", label = "x"))), "has no usable id")
+    expect_error(reg(list(list(id = NA_character_, label = "x"))), "has no usable id")
+    expect_error(reg(list(list(id = 1, label = "x"))), "has no usable id")
+    expect_false("enzyme-inhibition" %in% get_supported_experiments())
+    # an entry that is not a named list, a bare entry, a character vector
+    expect_error(reg(list("EI")), "must be a named list with at least the fields id and label")
+    expect_error(reg(list(id = "EI", label = "x")), "must be a list of entries")
+    expect_error(reg("EI"), "must be a list of entries")
+    # the id and the label alone are enough
+    expect_silent(reg(list(list(id = "EI", label = "Enzyme inhibition"))))
+  })
+})
+
+
+test_that("the ids of the normalizations are unique", {
+  with_toy_scope({
+    dup <- list(list(id = "EI", label = "one"), list(id = "EI", label = "two"))
+    expect_error(register_ei(normalizations = dup),
+                 "The ids of the normalizations must be unique; 'EI' is declared more than once", fixed = TRUE)
+    both <- c(dup, list(list(id = "RV", label = "RV"), list(id = "RV", label = "RV")))
+    expect_error(register_ei(normalizations = both), "'EI', 'RV' is declared", fixed = TRUE)
+    expect_false("enzyme-inhibition" %in% get_supported_experiments())
+    # ids that differ by case are different ids
+    expect_silent(register_toy(slicing_values = NULL,
+                               normalizations = list(list(id = "EI", label = "a"), list(id = "ei", label = "b"))))
+  })
+})
+
+
+test_that("the other fields of a normalization are checked against their vocabulary", {
+  with_toy_scope({
+    one <- function(...) register_ei(normalizations = list(c(list(id = "EI", label = "Enzyme inhibition"), list(...))))
+    expect_error(one(direction = "up"), "direction")
+    expect_error(one(direction = "up"), "lower_is_stronger")
+    expect_error(one(direction = c("lower_is_stronger", "none")), "direction")
+    expect_error(one(direction = NA_character_), "direction")
+    expect_error(one(description = 1), "description")
+    expect_error(one(requires = c("a", "a")), "requires")
+    expect_error(one(requires = ""), "requires")
+    for (d in c("lower_is_stronger", "higher_is_stronger", "none")) {
+      expect_identical(one(direction = d)$normalizations[[1]]$direction, d)
+    }
+    expect_identical(one(requires = c("a", "b"))$normalizations[[1]]$requires, c("a", "b"))
+  })
+})
+
+
+test_that("a metric needs a name and a label, unique names, and a vocabulary for better", {
+  with_toy_scope({
+    reg <- function(m) register_ei(normalizations = ei_normalizations(), metrics = m)
+    expect_error(reg(list(list(label = "IC50"))), "metrics[[1]] has no usable name (missing)", fixed = TRUE)
+    expect_error(reg(list(list(name = "x c", label = "IC50"))), "metrics[[1]] has no usable name", fixed = TRUE)
+    expect_error(reg(list(list(name = "xc50"))), "The metric 'xc50' has no label", fixed = TRUE)
+    expect_error(reg(list(list(name = "xc50", label = ""))), "The metric 'xc50' has no label", fixed = TRUE)
+    expect_error(reg(list(list(name = "xc50", label = "IC50", better = "best"))), "better")
+    expect_error(reg(list(list(name = "xc50", label = "IC50", better = "best"))), "lower")
+    expect_error(reg(list(list(name = "xc50", label = "IC50", unit = 1))), "unit")
+    expect_error(reg(list(list(name = "xc50", label = "IC50", unit = c("a", "b")))), "unit")
+    expect_error(reg(list(list(name = "xc50", label = "IC50"), list(name = "xc50", label = "again"))),
+                 "The names of the metrics must be unique; 'xc50' is declared more than once", fixed = TRUE)
+    # an entry that is not a named list, a bare entry, a character vector
+    expect_error(reg(list("xc50")), "must be a named list with at least the fields name and label")
+    expect_error(reg(list(name = "xc50", label = "IC50")), "must be a list of entries")
+    expect_error(reg("xc50"), "must be a list of entries")
+    # a metric applies to normalizations the record declares
+    expect_error(reg(list(list(name = "xc50", label = "IC50", normalizations = "RV"))),
+                 paste0("The metric 'xc50' applies to the normalization(s) 'RV', which the record does not declare ",
+                        "(declared: EI)"),
+                 fixed = TRUE)
+    expect_error(reg(list(list(name = "xc50", label = "IC50", normalizations = c("EI", "GR", "RV")))),
+                 "'GR', 'RV'", fixed = TRUE)
+    expect_error(reg(list(list(name = "xc50", label = "IC50", normalizations = c("EI", "EI")))), "normalizations")
+    expect_false("enzyme-inhibition" %in% get_supported_experiments())
+    for (b in c("lower", "higher", "none")) {
+      expect_identical(reg(list(list(name = "xc50", label = "IC50", better = b)))$metrics[[1]]$better, b)
+    }
+    # no metric at all is a declaration too
+    expect_identical(reg(list())$metrics, list())
+  })
+})
+
+
+test_that("get_experiment_normalizations returns the ids as a plain character vector", {
+  expect_identical(get_experiment_normalizations("single-agent"), c("RV", "GR"))
+  expect_identical(get_experiment_normalizations("sa"), c("RV", "GR"))
+  expect_identical(get_experiment_normalizations("combination"), c("RV", "GR"))
+  expect_identical(get_experiment_normalizations("combo"), c("RV", "GR"))
+  expect_identical(get_experiment_normalizations("co-dilution"), c("RV", "GR"))
+  expect_identical(get_experiment_normalizations("cd"), c("RV", "GR"))
+  expect_identical(get_experiment_normalizations("time-course"), "NGR")
+  for (nm in names(get_experiment_types())) {
+    ids <- get_experiment_normalizations(nm)
+    expect_type(ids, "character")
+    expect_null(names(ids))
+    expect_null(attributes(ids))
+  }
+  # a type that declares none
+  with_toy_scope({
+    register_toy(slicing_values = NULL)
+    expect_identical(get_experiment_normalizations("biochemical"), character(0))
+  })
+  # the valid names are listed for an unknown type
+  expect_error(get_experiment_normalizations("bogus"), "Unknown experiment type 'bogus'")
+  expect_error(get_experiment_normalizations("bogus"), "single-agent, combination, co-dilution, time-course")
+  expect_error(get_experiment_normalizations(1))
+  expect_error(get_experiment_normalizations(c("sa", "combo")))
+})
+
+
+test_that("the registry returns the normalizations of a registered type and drops them with the type", {
+  with_toy_scope({
+    register_ei(normalizations = ei_normalizations())
+    expect_true("EI" %in% unlist(lapply(get_experiment_types(), norm_ids)))
+    expect_identical(get_experiment_normalizations("enzyme-inhibition"), "EI")
+    unregister_experiment_type("enzyme-inhibition")
+    expect_error(get_experiment_normalizations("enzyme-inhibition"), "Unknown experiment type")
+  })
+  expect_false("EI" %in% unlist(lapply(get_experiment_types(), norm_ids)))
+})
+
+
+####
+# The stored record with normalizations and metrics
+####
+
+test_that("a record with normalizations and metrics survives JSON and qs2 and keeps its id", {
+  entry <- with_toy_scope({
+    register_ei(normalizations = ei_normalizations(), metrics = ei_metrics())
+    gDRutils:::.experiment_type_entry("enzyme-inhibition")
+  })
+  expect_false("enzyme-inhibition" %in% get_supported_experiments())
+  read <- gDRutils:::.read_experiment_type_entry
+
+  # the entry as it is, through JSON, and through an SE
+  expect_identical(read(entry), entry$record)
+  back <- jsonlite::fromJSON(gDRutils:::.experiment_entry_json(entry), simplifyVector = FALSE)
+  expect_identical(read(back), entry$record)
+  expect_identical(norm_ids(read(back)), "EI")
+  expect_identical(metric_names(read(back)), c("xc50", "x_max"))
+  se <- toy_se()
+  S4Vectors::metadata(se)[["experiment_type"]] <- entry
+  f <- tempfile(fileext = ".qs2")
+  on.exit(unlink(f), add = TRUE)
+  qs2::qs_save(se, f)
+  expect_identical(gDRutils:::.stored_experiment_type(qs2::qs_read(f)), entry$record)
+  expect_identical(gDRutils:::.experiment_record_for("enzyme-inhibition", qs2::qs_read(f)), entry$record)
+  # the JSON of the record, read back as a record, is the record
+  json <- gDRutils:::.experiment_record_json(entry$record)
+  expect_identical(gDRutils:::.normalize_experiment_record(jsonlite::fromJSON(json, simplifyVector = FALSE)),
+                   entry$record)
+  # one-element and several-element arrays inside the entries
+  expect_match(json, '"requires":["enzyme_activity_control"]', fixed = TRUE)
+  expect_match(json, '"normalizations":["EI"]', fixed = TRUE)
+  expect_match(json, '"normalizations":[]', fixed = TRUE)
+})
+
+
+test_that("the record_id covers the normalizations and the metrics", {
+  id <- function(normalizations = ei_normalizations(), metrics = ei_metrics(), ...) {
+    with_toy_scope({
+      register_ei(normalizations = normalizations, metrics = metrics, ...)
+      gDRutils:::.experiment_type_entry("enzyme-inhibition")$record_id
+    })
+  }
+  base_id <- id()
+  expect_match(base_id, "^[0-9a-f]{12}$")
+  # the same content, the same id
+  expect_identical(id(), base_id)
+
+  # a field of the first normalization changed
+  with_norm <- function(field, value) {
+    n <- ei_normalizations()
+    n[[1]][[field]] <- value
+    id(normalizations = n)
+  }
+  new_values <- list(label = "Other label", description = "other", direction = "none")
+  for (field in names(new_values)) {
+    expect_false(identical(with_norm(field, new_values[[field]]), base_id), info = paste("normalization", field))
+  }
+  expect_false(identical(with_norm("requires", "another_requirement"), base_id), info = "requires")
+  expect_false(identical(with_norm("requires", c("a", "b")), base_id), info = "two requirements")
+  expect_false(identical(with_norm("requires", character(0)), base_id), info = "no requirement")
+  # a normalization added (the profile slices by EI only, so a second one is allowed but not needed)
+  expect_false(identical(id(normalizations = c(ei_normalizations(), list(list(id = "RV", label = "RV")))), base_id),
+               info = "a normalization added")
+
+  # a field of the first metric changed
+  with_metric <- function(field, value, which = 1L) {
+    m <- ei_metrics()
+    m[[which]][[field]] <- value
+    id(metrics = m)
+  }
+  new_values <- list(name = "xc50_other", label = "Other", unit = "nM", better = "higher")
+  for (field in names(new_values)) {
+    expect_false(identical(with_metric(field, new_values[[field]]), base_id), info = paste("metric", field))
+  }
+  expect_false(identical(with_metric("normalizations", character(0), 2L), base_id), info = "metric normalizations")
+  expect_false(identical(id(metrics = ei_metrics()[1]), base_id), info = "a metric removed")
+  expect_false(identical(id(metrics = list()), base_id), info = "no metric")
+  # the order of the metrics is part of the record
+  expect_false(identical(id(metrics = rev(ei_metrics())), base_id), info = "order of the metrics")
+})
+
+
+test_that("a stored record meets the rules of normalizations and metrics, not weaker ones", {
+  entry <- with_toy_scope({
+    register_ei(normalizations = ei_normalizations(), metrics = ei_metrics())
+    gDRutils:::.experiment_type_entry("enzyme-inhibition")
+  })
+  read <- gDRutils:::.read_experiment_type_entry
+  forge <- function(...) forge_entry(entry, ...)
+  rec <- entry$record
+  expect_identical(read(entry), rec)
+
+  # normalizations changed, and no metric (the metric x_max applies to EI, so it would be refused first)
+  with_norms <- function(f) forge(normalizations = f(rec$normalizations), metrics = list())
+  # the fit profile slices by EI: EI must be declared (the rule of registration, in the reader)
+  expect_error(read(forge(normalizations = list(), metrics = list())), "normalization(s) 'EI' are not declared",
+               fixed = TRUE)
+  expect_error(read(with_norms(function(n) list(list(id = "RV", label = "Relative viability")))),
+               "normalization(s) 'EI' are not declared", fixed = TRUE)
+  expect_error(read(with_norms(function(n) list(list(id = "RV", label = "Relative viability")))),
+               "declared: RV", fixed = TRUE)
+  # ids unique
+  expect_error(read(with_norms(function(n) c(n, n))), "ids of the normalizations must be unique")
+  # an entry without id or without label
+  expect_error(read(with_norms(function(n) c(n, list(list(label = "No id"))))), "has no usable id")
+  expect_error(read(with_norms(function(n) c(n, list(list(id = "RV"))))), "'RV' has no label")
+  without_label <- function(n) {
+    n[[1]]$label <- ""
+    n
+  }
+  without_id <- function(n) {
+    n[[1]]$id <- NULL
+    n
+  }
+  expect_error(read(with_norms(without_label)), "'EI' has no label")
+  expect_error(read(with_norms(without_id)), "has no usable id")
+  # the vocabulary
+  bad_direction <- function(n) {
+    n[[1]]$direction <- "up"
+    n
+  }
+  expect_error(read(with_norms(bad_direction)), "direction")
+  # metrics
+  with_metrics <- function(f) forge(metrics = f(rec$metrics))
+  expect_error(read(with_metrics(function(m) c(m, m))), "names of the metrics must be unique")
+  expect_error(read(with_metrics(function(m) c(m, list(list(label = "No name"))))), "has no usable name")
+  expect_error(read(with_metrics(function(m) c(m, list(list(name = "rss"))))), "'rss' has no label")
+  bad_better <- function(m) {
+    m[[1]]$better <- "best"
+    m
+  }
+  unknown_normalization <- function(m) {
+    m[[1]]$normalizations <- "RV"
+    m
+  }
+  expect_error(read(with_metrics(bad_better)), "better")
+  expect_error(read(with_metrics(unknown_normalization)),
+               "applies to the normalization(s) 'RV', which the record does not declare", fixed = TRUE)
+  # the fields are required in a stored record (the layout of version 1 has them)
+  for (field in c("normalizations", "metrics")) {
+    lacking <- entry
+    lacking$record[[field]] <- NULL
+    expect_error(read(lacking), paste0("lacks the field(s) '", field, "'"), fixed = TRUE)
+  }
+  not_list <- entry
+  not_list$record$normalizations <- "EI"
+  expect_error(read(not_list), "must be a list of entries")
+  # the id follows the content: an edit of a label without a new id is refused
+  edited <- entry
+  edited$record$normalizations[[1]]$label <- "tampered"
+  expect_error(read(edited), "does not match its content")
+  edited <- entry
+  edited$record$metrics[[1]]$unit <- "tampered"
+  expect_error(read(edited), "does not match its content")
+  # and through an SE
+  se <- toy_se()
+  S4Vectors::metadata(se)[["experiment_type"]] <- forge(normalizations = list(), metrics = list())
+  expect_error(gDRutils:::.stored_experiment_type(se), "normalization(s) 'EI' are not declared", fixed = TRUE)
+  expect_error(gDRutils:::.experiment_record_for("enzyme-inhibition", se), "are not declared")
+})
+
+
+####
+# Pins of the normalizations and metrics of the built-in records
+####
+
+test_that("the built-in records declare RV and GR for the cell-growth types and NGR for time-course", {
+  # the ids, in the order of the declaration
+  recs <- get_experiment_types()
+  expect_identical(lapply(recs, norm_ids),
+                   list("single-agent" = c("RV", "GR"), combination = c("RV", "GR"),
+                        "co-dilution" = c("RV", "GR"), "time-course" = "NGR"))
+  # LogFoldChange, the assay of the time-course record, is not a normalization of its own
+  expect_false("LogFoldChange" %in% norm_ids(recs[["time-course"]]))
+
+  rv <- list(id = "RV", label = "Relative Viability",
+             description = paste("Corrected readout of the treated wells divided by the untreated readout of the",
+                                 "control wells; 1 means no change from untreated cells"),
+             requires = character(0), direction = "lower_is_stronger")
+  gr <- list(id = "GR", label = "GR value",
+             description = paste("Growth-rate corrected response. Computed from the day 0 readouts when every well",
+                                 "has one, otherwise back-calculated from the reference division time of the cell",
+                                 "line and the treatment duration (the data listed in requires); NA when neither is",
+                                 "available or the division time is longer than 1.5 times the duration"),
+             requires = c("cellline_ref_div_time", "duration"), direction = "lower_is_stronger")
+  ngr <- list(id = "NGR", label = "Normalized growth rate",
+              description = paste("Growth rate of the treated wells in a time window (doublings per day, the slope",
+                                  "of LogFoldChange against Duration) divided by the mean growth rate of the control",
+                                  "wells of a reference period; the raw rate for a period mapped to None; NA when the",
+                                  "control rate is not positive"),
+              requires = "duration", direction = "lower_is_stronger")
+  for (nm in c("single-agent", "combination", "co-dilution")) {
+    expect_identical(recs[[nm]]$normalizations, list(rv, gr), info = nm)
+  }
+  expect_identical(recs[["time-course"]]$normalizations, list(ngr))
+})
+
+
+test_that("the normalizations of the built-in records agree with the fit profiles and the labels of the code", {
+  # the pristine fit profiles of the package, not the session's registry, which a user may have changed
+  profiles <- jsonlite::read_json(system.file("extdata", "fit_profiles.json", package = "gDRutils"))
+  slicing <- function(p) as.character(unlist(profiles$profiles[[p]]$slicing_values))
+  for (rec in get_experiment_types()) {
+    values <- unique(unlist(lapply(rec$fit_profiles, slicing)))
+    # every slicing value is declared, and nothing else is: for the built-in records the declaration is
+    # exactly the slicing values (time-course: the 'time-course' profile has none, 'time-course-metrics' has NGR)
+    expect_setequal(norm_ids(rec), values)
+  }
+  expect_identical(slicing("time-course"), character(0))
+  expect_identical(slicing("time-course-metrics"), "NGR")
+  # the fit configuration has bounds and a threshold for every declared normalization
+  fit_config <- names(profiles$fit_config)
+  fit_config <- fit_config[!startsWith(fit_config, "_")]
+  expect_setequal(fit_config, unique(unlist(lapply(get_experiment_types(), norm_ids))))
+  expect_identical(profiles$fit_config[["_default"]], "RV")
+
+  # the labels of RV and GR are those that gDRutils itself gives them when it prettifies a column
+  labels <- function(name) {
+    stats::setNames(vapply(get_experiment_type(name)$normalizations, function(n) n$label, character(1)),
+                    norm_ids(get_experiment_type(name)))
+  }
+  pretty <- gDRutils:::.prettify_metric_columns(c("RelativeViability", "GRvalue"))
+  expect_identical(unname(labels("single-agent")[c("RV", "GR")]), pretty)
+  # and the short and long names of the two normalizations in gDRutils agree with the ids
+  expect_identical(shorten_normalization_type_name("RelativeViability"), "RV")
+  expect_identical(shorten_normalization_type_name("GRvalue"), "GR")
+  expect_identical(extend_normalization_type_name("RV"), "RelativeViability")
+
+  # what GR needs is described by identifier roles, which have a description and a column in the objects
+  roles <- names(get_default_identifiers())
+  gr <- get_experiment_type("single-agent")$normalizations[[2]]
+  expect_true(all(gr$requires %in% roles))
+  expect_identical(unname(unlist(get_default_identifiers()[gr$requires])), c("ReferenceDivisionTime", "Duration"))
+  desc <- get_identifiers_dt(get_description = TRUE)
+  expect_match(desc[["cellline_ref_div_time"]], "reference division time")
+  expect_match(desc[["duration"]], "Duration of treatment")
+  # NGR needs the duration (the time of the measurements), a role as well
+  expect_true(all(get_experiment_type("time-course")$normalizations[[1]]$requires %in% roles))
+  # RV needs nothing more
+  expect_identical(get_experiment_type("single-agent")$normalizations[[1]]$requires, character(0))
+  # the direction of every built-in normalization is a lower value for a stronger effect
+  expect_true(all(vapply(unlist(lapply(get_experiment_types(), function(r) r$normalizations), recursive = FALSE),
+                         function(n) n$direction == "lower_is_stronger", logical(1))))
+})
+
+
+test_that("the normalizations of the built-in records are the normalizations of the golden objects", {
+  files <- list.files(system.file("testdata", package = "gDRtestData"), pattern = "^finalMAE_.*\\.qs2$",
+                      full.names = TRUE)
+  expect_gt(length(files), 0L)
+  seen <- character(0)
+  for (f in files) {
+    mae <- qs2::qs_read(f)
+    for (e in names(mae)) {
+      for (a in intersect(c("Normalized", "Averaged", "Metrics"), SummarizedExperiment::assayNames(mae[[e]]))) {
+        types <- unique(as.character(convert_se_assay_to_dt(mae[[e]], a)$normalization_type))
+        expect_setequal(types, get_experiment_normalizations(e))
+        seen <- union(seen, e)
+      }
+    }
+  }
+  expect_setequal(seen, c("single-agent", "combination"))
+})
+
+
+# the declaration of a metric as the test expects it: name, label, unit, better
+expected_metrics <- function() {
+  m <- function(name, label, unit, better) {
+    list(name = name, label = label, unit = unit, better = better, normalizations = character(0))
+  }
+  list(
+    m("x_mean", "Mean response of the fitted curve over the observed concentrations", "", "lower"),
+    m("x_AOC", "Area over the curve (1 minus x_mean)", "", "higher"),
+    m("x_AOC_range", "Area over the curve over a fixed concentration range", "", "higher"),
+    m("xc50", "Concentration at the response threshold (xc50)", "uM", "lower"),
+    m("x_max", "Response at the highest concentrations", "", "lower"),
+    m("ec50", "Concentration at the midpoint of the fitted curve (ec50)", "uM", "lower"),
+    m("x_inf", "Response of the fitted curve at infinite concentration", "", "lower"),
+    m("x_0", "Response of the fitted curve at zero concentration", "", "none"),
+    m("h", "Hill coefficient of the fitted curve", "", "none"),
+    m("r2", "Coefficient of determination of the fit", "", "none"),
+    m("p_value", "p-value of the fit against a flat line", "", "none"),
+    m("rss", "Residual sum of squares of the fit", "", "none"),
+    m("maxlog10Concentration", "log10 of the highest concentration", "log10(uM)", "none"),
+    m("N_conc", "Number of distinct concentrations", "", "none"),
+    m("x_sd_avg", "Mean standard deviation of the replicate responses", "", "none"),
+    m("fit_type", "Kind of fit that produced the row", "", "none"),
+    m("fit_message", "Message of the solver when the fit failed", "", "none")
+  )
+}
+
+test_that("the built-in records declare the metrics of the reference fit, entry by entry", {
+  expected <- expected_metrics()
+  recs <- get_experiment_types()
+  # the same declaration for the four types: one fit writes the Metrics of all of them
+  for (nm in names(recs)) {
+    expect_identical(recs[[nm]]$metrics, expected, info = nm)
+  }
+  # each entry on its own, so that a failure names the entry
+  for (m in expected) {
+    declared <- Filter(function(x) identical(x$name, m$name), recs[["single-agent"]]$metrics)
+    expect_length(declared, 1L)
+    expect_identical(declared[[1]], m, info = m$name)
+  }
+  # every metric applies to all the normalizations of its record (an empty list of ids)
+  expect_true(all(vapply(unlist(lapply(recs, function(r) r$metrics), recursive = FALSE),
+                         function(m) identical(m$normalizations, character(0)), logical(1))))
+  # a stronger effect: a lower value for the response and the concentration, a larger area over the curve
+  better <- stats::setNames(vapply(recs[["single-agent"]]$metrics, function(m) m$better, character(1)),
+                            metric_names(recs[["single-agent"]]))
+  expect_identical(names(better)[better == "higher"], c("x_AOC", "x_AOC_range"))
+  expect_identical(names(better)[better == "lower"], c("x_mean", "xc50", "x_max", "ec50", "x_inf"))
+  expect_identical(names(better)[better == "none"],
+                   c("x_0", "h", "r2", "p_value", "rss", "maxlog10Concentration", "N_conc", "x_sd_avg", "fit_type",
+                     "fit_message"))
+})
+
+
+test_that("the metrics of the built-in records are the columns that the reference fit and the objects have", {
+  declared <- metric_names(get_experiment_type("single-agent"))
+
+  # the columns that the reference fit returns, other than the normalization it was fitted for
+  dt <- data.table::data.table(Concentration = c(0.001, 0.01, 0.1, 1, 10), x = c(0.95, 0.8, 0.5, 0.2, 0.1),
+                               normalization_type = "RV")
+  fitted <- fit_drug_response_metrics(dt)
+  expect_identical(fitted$fit_type, "DRC3pHillFitModelFixS0")
+  expect_setequal(declared, setdiff(names(fitted), "normalization_type"))
+  # and the fallback fits return the same columns
+  too_few <- fit_drug_response_metrics(dt[1:2])
+  expect_identical(too_few$fit_type, "DRCTooFewPointsToFit")
+  expect_setequal(declared, setdiff(names(too_few), "normalization_type"))
+
+  # the header list of the package: the metrics without the _sd columns of averaged replicates, and the message
+  header <- get_header("response_metrics")
+  expect_identical(declared, c(header[!endsWith(header, "_sd")], "fit_message"))
+
+  # the Metrics assay of the golden single-agent and combination objects has every declared column
+  objects <- list(get_synthetic_data("small")[["single-agent"]],
+                  get_synthetic_data("combo_matrix_small")[["combination"]])
+  for (obj in objects) {
+    expect_true(all(declared %in% names(convert_se_assay_to_dt(obj, "Metrics"))))
+  }
+  # a concentration is in uM, as the description of the identifier says
+  expect_match(get_identifiers_dt(get_description = TRUE)[["concentration"]], "(uM)", fixed = TRUE)
+  units <- stats::setNames(vapply(get_experiment_type("single-agent")$metrics, function(m) m$unit, character(1)),
+                           declared)
+  expect_identical(names(units)[units == "uM"], c("xc50", "ec50"))
+  expect_identical(units[["maxlog10Concentration"]], "log10(uM)")
 })

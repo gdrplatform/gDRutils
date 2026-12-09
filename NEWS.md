@@ -1,7 +1,7 @@
 ## gDRutils 1.13.15 - 2026-12-09
 * add the experiment-type registry: `get_experiment_types()`, `register_experiment_type()`, `with_experiment_types()`
-* update `get_supported_experiments()` and `get_experiment_groups()` to read the registry; `type` takes a name or a key
-* update `validate_mae_with_schema()` to accept registered experiment types at the MAE level
+* use the registry in `get_supported_experiments()` (name or key), `get_experiment_groups()`, `validate_mae_with_schema()`
+* add `normalizations` and `metrics` to the experiment-type record, and `get_experiment_normalizations()`
 
 ## gDRutils 1.13.14 - 2026-12-08
 * update `get_testdata_codilution()` and the tests for the co-dilution data of gDRtestData, now combination experiments

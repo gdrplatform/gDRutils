@@ -45,6 +45,29 @@ lives in the separate SE that \code{fit_SE.timecourse()} builds, outside the
 \item{\code{profiles}}{\code{NULL} for a built-in type. For a registered type the bodies
 of its fit profiles as they were when the type was registered, so that a stored record
 is complete.}
+\item{\code{normalizations}}{The normalizations the type is analysed with, an unnamed
+list with one entry per normalization. An entry has \code{id} (unique in the record; the
+value of \code{normalization_type}, for example \code{"RV"}), \code{label} (the label of
+an axis), \code{description}, \code{requires} (a character vector of the data the
+normalization needs besides the readouts and the controls, for example
+\code{"cellline_ref_div_time"}, an identifier role where the data is an identifier; empty when
+it needs nothing more) and \code{direction}
+(\code{"lower_is_stronger"}, \code{"higher_is_stronger"} or \code{"none"}: the direction
+of a stronger effect on the scale of the normalization). Every slicing value of a fit
+profile of the type is declared here. Use \code{\link{get_experiment_normalizations}} for
+the ids alone. A normalization that can be computed from alternative data lists in
+\code{requires} the data of the fallback and says in its \code{description} what the
+alternative is: \code{GR} uses the day 0 readouts when every well has one, and otherwise needs
+the reference division time of the cell line and the treatment duration. Nothing in the
+package reads the entries yet.}
+\item{\code{metrics}}{The columns of the \code{Metrics} assay that the type declares, an
+unnamed list with one entry per column. An entry has \code{name} (the name of the column,
+for example \code{"xc50"}), \code{label}, \code{unit} (a string, empty when the value has
+no unit), \code{better} (\code{"lower"} or \code{"higher"}: the direction of a stronger
+effect; \code{"none"} for a value that does not measure the strength of an effect, such as
+a count or the quality of a fit) and \code{normalizations} (the ids of the normalizations
+the metric applies to; empty when it applies to all the normalizations of the record).
+Nothing in the package reads the entries yet.}
 \item{\code{report}}{Does the analysis report handle the type?}
 \item{\code{fixed_headers}}{Headers of tables the pipeline creates that are not
 identifier roles and cannot be customized.}
@@ -67,9 +90,11 @@ A record is exported to JSON in one shape, the one of the file
 \code{inst/extdata/experiment_types.json}: every character field (\code{nested_roles},
 \code{required_assays}, \code{required_metadata}, \code{fit_profiles},
 \code{fixed_headers}, \code{invariant_exceptions}, each stage of \code{assays},
-\code{layouts$values} and the \code{slicing_cols}, \code{slicing_values} and
+\code{layouts$values}, the \code{requires} of every normalization, the
+\code{normalizations} of every metric and the \code{slicing_cols}, \code{slicing_values} and
 \code{nested_cols} of a profile body) is a JSON array, whether it holds one element or
-several, so that a consumer outside R sees one type per field. Strings are strings, flags
+several, so that a consumer outside R sees one type per field. \code{normalizations} and
+\code{metrics} are arrays of objects. Strings are strings, flags
 are \code{true} or \code{false}, \code{schema_version} is a number and \code{NULL} is
 \code{null}. The internal helper \code{gDRutils:::.experiment_record_json()} writes this
 form (compact, the fields in the order above), and \code{gDRutils:::.experiment_entry_json()}
@@ -86,8 +111,10 @@ JSON gets the same id. A stored record whose id does not match its content is re
 \examples{
 get_experiment_type("single-agent")$nested_roles
 get_experiment_type("combo")$layouts
+vapply(get_experiment_type("single-agent")$normalizations, function(n) n$label, character(1))
 
 }
 \seealso{
-\code{\link{get_experiment_types}}, \code{\link{register_experiment_type}}
+\code{\link{get_experiment_types}}, \code{\link{register_experiment_type}},
+\code{\link{get_experiment_normalizations}}
 }

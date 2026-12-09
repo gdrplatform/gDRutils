@@ -45,6 +45,7 @@ reference:
 - contents:
   - get_experiment_types
   - get_experiment_type
+  - get_experiment_normalizations
   - register_experiment_type
   - unregister_experiment_type
   - local_experiment_types
