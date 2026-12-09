@@ -36,8 +36,8 @@ assay cell (for instance \code{"concentration"}).}
 \item{group}{string; the experiment group. Defaults to \code{name}.}
 
 \item{required_assays}{character; the assays the validators demand, a subset of
-\code{assays}. Defaults to the \code{normalized}, \code{averaged} and \code{metrics}
-assays.}
+\code{assays} (a registered type has no exception to this rule). Defaults to the
+\code{normalized}, \code{averaged} and \code{metrics} assays.}
 
 \item{required_metadata}{character; the metadata the validators demand. Defaults to
 \code{experiment_metadata} and \code{Keys}, as \code{\link{validate_SE}} asks for;
@@ -63,6 +63,14 @@ type again after restarting R. To register a type for the duration of one call, 
 the registration inside \code{\link{with_experiment_types}}, which removes it on exit.
 }
 \details{
+Registration is per R session, and per process: a type registered in the main process is
+not known to every worker. With \pkg{BiocParallel}, \code{MulticoreParam} workers are
+forked from the main process and see the type; \code{SnowParam} workers are new R
+processes that know the four built-in types only, so \code{\link{get_supported_experiments}}
+and \code{\link{validate_MAE}} fail there for a registered type. Until the definitions are
+resolved in the main process and handed to the workers, register the type in each worker
+(or use \code{MulticoreParam}).
+
 The record names identifier \emph{roles}, not columns: \code{nested_roles} must be keys of
 \code{names(get_default_identifiers())}, for example \code{"concentration"}. Users
 map a role to the name of their own column with \code{\link{set_env_identifier}}.
@@ -74,7 +82,17 @@ of the earlier registration.
 
 The fit profiles named in \code{fit_profiles} must exist
 (\code{\link{register_fit_profile}}); their bodies are copied into the record, so a
-record that is stored with an object does not depend on the session.
+record that is stored with an object does not depend on the session. A fit profile that
+was registered for the type is not removed when \code{\link{with_experiment_types}}
+exits (nor by \code{\link{unregister_experiment_type}}): the fit-profile registry is
+separate and has neither a scoped form nor a function to remove a profile, so the profile
+stays registered for the rest of the session (registering it again replaces it).
+
+A record that is registered, and a record that an object carries, meet the same rules: the
+name and the key collide with no other type (the built-in names and keys included),
+\code{required_assays} is a subset of \code{assays}, the bodies of the fit profiles are
+there, and no invariant is broken on purpose (see \code{invariant_exceptions} in
+\code{\link{get_experiment_type}}).
 }
 \examples{
 with_experiment_types({

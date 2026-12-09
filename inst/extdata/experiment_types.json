@@ -49,6 +49,7 @@
         "fit_source",
         "ReadoutValue"
       ],
+      "invariant_exceptions": [],
       "steps": null
     },
     "combination": {
@@ -89,7 +90,8 @@
         "other": [
           "excess",
           "scores",
-          "isobolograms"
+          "isobolograms",
+          "all_iso_points"
         ]
       },
       "required_assays": [
@@ -112,6 +114,7 @@
         "ReadoutValue",
         "combo_layout"
       ],
+      "invariant_exceptions": [],
       "steps": null
     },
     "co-dilution": {
@@ -161,6 +164,7 @@
         "fit_source",
         "ReadoutValue"
       ],
+      "invariant_exceptions": [],
       "steps": null
     },
     "time-course": {
@@ -168,7 +172,7 @@
       "key": "time-course",
       "status": "live",
       "group": "time-course",
-      "description": "Live-cell imaging; cell counts over time. required_assays keeps the rule validate_MAE() applies today (Normalized and Averaged, as for any type but single-agent); assays declares what the pipeline creates (RawTreated, Controls, LogFoldChange)",
+      "description": "Live-cell imaging; cell counts over time. An intentional exception to two invariants of the other records (see invariant_exceptions). First, required_assays keeps the rule validate_MAE() applies today (Normalized and Averaged, as for any type but single-agent) while assays declares what the pipeline creates (RawTreated, Controls, LogFoldChange), so required_assays is not a subset of assays. Second, the fit profile time-course-metrics reads the assay GrowthRates, which is not declared: it lives in the separate SE built by fit_SE.timecourse(), outside the MultiAssayExperiment until the time-course data enter it",
       "nested_roles": [
         "concentration",
         "duration"
@@ -207,6 +211,10 @@
         "normalization_type",
         "fit_source",
         "ReadoutValue"
+      ],
+      "invariant_exceptions": [
+        "required_assays_subset_of_assays",
+        "fit_profile_input_assays_declared"
       ],
       "steps": null
     }

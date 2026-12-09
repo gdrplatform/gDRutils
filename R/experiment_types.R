@@ -19,7 +19,8 @@
 #   layouts            NULL or list(attribute, values, per): a property of the rows of one
 #                      experiment (the label of get_combo_layout()), not a second type
 #   assays             list by stage (raw, controls, normalized, averaged, metrics, other)
-#   required_assays    character; what the validators demand (a subset of the assays)
+#   required_assays    character; what the validators demand (a subset of the assays, except for a
+#                      record that lists "required_assays_subset_of_assays" in invariant_exceptions)
 #   required_metadata  character; metadata names the validators demand
 #   partner_drug_allowed  flag; may the rows carry a partner drug (the single-agent content check)
 #   fit_profiles       character; names in the fit-profile registry
@@ -28,6 +29,10 @@
 #   report             flag; does the analysis report know the type
 #   fixed_headers      character; headers of pipeline-created tables that are not roles and are not
 #                      customizable
+#   invariant_exceptions  character; the invariants of a record that this record breaks on purpose
+#                      (a subset of .EXPERIMENT_INVARIANTS). Only a built-in record may list any: the
+#                      built-in time-course record does. A registered type, and a record stored with an
+#                      object, must keep every invariant.
 #   steps              NULL until the step contract exists
 #
 # The record of a registered type can be stored in an object as an entry of three fields,
@@ -46,6 +51,14 @@
 .EXPERIMENT_STATUSES <- c("live", "legacy")
 .EXPERIMENT_FIXED_HEADERS <- c("normalization_type", "fit_source", "ReadoutValue")
 .EXPERIMENT_DEFAULT_METADATA <- c("experiment_metadata", "Keys")
+# The invariants of a record that a built-in record may break on purpose and name in
+# invariant_exceptions, so that a consistency test knows which disagreement is intended:
+#   required_assays_subset_of_assays    every required assay is a declared assay
+#   fit_profile_input_assays_declared   the input assay of every fit profile is a declared assay
+.EXPERIMENT_INVARIANTS <- c("required_assays_subset_of_assays", "fit_profile_input_assays_declared")
+# the character fields of a record that are written as JSON arrays whatever their length
+.EXPERIMENT_ARRAY_FIELDS <- c("nested_roles", "required_assays", "required_metadata", "fit_profiles",
+                              "fixed_headers", "invariant_exceptions")
 
 # the environment that holds the records and the state that says what is built in; unique
 # names, not shared with the other registries of the package
@@ -67,6 +80,7 @@
     records <- lapply(types, .normalize_experiment_record)
     for (nm in names(records)) {
       .assert_experiment_record(records[[nm]])
+      .assert_required_assays_declared(records[[nm]])
       .experiment_type_env[[nm]] <- records[[nm]]
     }
     .experiment_type_state$builtin <- names(records)
@@ -130,7 +144,8 @@
                                    fit_profiles,
                                    profiles = NULL,
                                    report = FALSE,
-                                   fixed_headers = .EXPERIMENT_FIXED_HEADERS) {
+                                   fixed_headers = .EXPERIMENT_FIXED_HEADERS,
+                                   invariant_exceptions = character(0)) {
   list(
     schema_version = .EXPERIMENT_RECORD_VERSION,
     name = name,
@@ -148,6 +163,7 @@
     profiles = profiles,
     report = report,
     fixed_headers = fixed_headers,
+    invariant_exceptions = invariant_exceptions,
     steps = NULL
   )
 }
@@ -196,7 +212,8 @@
     fit_profiles = .as_chr(x[["fit_profiles"]]),
     profiles = profiles,
     report = x[["report"]] %||% FALSE,
-    fixed_headers = .as_chr(x[["fixed_headers"]] %||% .EXPERIMENT_FIXED_HEADERS)
+    fixed_headers = .as_chr(x[["fixed_headers"]] %||% .EXPERIMENT_FIXED_HEADERS),
+    invariant_exceptions = .as_chr(x[["invariant_exceptions"]])
   )
 }
 
@@ -255,6 +272,10 @@
                               unique = TRUE, .var.name = "fit_profiles")
   checkmate::assert_flag(rec[["report"]], .var.name = "report")
   checkmate::assert_character(rec[["fixed_headers"]], any.missing = FALSE, .var.name = "fixed_headers")
+  checkmate::assert_character(rec[["invariant_exceptions"]], any.missing = FALSE, unique = TRUE,
+                              .var.name = "invariant_exceptions")
+  checkmate::assert_subset(rec[["invariant_exceptions"]], .EXPERIMENT_INVARIANTS,
+                           .var.name = "invariant_exceptions")
   layouts <- rec[["layouts"]]
   if (!is.null(layouts)) {
     checkmate::assert_list(layouts, names = "unique", .var.name = "layouts")
@@ -270,6 +291,62 @@
     checkmate::assert_list(profiles, names = "unique", .var.name = "profiles")
     checkmate::assert_subset(rec[["fit_profiles"]], names(profiles), .var.name = "fit_profiles (a body for each)")
   }
+  invisible(rec)
+}
+
+# Every required assay is a declared assay, unless the record says on purpose that it is not
+# (the built-in time-course record).
+#' @noRd
+.assert_required_assays_declared <- function(rec) {
+  if (!"required_assays_subset_of_assays" %in% rec[["invariant_exceptions"]]) {
+    checkmate::assert_subset(rec[["required_assays"]], unlist(rec[["assays"]], use.names = FALSE),
+                             .var.name = "required_assays (a subset of the assays)")
+  }
+  invisible(rec)
+}
+
+# The name and key of a record must not be the name or key of another type: a name and a key are
+# accepted in the same places. `others` are the records of the registry except the record's own
+# name (registering a name again replaces the earlier record).
+#' @noRd
+.assert_no_experiment_type_collision <- function(rec) {
+  recs <- .experiment_records()
+  others <- recs[setdiff(names(recs), rec[["name"]])]
+  other_keys <- vapply(others, function(r) r[["key"]], character(1))
+  taken <- c(names(others), other_keys)
+  if (rec[["key"]] %in% taken || rec[["name"]] %in% other_keys) {
+    stop(sprintf("The name '%s' and the key '%s' must not be the name or key of another experiment type (taken: %s)",
+                 rec[["name"]], rec[["key"]], toString(unique(taken))), call. = FALSE)
+  }
+  invisible(rec)
+}
+
+# The rules of a record that is not built in: the ones register_experiment_type() applies, and the
+# ones a record that an object carries must meet before it is read. One function, so that the two
+# cannot drift apart:
+#   - the shape of the record, with identifier roles and not column names;
+#   - the name is not a built-in name, and the name and key collide with no other type;
+#   - required_assays is a subset of assays; no invariant is broken on purpose (an exception is for
+#     the built-in records);
+#   - the bodies of the fit profiles are there, so that apply_fit() needs nothing from the session.
+#' @noRd
+.assert_registrable_experiment_record <- function(rec) {
+  .assert_experiment_record(rec)
+  if (rec[["name"]] %in% .builtin_experiment_types()) {
+    stop(sprintf("'%s' is a built-in experiment type and cannot be redefined. Built-in types: %s",
+                 rec[["name"]], toString(.builtin_experiment_types())), call. = FALSE)
+  }
+  .assert_required_assays_declared(rec)
+  if (length(rec[["invariant_exceptions"]])) {
+    stop(sprintf("Only a built-in experiment type may break an invariant on purpose; '%s' lists %s",
+                 rec[["name"]], toString(sQuote(rec[["invariant_exceptions"]], FALSE))), call. = FALSE)
+  }
+  if (is.null(rec[["profiles"]])) {
+    stop(sprintf(paste0("The record of '%s' must carry the bodies of its fit profiles (%s): a record without ",
+                        "them cannot be used by apply_fit() in a session that does not know the type"),
+                 rec[["name"]], toString(rec[["fit_profiles"]])), call. = FALSE)
+  }
+  .assert_no_experiment_type_collision(rec)
   invisible(rec)
 }
 
@@ -320,8 +397,7 @@ get_experiment_types <- function(status = NULL) {
 #' @param name string; the name (\code{"single-agent"}) or the key (\code{"sa"}) of the type.
 #'
 #' @return A named list, the record of the type. It holds plain strings, flags and lists of
-#' strings, so it converts to JSON and back (\code{jsonlite::toJSON(rec, auto_unbox = TRUE,
-#' null = "null")}). Its fields are
+#' strings, so it converts to JSON and back. Its fields are
 #' \describe{
 #'   \item{\code{schema_version}}{Integer; the version of the layout of the record.}
 #'   \item{\code{name}, \code{key}}{The name of the experiment in a
@@ -339,21 +415,54 @@ get_experiment_types <- function(status = NULL) {
 #'     \code{\link{get_combo_layout}}).}
 #'   \item{\code{assays}}{The assays the type has, by stage: \code{raw}, \code{controls},
 #'     \code{normalized}, \code{averaged}, \code{metrics} and \code{other}.}
-#'   \item{\code{required_assays}}{The assays the validators demand; a subset of
-#'     \code{assays} for a registered type.}
+#'   \item{\code{required_assays}}{The assays the validators demand. A subset of
+#'     \code{assays}, with one intended exception: the built-in \code{time-course} record
+#'     requires \code{Normalized} and \code{Averaged}, the rule that \code{\link{validate_MAE}}
+#'     applies to every type but single-agent, and declares \code{LogFoldChange}. The exception
+#'     is named in \code{invariant_exceptions}; a registered type must keep the subset rule.}
 #'   \item{\code{required_metadata}}{The metadata the validators demand.}
 #'   \item{\code{partner_drug_allowed}}{May the rows carry a partner drug?}
 #'   \item{\code{fit_profiles}}{Names of the fit profiles of the type, see
-#'     \code{\link{get_fit_profile}}.}
+#'     \code{\link{get_fit_profile}}. The \code{input_assay} of a profile is normally one of the
+#'     declared \code{assays}; the second profile of \code{time-course},
+#'     \code{time-course-metrics}, reads \code{GrowthRates}, which is not declared: that assay
+#'     lives in the separate SE that \code{fit_SE.timecourse()} builds, outside the
+#'     \code{MultiAssayExperiment}.}
 #'   \item{\code{profiles}}{\code{NULL} for a built-in type. For a registered type the bodies
 #'     of its fit profiles as they were when the type was registered, so that a stored record
 #'     is complete.}
 #'   \item{\code{report}}{Does the analysis report handle the type?}
 #'   \item{\code{fixed_headers}}{Headers of tables the pipeline creates that are not
 #'     identifier roles and cannot be customized.}
+#'   \item{\code{invariant_exceptions}}{The invariants of a record that this record breaks
+#'     on purpose, from \code{"required_assays_subset_of_assays"} (a required assay that is not a
+#'     declared assay) and \code{"fit_profile_input_assays_declared"} (a fit profile that reads an
+#'     assay that is not declared). Empty for every record but the built-in \code{time-course}
+#'     record, which lists both. A consistency test reads this field to tell an intended
+#'     disagreement from a mistake. Only a built-in record may list an exception.}
 #'   \item{\code{steps}}{\code{NULL}; reserved for the step functions of a type.}
 #' }
 #' Stops, and lists the valid names, if the type does not exist.
+#'
+#' @section JSON form of a record:
+#' A record is exported to JSON in one shape, the one of the file
+#' \code{inst/extdata/experiment_types.json}: every character field (\code{nested_roles},
+#' \code{required_assays}, \code{required_metadata}, \code{fit_profiles},
+#' \code{fixed_headers}, \code{invariant_exceptions}, each stage of \code{assays},
+#' \code{layouts$values} and the \code{slicing_cols}, \code{slicing_values} and
+#' \code{nested_cols} of a profile body) is a JSON array, whether it holds one element or
+#' several, so that a consumer outside R sees one type per field. Strings are strings, flags
+#' are \code{true} or \code{false}, \code{schema_version} is a number and \code{NULL} is
+#' \code{null}. The internal helper \code{gDRutils:::.experiment_record_json()} writes this
+#' form (compact, the fields in the order above), and \code{gDRutils:::.experiment_entry_json()}
+#' does the same for a stored entry. Do not use \code{jsonlite::toJSON(rec, auto_unbox = TRUE)}
+#' alone: it writes a one-element vector as a string. Read a record back with
+#' \code{jsonlite::fromJSON(json, simplifyVector = FALSE)}.
+#'
+#' The \code{record_id} of a stored record is the first 12 characters of the hexadecimal
+#' xxhash64 digest (R package \pkg{digest}, \code{algo = "xxhash64"},
+#' \code{serialize = FALSE}) of the UTF-8 bytes of that JSON, so a consumer that writes the same
+#' JSON gets the same id. A stored record whose id does not match its content is refused.
 #'
 #' @examples
 #' get_experiment_type("single-agent")$nested_roles
@@ -387,6 +496,14 @@ get_experiment_type <- function(name) {
 #' type again after restarting R. To register a type for the duration of one call, run
 #' the registration inside \code{\link{with_experiment_types}}, which removes it on exit.
 #'
+#' Registration is per R session, and per process: a type registered in the main process is
+#' not known to every worker. With \pkg{BiocParallel}, \code{MulticoreParam} workers are
+#' forked from the main process and see the type; \code{SnowParam} workers are new R
+#' processes that know the four built-in types only, so \code{\link{get_supported_experiments}}
+#' and \code{\link{validate_MAE}} fail there for a registered type. Until the definitions are
+#' resolved in the main process and handed to the workers, register the type in each worker
+#' (or use \code{MulticoreParam}).
+#'
 #' The record names identifier \emph{roles}, not columns: \code{nested_roles} must be keys of
 #' \code{names(get_default_identifiers())}, for example \code{"concentration"}. Users
 #' map a role to the name of their own column with \code{\link{set_env_identifier}}.
@@ -398,7 +515,17 @@ get_experiment_type <- function(name) {
 #'
 #' The fit profiles named in \code{fit_profiles} must exist
 #' (\code{\link{register_fit_profile}}); their bodies are copied into the record, so a
-#' record that is stored with an object does not depend on the session.
+#' record that is stored with an object does not depend on the session. A fit profile that
+#' was registered for the type is not removed when \code{\link{with_experiment_types}}
+#' exits (nor by \code{\link{unregister_experiment_type}}): the fit-profile registry is
+#' separate and has neither a scoped form nor a function to remove a profile, so the profile
+#' stays registered for the rest of the session (registering it again replaces it).
+#'
+#' A record that is registered, and a record that an object carries, meet the same rules: the
+#' name and the key collide with no other type (the built-in names and keys included),
+#' \code{required_assays} is a subset of \code{assays}, the bodies of the fit profiles are
+#' there, and no invariant is broken on purpose (see \code{invariant_exceptions} in
+#' \code{\link{get_experiment_type}}).
 #'
 #' @param name string; the name of the experiment in a \code{MultiAssayExperiment}.
 #' @param key string; a short name, unique among the names and keys of all types.
@@ -410,8 +537,8 @@ get_experiment_type <- function(name) {
 #' @param fit_profiles character; names of existing fit profiles.
 #' @param group string; the experiment group. Defaults to \code{name}.
 #' @param required_assays character; the assays the validators demand, a subset of
-#'   \code{assays}. Defaults to the \code{normalized}, \code{averaged} and \code{metrics}
-#'   assays.
+#'   \code{assays} (a registered type has no exception to this rule). Defaults to the
+#'   \code{normalized}, \code{averaged} and \code{metrics} assays.
 #' @param required_metadata character; the metadata the validators demand. Defaults to
 #'   \code{experiment_metadata} and \code{Keys}, as \code{\link{validate_SE}} asks for;
 #'   leave \code{Keys} out for data that is built without \code{gDRcore}.
@@ -475,17 +602,8 @@ register_experiment_type <- function(name,
     profiles = stats::setNames(lapply(fit_profiles, get_fit_profile), fit_profiles),
     report = report
   ))
-  .assert_experiment_record(rec)
-  checkmate::assert_subset(rec[["required_assays"]], unlist(rec[["assays"]], use.names = FALSE),
-                           .var.name = "required_assays (a subset of the assays)")
-
-  # a name and a key are accepted in the same places, so they must not collide
-  others <- .experiment_records()[setdiff(names(.experiment_records()), name)]
-  taken <- c(names(others), vapply(others, function(r) r[["key"]], character(1)))
-  if (rec[["key"]] %in% taken || rec[["name"]] %in% vapply(others, function(r) r[["key"]], character(1))) {
-    stop(sprintf("The name '%s' and the key '%s' must not be the name or key of another experiment type (taken: %s)",
-                 rec[["name"]], rec[["key"]], toString(unique(taken))), call. = FALSE)
-  }
+  # the rules a stored record meets too
+  .assert_registrable_experiment_record(rec)
 
   .experiment_type_env[[name]] <- rec
   .experiment_type_state$order <- union(.experiment_type_state$order, name)
@@ -625,10 +743,55 @@ with_experiment_types <- function(code) {
 #   record_id        12-character hash of the canonical JSON of `record`
 #   record           the record, with the bodies of its fit profiles
 
+# The record as a list that jsonlite writes with one shape: every character field of the record is
+# an array, whether it holds one element or several. (toJSON(auto_unbox = TRUE) alone writes a
+# one-element vector as a string and a longer one as an array, a type that would depend on the
+# length.) Strings, flags, the integer version and NULL (as null) are written as they are.
+#' @noRd
+.experiment_record_json_ready <- function(rec) {
+  arr <- function(x) I(as.character(x))
+  for (f in .EXPERIMENT_ARRAY_FIELDS) {
+    rec[[f]] <- arr(rec[[f]])
+  }
+  rec[["assays"]] <- lapply(rec[["assays"]], arr)
+  if (!is.null(rec[["layouts"]])) {
+    rec[["layouts"]][["values"]] <- arr(rec[["layouts"]][["values"]])
+  }
+  if (!is.null(rec[["profiles"]])) {
+    rec[["profiles"]] <- lapply(rec[["profiles"]], function(p) {
+      for (f in c("slicing_cols", "nested_cols")) {
+        p[[f]] <- arr(p[[f]])
+      }
+      if (!is.null(p[["slicing_values"]])) {
+        p[["slicing_values"]] <- arr(p[["slicing_values"]])
+      }
+      p
+    })
+  }
+  rec
+}
+
+# The canonical JSON of a record: the form of the shipped file (arrays for the character fields),
+# compact, fields in the order of the record, null written as null. The record_id is derived from
+# it, and it is the form to export a record in (jsonlite::fromJSON(simplifyVector = FALSE) and
+# .normalize_experiment_record() read it back).
+#' @noRd
+.experiment_record_json <- function(rec) {
+  as.character(jsonlite::toJSON(.experiment_record_json_ready(rec), auto_unbox = TRUE, null = "null"))
+}
+
+# The same for a stored entry (schema_version, record_id, record).
+#' @noRd
+.experiment_entry_json <- function(entry) {
+  entry[["record"]] <- .experiment_record_json_ready(entry[["record"]])
+  as.character(jsonlite::toJSON(entry, auto_unbox = TRUE, null = "null"))
+}
+
+# 12 hex characters of the xxhash64 of the canonical JSON (UTF-8 bytes, nothing else hashed), so that
+# a consumer outside R that writes the same JSON gets the same id.
 #' @noRd
 .experiment_record_id <- function(rec) {
-  substr(digest::digest(as.character(jsonlite::toJSON(rec, auto_unbox = TRUE, null = "null")),
-                        algo = "xxhash64", serialize = FALSE), 1L, 12L)
+  substr(digest::digest(.experiment_record_json(rec), algo = "xxhash64", serialize = FALSE), 1L, 12L)
 }
 
 # The entry for a registered type. A built-in type is never stored: its name is reserved and
@@ -647,8 +810,9 @@ with_experiment_types <- function(code) {
   )
 }
 
-# The record in a stored entry, normalized and checked. An entry written by a later major
-# version of the layout is refused; fields that are not part of version 1 are ignored.
+# The record in a stored entry, normalized and checked by the rules of register_experiment_type(). An
+# entry written by a later major version of the layout is refused; fields that are not part of
+# version 1 are ignored; a record whose id does not match its content is refused.
 #' @noRd
 .read_experiment_type_entry <- function(entry) {
   checkmate::assert_list(entry, names = "unique", .var.name = "stored experiment type")
@@ -659,7 +823,18 @@ with_experiment_types <- function(code) {
                         "reads up to %s; update gDRutils"), version, .EXPERIMENT_RECORD_VERSION), call. = FALSE)
   }
   rec <- .normalize_experiment_record(entry[["record"]])
-  .assert_experiment_record(rec)
+  # the rules of registration, in the same function: a stored record is not weaker
+  .assert_registrable_experiment_record(rec)
+  # the id says which definition this is (merge compatibility compares ids): it must follow the content.
+  # The id covers the fields of this version of the record; a record with other fields has another
+  # schema_version.
+  checkmate::assert_string(entry[["record_id"]], min.chars = 1L, .var.name = "stored experiment type: record_id")
+  id <- .experiment_record_id(rec)
+  if (!identical(entry[["record_id"]], id)) {
+    stop(sprintf(paste0("The record_id '%s' of the stored experiment type '%s' does not match its content ",
+                        "(the content gives '%s'): the record was changed after the id was written"),
+                 entry[["record_id"]], rec[["name"]], id), call. = FALSE)
+  }
   rec
 }
 
@@ -671,13 +846,15 @@ with_experiment_types <- function(code) {
   if (is.null(entry)) NULL else .read_experiment_type_entry(entry)
 }
 
-# The record that governs an experiment: the registry's for a built-in name, whatever the object
-# carries; for any other name the record the object carries, else the registry's. NULL if none.
+# The record that governs an experiment: the registry's for a built-in name or key ("sa" and
+# "single-agent" alike), whatever the object carries; for any other name the record the object
+# carries, else the registry's. NULL if none.
 #' @noRd
 .experiment_record_for <- function(name, se = NULL) {
   checkmate::assert_string(name)
-  if (name %in% .builtin_experiment_types()) {
-    return(.experiment_type_env[[name]])
+  builtin <- .experiment_type_name(name)
+  if (!is.na(builtin) && builtin %in% .builtin_experiment_types()) {
+    return(.experiment_type_env[[builtin]])
   }
   stored <- if (!is.null(se)) .stored_experiment_type(se)
   if (!is.null(stored) && identical(stored[["name"]], name)) {
