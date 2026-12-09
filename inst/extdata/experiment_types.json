@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "experiment_types": {
+    "single-agent": {
+      "name": "single-agent",
+      "key": "sa",
+      "status": "live",
+      "group": "single-agent",
+      "description": "One drug per treatment; dose-response curve over one concentration series",
+      "nested_roles": [
+        "concentration"
+      ],
+      "layouts": null,
+      "assays": {
+        "raw": [
+          "RawTreated"
+        ],
+        "controls": [
+          "Controls"
+        ],
+        "normalized": [
+          "Normalized"
+        ],
+        "averaged": [
+          "Averaged"
+        ],
+        "metrics": [
+          "Metrics"
+        ],
+        "other": []
+      },
+      "required_assays": [
+        "Normalized",
+        "Averaged",
+        "Metrics"
+      ],
+      "required_metadata": [
+        "experiment_metadata",
+        "Keys"
+      ],
+      "partner_drug_allowed": false,
+      "fit_profiles": [
+        "single-agent"
+      ],
+      "profiles": null,
+      "report": true,
+      "fixed_headers": [
+        "normalization_type",
+        "fit_source",
+        "ReadoutValue"
+      ],
+      "steps": null
+    },
+    "combination": {
+      "name": "combination",
+      "key": "combo",
+      "status": "live",
+      "group": "combination",
+      "description": "Two drugs per treatment; response over a concentration grid, co-treatment or dose-ratio series",
+      "nested_roles": [
+        "concentration",
+        "concentration2"
+      ],
+      "layouts": {
+        "attribute": "combo_layout",
+        "values": [
+          "matrix",
+          "cotreatment",
+          "codilution"
+        ],
+        "per": "drug pair and cell line"
+      },
+      "assays": {
+        "raw": [
+          "RawTreated"
+        ],
+        "controls": [
+          "Controls"
+        ],
+        "normalized": [
+          "Normalized"
+        ],
+        "averaged": [
+          "Averaged"
+        ],
+        "metrics": [
+          "Metrics"
+        ],
+        "other": [
+          "excess",
+          "scores",
+          "isobolograms"
+        ]
+      },
+      "required_assays": [
+        "Normalized",
+        "Averaged"
+      ],
+      "required_metadata": [
+        "experiment_metadata",
+        "Keys"
+      ],
+      "partner_drug_allowed": true,
+      "fit_profiles": [
+        "combination"
+      ],
+      "profiles": null,
+      "report": true,
+      "fixed_headers": [
+        "normalization_type",
+        "fit_source",
+        "ReadoutValue",
+        "combo_layout"
+      ],
+      "steps": null
+    },
+    "co-dilution": {
+      "name": "co-dilution",
+      "key": "cd",
+      "status": "legacy",
+      "group": "single-agent",
+      "description": "Legacy: keeps old objects and the golden objects valid; becomes the layout codilution inside combination",
+      "nested_roles": [
+        "concentration"
+      ],
+      "layouts": null,
+      "assays": {
+        "raw": [
+          "RawTreated"
+        ],
+        "controls": [
+          "Controls"
+        ],
+        "normalized": [
+          "Normalized"
+        ],
+        "averaged": [
+          "Averaged"
+        ],
+        "metrics": [
+          "Metrics"
+        ],
+        "other": []
+      },
+      "required_assays": [
+        "Normalized",
+        "Averaged"
+      ],
+      "required_metadata": [
+        "experiment_metadata",
+        "Keys"
+      ],
+      "partner_drug_allowed": true,
+      "fit_profiles": [
+        "co-dilution"
+      ],
+      "profiles": null,
+      "report": false,
+      "fixed_headers": [
+        "normalization_type",
+        "fit_source",
+        "ReadoutValue"
+      ],
+      "steps": null
+    },
+    "time-course": {
+      "name": "time-course",
+      "key": "time-course",
+      "status": "live",
+      "group": "time-course",
+      "description": "Live-cell imaging; cell counts over time. required_assays keeps the rule validate_MAE() applies today (Normalized and Averaged, as for any type but single-agent); assays declares what the pipeline creates (RawTreated, Controls, LogFoldChange)",
+      "nested_roles": [
+        "concentration",
+        "duration"
+      ],
+      "layouts": null,
+      "assays": {
+        "raw": [
+          "RawTreated"
+        ],
+        "controls": [
+          "Controls"
+        ],
+        "normalized": [
+          "LogFoldChange"
+        ],
+        "averaged": [],
+        "metrics": [],
+        "other": []
+      },
+      "required_assays": [
+        "Normalized",
+        "Averaged"
+      ],
+      "required_metadata": [
+        "experiment_metadata",
+        "Keys"
+      ],
+      "partner_drug_allowed": true,
+      "fit_profiles": [
+        "time-course",
+        "time-course-metrics"
+      ],
+      "profiles": null,
+      "report": false,
+      "fixed_headers": [
+        "normalization_type",
+        "fit_source",
+        "ReadoutValue"
+      ],
+      "steps": null
+    }
+  }
+}

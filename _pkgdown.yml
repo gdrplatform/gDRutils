@@ -38,6 +38,16 @@ reference:
     metadata of a SummarizedExperiment.
 - contents:
   - has_keyword("provenance")
+- title: Experiment type registry
+  desc: >
+    Declare an experiment type once, as a record, and read it back; the
+    supported experiments and the experiment groups are derived from it.
+- contents:
+  - get_experiment_types
+  - get_experiment_type
+  - register_experiment_type
+  - unregister_experiment_type
+  - local_experiment_types
 - title: Fit profile registry
   desc: >
     Register and retrieve fit profiles that define slicing behaviour

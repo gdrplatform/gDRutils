@@ -16,6 +16,10 @@ list with experiment groups or string (if type not NULL)
 \description{
 get experiment groups
 }
+\details{
+The groups are derived from the \code{group} of each record of the experiment-type
+registry, see \code{\link{get_experiment_types}}.
+}
 \examples{
 get_experiment_groups()
 

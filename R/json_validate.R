@@ -94,7 +94,11 @@ validate_mae_with_schema <-
 
     # validate on the mae level
 
-    mae_schema_path <- file.path(schema_dir_apath, schema[["mae"]])
+    mae_schema_file <- file.path(schema_dir_apath, schema[["mae"]])
+    mae_schema_path <- .mae_schema_with_registered_types(mae_schema_file)
+    if (!identical(mae_schema_path, mae_schema_file)) {
+      on.exit(unlink(mae_schema_path), add = TRUE)
+    }
     mtl <-
       list(mae = validate_json(ljson[["mae"]], mae_schema_path))
 
@@ -112,3 +116,27 @@ validate_mae_with_schema <-
     }
     st
   }
+
+
+# The schema file lists the names of the built-in experiment types. A type that is registered in
+# the session (register_experiment_type()) is added to that list, at the MAE level only: the SE
+# level and the content of an experiment are not judged by the registry. With nothing registered
+# the file is used as it is, so the verdict on the built-in types is the one of the file. Returns
+# the path of the schema to use; a copy in a temporary file when a registered type was added.
+#' @noRd
+.mae_schema_with_registered_types <- function(schema_path) {
+  registered <- setdiff(names(get_experiment_types()), .builtin_experiment_types())
+  if (!length(registered)) {
+    return(schema_path)
+  }
+  sch <- jsonlite::read_json(schema_path)
+  enum <- sch[["properties"]][["experiment_names"]][["items"]][["enum"]]
+  if (is.null(enum)) {
+    return(schema_path)
+  }
+  sch[["properties"]][["experiment_names"]][["items"]][["enum"]] <-
+    as.list(union(unlist(enum), registered))
+  out <- tempfile(fileext = ".json")
+  jsonlite::write_json(sch, out, auto_unbox = TRUE, pretty = TRUE)
+  out
+}
