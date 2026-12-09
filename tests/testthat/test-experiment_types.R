@@ -864,3 +864,137 @@ test_that("the record_id is the digest of the JSON of one shape and is stable", 
   expect_false(identical(toy_entry(slicing_values = "RV")$record_id, entry$record_id))
   expect_false(identical(toy_entry(description = "x")$record_id, entry$record_id))
 })
+
+
+####
+# The schema copy
+####
+
+# the temporary copies of the MAE schema that this package leaves in the temporary directory
+toy_files_in_tempdir <- function() list.files(tempdir(), pattern = "^gDR_mae_schema_")
+
+test_that("the temporary copy of the MAE schema means what the file means", {
+  schema_file <- file.path(system.file("schemas", package = "gDRutils"), "mae.json")
+  original <- jsonlite::read_json(schema_file)
+  with_toy_scope({
+    register_toy()
+    copy <- gDRutils:::.mae_schema_with_registered_types(schema_file)
+    on.exit(unlink(copy), add = TRUE)
+    expect_false(identical(copy, schema_file))
+    expect_identical(dirname(normalizePath(copy)), normalizePath(tempdir()))
+    expected <- original
+    names_in_file <- unlist(original$properties$experiment_names$items$enum)
+    expected$properties$experiment_names$items$enum <- as.list(c(names_in_file, "biochemical"))
+    # the parsed copy is the parsed file with the longer list, nothing else changed
+    expect_identical(jsonlite::read_json(copy), expected)
+  })
+})
+
+
+test_that("the copy of a schema keeps a JSON null and full precision", {
+  dir <- tempfile("schema_null_")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  schema_file <- file.path(dir, "mae.json")
+  writeLines(paste0('{"type": "object", "properties": {',
+                    '"experiment_names": {"type": "array", "items": {"enum": ["single-agent"]}},',
+                    '"note": {"type": ["string", "null"], "default": null},',
+                    '"eps": {"type": "number", "minimum": 0.000012345}}}'), schema_file)
+  with_toy_scope({
+    register_toy()
+    copy <- gDRutils:::.mae_schema_with_registered_types(schema_file)
+    on.exit(unlink(copy), add = TRUE)
+    expect_false(identical(copy, schema_file))
+    parsed <- jsonlite::read_json(copy)
+    expect_true("default" %in% names(parsed$properties$note))
+    expect_null(parsed$properties$note$default)
+    expect_false(grepl('"default": *\\{\\}', paste(readLines(copy), collapse = "")))
+    expect_equal(parsed$properties$eps$minimum, 0.000012345, tolerance = 1e-12)
+    expect_identical(unlist(parsed$properties$experiment_names$items$enum), c("single-agent", "biochemical"))
+    expected <- jsonlite::read_json(schema_file)
+    expected$properties$experiment_names$items$enum <- list("single-agent", "biochemical")
+    expect_equal(parsed, expected, tolerance = 1e-12)
+  })
+})
+
+
+test_that("the copy of a schema with a reference to another file is written next to it", {
+  skip_on_os("windows")
+  dir <- tempfile("schema_ref_")
+  dir.create(dir)
+  on.exit({
+    Sys.chmod(dir, "755")
+    unlink(dir, recursive = TRUE)
+  }, add = TRUE)
+  writeLines('{"type": "string", "enum": ["a", "b"]}', file.path(dir, "defs.json"))
+  schema_file <- file.path(dir, "mae.json")
+  writeLines(paste0('{"type": "object", "properties": {',
+                    '"experiment_names": {"type": "array", "items": {"enum": ["single-agent"]}},',
+                    '"v": {"$ref": "defs.json"}}}'), schema_file)
+  ok <- '{"experiment_names": ["biochemical"], "v": "a"}'
+  bad_v <- '{"experiment_names": ["biochemical"], "v": "zzz"}'
+  # with nothing registered the file itself is used
+  expect_identical(gDRutils:::.mae_schema_with_registered_types(schema_file), schema_file)
+  expect_false(isTRUE(validate_json(ok, schema_file)))
+
+  with_toy_scope({
+    register_toy()
+    copy <- gDRutils:::.mae_schema_with_registered_types(schema_file)
+    on.exit(unlink(copy), add = TRUE)
+    # next to the original, so that the relative reference is found
+    expect_identical(normalizePath(dirname(copy)), normalizePath(dir))
+    expect_identical(jsonlite::read_json(copy)$properties$v, list(`$ref` = "defs.json"))
+    expect_true(isTRUE(validate_json(ok, copy)))
+    expect_false(isTRUE(validate_json(bad_v, copy)))
+
+    # a directory that is not writable: the file as it is, and a warning that says so
+    unlink(copy)
+    Sys.chmod(dir, "555")
+    skip_if(file.access(dir, 2L) == 0L, "the directory is writable whatever its mode (root)")
+    expect_warning(unused <- gDRutils:::.mae_schema_with_registered_types(schema_file),
+                   "refers to other files and its directory is not writable")
+    expect_identical(unused, schema_file)
+    Sys.chmod(dir, "755")
+  })
+})
+
+
+test_that("the copy of a schema with a reference inside the file goes to the temporary directory", {
+  dir <- tempfile("schema_def_")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  schema_file <- file.path(dir, "mae.json")
+  writeLines(paste0('{"type": "object", "definitions": {"d": {"type": "string", "enum": ["a"]}}, "properties": {',
+                    '"experiment_names": {"type": "array", "items": {"enum": ["single-agent"]}},',
+                    '"v": {"$ref": "#/definitions/d"}}}'), schema_file)
+  with_toy_scope({
+    register_toy()
+    copy <- gDRutils:::.mae_schema_with_registered_types(schema_file)
+    on.exit(unlink(copy), add = TRUE)
+    expect_identical(normalizePath(dirname(copy)), normalizePath(tempdir()))
+    expect_true(isTRUE(validate_json('{"experiment_names": ["biochemical"], "v": "a"}', copy)))
+    expect_false(isTRUE(validate_json('{"experiment_names": ["biochemical"], "v": "zzz"}', copy)))
+  })
+  expect_false(gDRutils:::.schema_has_external_ref(list(a = list(`$ref` = "#/x"))))
+  expect_true(gDRutils:::.schema_has_external_ref(list(a = list(b = list(`$ref` = "other.json")))))
+  expect_false(gDRutils:::.schema_has_external_ref(list()))
+})
+
+
+test_that("the temporary schema copy of validate_mae_with_schema is removed, after success and after an error", {
+  se <- toy_se()
+  toy_mae <- MultiAssayExperiment::MultiAssayExperiment(experiments = list(biochemical = se))
+  mae_level_valid <- function(res) if (is.list(res)) isTRUE(res[["mae"]]) else isTRUE(res)
+  before <- toy_files_in_tempdir()
+  with_toy_scope({
+    register_toy()
+    expect_true(mae_level_valid(validate_mae_with_schema(toy_mae)))
+    expect_identical(toy_files_in_tempdir(), before)
+    # an error after the copy was made: the SE schema does not exist
+    expect_error(validate_mae_with_schema(toy_mae, schema = c(se = "no_such_se.json", mae = "mae.json")))
+    expect_identical(toy_files_in_tempdir(), before)
+  })
+  # with nothing registered no copy is made at all, and the type is refused
+  expect_false(mae_level_valid(validate_mae_with_schema(toy_mae)))
+  expect_identical(toy_files_in_tempdir(), before)
+})
