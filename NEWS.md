@@ -1,7 +1,10 @@
-## gDRutils 1.13.14 - 2026-12-08
+## gDRutils 1.13.15 - 2026-12-09
 * add the experiment-type registry: `get_experiment_types()`, `register_experiment_type()`, `with_experiment_types()`
 * update `get_supported_experiments()` and `get_experiment_groups()` to read the registry; `type` takes a name or a key
 * update `validate_mae_with_schema()` to accept registered experiment types at the MAE level
+
+## gDRutils 1.13.14 - 2026-12-08
+* update `get_testdata_codilution()` and the tests for the co-dilution data of gDRtestData, now combination experiments
 
 ## gDRutils 1.13.13 - 2026-12-07
 * add `get_combo_layout()` to label the drug pairs of combination data as matrix, co-treatment or co-dilution

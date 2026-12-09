@@ -124,7 +124,7 @@ test_that("get_combo_layout labels the layouts of the synthetic combination data
   expect_true(all(ct$fixed_drug == "drug_2"))
   expect_true(all(ct$n_conc_2 == 2))
 
-  cd <- layout_of("finalMAE_combo_codilution_small", get_supported_experiments("cd"))
+  cd <- layout_of("finalMAE_combo_codilution_small")
   expect_true(all(cd$combo_layout == "codilution"))
   expect_true(all(cd$n_ratios == 1))
 
