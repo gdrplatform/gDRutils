@@ -654,8 +654,10 @@ test_that("the declared assays of the built-in records are the assays of the gol
       seen <- union(seen, e)
     }
   }
-  # there is no golden object of a time-course experiment
-  expect_setequal(seen, c("single-agent", "combination", "co-dilution"))
+  # there is no golden object of a time-course experiment, and since gDRtestData 1.13.5 none of a
+  # co-dilution experiment either: the co-dilution data are combination experiments now, so the
+  # legacy record is checked against the pipeline lists below
+  expect_setequal(seen, c("single-agent", "combination"))
 
   # the assays by step of the gDRcore pipeline (get_assays_per_pipeline_step()): the record keeps the stages
   stage <- function(name, ...) unlist(get_experiment_type(name)$assays[c(...)], use.names = FALSE)
