@@ -1,7 +1,7 @@
 ## gDRutils 1.13.16 - 2026-12-10
 * add the experiment-type registry: `get_experiment_types()`, `register_experiment_type()`, `with_experiment_types()`
 * use the registry in `get_supported_experiments()` (name or key), `get_experiment_groups()`, `validate_mae_with_schema()`
-* add `normalizations` and `metrics` to the experiment-type record, and `get_experiment_normalizations()`
+* add `normalizations`, `metrics` and their units to the experiment-type record, and `get_experiment_normalizations()`
 
 ## gDRutils 1.13.15 - 2026-12-09
 * export `local_SE_identifiers()` to make the identifiers of an SE the active ones until the calling function returns

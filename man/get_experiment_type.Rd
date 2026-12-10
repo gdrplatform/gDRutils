@@ -51,9 +51,13 @@ value of \code{normalization_type}, for example \code{"RV"}), \code{label} (the 
 an axis), \code{description}, \code{requires} (a character vector of the data the
 normalization needs besides the readouts and the controls, for example
 \code{"cellline_ref_div_time"}, an identifier role where the data is an identifier; empty when
-it needs nothing more) and \code{direction}
+it needs nothing more), \code{direction}
 (\code{"lower_is_stronger"}, \code{"higher_is_stronger"} or \code{"none"}: the direction
-of a stronger effect on the scale of the normalization). Every slicing value of a fit
+of a stronger effect on the scale of the normalization) and \code{unit}, the scale of the
+normalized value: \code{"fraction"} (1 means no change from the control; shown as percent
+by multiplying by 100), \code{"percent"} (100 means no change), \code{"dimensionless"}
+(any other index) or \code{""} (not declared, the default of a registered type; a unit is
+never assumed). Every slicing value of a fit
 profile of the type is declared here. Use \code{\link{get_experiment_normalizations}} for
 the ids alone. A normalization that can be computed from alternative data lists in
 \code{requires} the data of the fallback and says in its \code{description} what the
@@ -62,12 +66,25 @@ the reference division time of the cell line and the treatment duration. Nothing
 package reads the entries yet.}
 \item{\code{metrics}}{The columns of the \code{Metrics} assay that the type declares, an
 unnamed list with one entry per column. An entry has \code{name} (the name of the column,
-for example \code{"xc50"}), \code{label}, \code{unit} (a string, empty when the value has
-no unit), \code{better} (\code{"lower"} or \code{"higher"}: the direction of a stronger
-effect; \code{"none"} for a value that does not measure the strength of an effect, such as
-a count or the quality of a fit) and \code{normalizations} (the ids of the normalizations
+for example \code{"xc50"}), \code{label}, \code{unit} (a string, empty when not declared;
+see below for the four reserved tokens), \code{better} (\code{"lower"} or \code{"higher"}: the
+direction of a stronger effect; \code{"none"} for a value that does not measure the strength of an
+effect, such as a count or the quality of a fit) and \code{normalizations} (the ids of the normalizations
 the metric applies to; empty when it applies to all the normalizations of the record).
-Nothing in the package reads the entries yet.}
+The unit is a free string with four reserved tokens: \code{"concentration"} (the
+concentration unit of the drug, for example of \code{xc50} and \code{ec50}; a consumer
+resolves it from the unit that is stored for each drug),
+\code{"log10(concentration)"} (for \code{maxlog10Concentration}), \code{"response"} (the
+unit of the normalization the metric applies to) and \code{"dimensionless"} (a pure
+number such as \code{h}, \code{r2}, \code{p_value} or \code{N_conc}); \code{""} means not
+declared, for a text column and for a metric whose unit the code does not settle. A
+metric with the unit \code{"response"} applies only to normalizations that declare a
+unit. The built-in \code{x_AOC} and \code{x_AOC_range} are 1 minus a mean response, so they are
+on the scale of the response only for a normalization whose unit is \code{"fraction"}, and
+\code{x_AOC_range} is a mean over a fixed range of concentrations (\code{range_conc} of the fit,
+in the concentration unit of the data), so its value depends on that unit. The unit of
+\code{rss}, a sum of squares of the response, has no token and is left empty. Nothing in the
+package reads the entries yet.}
 \item{\code{report}}{Does the analysis report handle the type?}
 \item{\code{fixed_headers}}{Headers of tables the pipeline creates that are not
 identifier roles and cannot be customized.}

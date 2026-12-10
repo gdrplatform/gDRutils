@@ -49,7 +49,8 @@
           "label": "Relative Viability",
           "description": "Corrected readout of the treated wells divided by the untreated readout of the control wells; 1 means no change from untreated cells",
           "requires": [],
-          "direction": "lower_is_stronger"
+          "direction": "lower_is_stronger",
+          "unit": "fraction"
         },
         {
           "id": "GR",
@@ -59,84 +60,85 @@
             "cellline_ref_div_time",
             "duration"
           ],
-          "direction": "lower_is_stronger"
+          "direction": "lower_is_stronger",
+          "unit": "fraction"
         }
       ],
       "metrics": [
         {
           "name": "x_mean",
           "label": "Mean response of the fitted curve over the observed concentrations",
-          "unit": "",
+          "unit": "response",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_AOC",
           "label": "Area over the curve (1 minus x_mean)",
-          "unit": "",
+          "unit": "response",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "x_AOC_range",
           "label": "Area over the curve over a fixed concentration range",
-          "unit": "",
+          "unit": "response",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "xc50",
           "label": "Concentration at the response threshold (xc50)",
-          "unit": "uM",
+          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_max",
           "label": "Response at the highest concentrations",
-          "unit": "",
+          "unit": "response",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "ec50",
           "label": "Concentration at the midpoint of the fitted curve (ec50)",
-          "unit": "uM",
+          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_inf",
           "label": "Response of the fitted curve at infinite concentration",
-          "unit": "",
+          "unit": "response",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_0",
           "label": "Response of the fitted curve at zero concentration",
-          "unit": "",
+          "unit": "response",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "h",
           "label": "Hill coefficient of the fitted curve",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "r2",
           "label": "Coefficient of determination of the fit",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "p_value",
           "label": "p-value of the fit against a flat line",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
@@ -150,21 +152,21 @@
         {
           "name": "maxlog10Concentration",
           "label": "log10 of the highest concentration",
-          "unit": "log10(uM)",
+          "unit": "log10(concentration)",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "N_conc",
           "label": "Number of distinct concentrations",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "x_sd_avg",
           "label": "Mean standard deviation of the replicate responses",
-          "unit": "",
+          "unit": "response",
           "better": "none",
           "normalizations": []
         },
@@ -253,7 +255,8 @@
           "label": "Relative Viability",
           "description": "Corrected readout of the treated wells divided by the untreated readout of the control wells; 1 means no change from untreated cells",
           "requires": [],
-          "direction": "lower_is_stronger"
+          "direction": "lower_is_stronger",
+          "unit": "fraction"
         },
         {
           "id": "GR",
@@ -263,84 +266,85 @@
             "cellline_ref_div_time",
             "duration"
           ],
-          "direction": "lower_is_stronger"
+          "direction": "lower_is_stronger",
+          "unit": "fraction"
         }
       ],
       "metrics": [
         {
           "name": "x_mean",
           "label": "Mean response of the fitted curve over the observed concentrations",
-          "unit": "",
+          "unit": "response",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_AOC",
           "label": "Area over the curve (1 minus x_mean)",
-          "unit": "",
+          "unit": "response",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "x_AOC_range",
           "label": "Area over the curve over a fixed concentration range",
-          "unit": "",
+          "unit": "response",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "xc50",
           "label": "Concentration at the response threshold (xc50)",
-          "unit": "uM",
+          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_max",
           "label": "Response at the highest concentrations",
-          "unit": "",
+          "unit": "response",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "ec50",
           "label": "Concentration at the midpoint of the fitted curve (ec50)",
-          "unit": "uM",
+          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_inf",
           "label": "Response of the fitted curve at infinite concentration",
-          "unit": "",
+          "unit": "response",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_0",
           "label": "Response of the fitted curve at zero concentration",
-          "unit": "",
+          "unit": "response",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "h",
           "label": "Hill coefficient of the fitted curve",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "r2",
           "label": "Coefficient of determination of the fit",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "p_value",
           "label": "p-value of the fit against a flat line",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
@@ -354,21 +358,21 @@
         {
           "name": "maxlog10Concentration",
           "label": "log10 of the highest concentration",
-          "unit": "log10(uM)",
+          "unit": "log10(concentration)",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "N_conc",
           "label": "Number of distinct concentrations",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "x_sd_avg",
           "label": "Mean standard deviation of the replicate responses",
-          "unit": "",
+          "unit": "response",
           "better": "none",
           "normalizations": []
         },
@@ -444,7 +448,8 @@
           "label": "Relative Viability",
           "description": "Corrected readout of the treated wells divided by the untreated readout of the control wells; 1 means no change from untreated cells",
           "requires": [],
-          "direction": "lower_is_stronger"
+          "direction": "lower_is_stronger",
+          "unit": "fraction"
         },
         {
           "id": "GR",
@@ -454,84 +459,85 @@
             "cellline_ref_div_time",
             "duration"
           ],
-          "direction": "lower_is_stronger"
+          "direction": "lower_is_stronger",
+          "unit": "fraction"
         }
       ],
       "metrics": [
         {
           "name": "x_mean",
           "label": "Mean response of the fitted curve over the observed concentrations",
-          "unit": "",
+          "unit": "response",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_AOC",
           "label": "Area over the curve (1 minus x_mean)",
-          "unit": "",
+          "unit": "response",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "x_AOC_range",
           "label": "Area over the curve over a fixed concentration range",
-          "unit": "",
+          "unit": "response",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "xc50",
           "label": "Concentration at the response threshold (xc50)",
-          "unit": "uM",
+          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_max",
           "label": "Response at the highest concentrations",
-          "unit": "",
+          "unit": "response",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "ec50",
           "label": "Concentration at the midpoint of the fitted curve (ec50)",
-          "unit": "uM",
+          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_inf",
           "label": "Response of the fitted curve at infinite concentration",
-          "unit": "",
+          "unit": "response",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_0",
           "label": "Response of the fitted curve at zero concentration",
-          "unit": "",
+          "unit": "response",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "h",
           "label": "Hill coefficient of the fitted curve",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "r2",
           "label": "Coefficient of determination of the fit",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "p_value",
           "label": "p-value of the fit against a flat line",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
@@ -545,21 +551,21 @@
         {
           "name": "maxlog10Concentration",
           "label": "log10 of the highest concentration",
-          "unit": "log10(uM)",
+          "unit": "log10(concentration)",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "N_conc",
           "label": "Number of distinct concentrations",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "x_sd_avg",
           "label": "Mean standard deviation of the replicate responses",
-          "unit": "",
+          "unit": "response",
           "better": "none",
           "normalizations": []
         },
@@ -630,11 +636,12 @@
         {
           "id": "NGR",
           "label": "Normalized growth rate",
-          "description": "Growth rate of the treated wells in a time window (doublings per day, the slope of LogFoldChange against Duration) divided by the mean growth rate of the control wells of a reference period; the raw rate for a period mapped to None; NA when the control rate is not positive",
+          "description": "Growth rate of the treated wells in a time window (doublings per day, the slope of LogFoldChange against Duration) divided by the mean growth rate of the control wells of a reference period; the raw rate for a period mapped to None; NA when the control rate is not positive. No unit is declared: the value is a ratio (1 means the control rate) except for a period mapped to None, where it is a rate in doublings per day",
           "requires": [
             "duration"
           ],
-          "direction": "lower_is_stronger"
+          "direction": "lower_is_stronger",
+          "unit": ""
         }
       ],
       "metrics": [
@@ -662,7 +669,7 @@
         {
           "name": "xc50",
           "label": "Concentration at the response threshold (xc50)",
-          "unit": "uM",
+          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
@@ -676,7 +683,7 @@
         {
           "name": "ec50",
           "label": "Concentration at the midpoint of the fitted curve (ec50)",
-          "unit": "uM",
+          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
@@ -697,21 +704,21 @@
         {
           "name": "h",
           "label": "Hill coefficient of the fitted curve",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "r2",
           "label": "Coefficient of determination of the fit",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "p_value",
           "label": "p-value of the fit against a flat line",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },
@@ -725,14 +732,14 @@
         {
           "name": "maxlog10Concentration",
           "label": "log10 of the highest concentration",
-          "unit": "log10(uM)",
+          "unit": "log10(concentration)",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "N_conc",
           "label": "Number of distinct concentrations",
-          "unit": "",
+          "unit": "dimensionless",
           "better": "none",
           "normalizations": []
         },

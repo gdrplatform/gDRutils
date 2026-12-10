@@ -28,14 +28,19 @@
 #                      that an object can carry them (apply_fit() needs them in a fresh session)
 #   normalizations     list of entries, one per normalization the type is analysed with: id (unique
 #                      in the record, the value of normalization_type, for example "RV"), label (axis
-#                      label), description, requires (character; the data it needs, empty if none)
-#                      and direction ("lower_is_stronger", "higher_is_stronger" or "none"). Every
-#                      slicing value of a fit profile of the type is declared here. Nothing reads
-#                      the field yet; the fit helpers, the plots and the report will
+#                      label), description, requires (character; the data it needs, empty if none),
+#                      direction ("lower_is_stronger", "higher_is_stronger" or "none") and unit (the
+#                      scale of the normalized value: "fraction", "percent", "dimensionless" or ""
+#                      for not declared). Every slicing value of a fit profile of the type is
+#                      declared here. Nothing reads the field yet; the fit helpers, the plots and the
+#                      report will
 #   metrics            list of entries, one per column of the Metrics assay the type declares: name,
-#                      label, unit (may be empty), better ("lower", "higher" or "none": the direction
-#                      of a stronger effect) and normalizations (character; the ids it applies to, empty
-#                      for all of the record). Nothing reads the field yet
+#                      label, unit (a string, empty when not declared; the tokens "concentration",
+#                      "log10(concentration)", "response" and "dimensionless" are reserved, see
+#                      .EXPERIMENT_METRIC_UNIT_TOKENS), better ("lower", "higher" or "none": the
+#                      direction of a stronger effect) and normalizations (character; the ids it applies
+#                      to, empty for all of the record). A metric with the unit "response" applies only
+#                      to normalizations that declare a unit. Nothing reads the field yet
 #   report             flag; does the analysis report know the type
 #   fixed_headers      character; headers of pipeline-created tables that are not roles and are not
 #                      customizable
@@ -69,6 +74,17 @@
 # the closed vocabularies of the fields of a normalization and of a metric
 .EXPERIMENT_NORMALIZATION_DIRECTIONS <- c("lower_is_stronger", "higher_is_stronger", "none")
 .EXPERIMENT_METRIC_BETTER <- c("lower", "higher", "none")
+# The unit of a normalization is the scale of the normalized value: "fraction" (1 means no change from
+# the control; shown as percent by multiplying by 100), "percent" (100 means no change), "dimensionless"
+# (any other index) or "" (not declared: the default of a registered type, never assumed).
+.EXPERIMENT_NORMALIZATION_UNITS <- c("fraction", "percent", "dimensionless", "")
+# The unit of a metric is a free string, with four reserved tokens that a consumer resolves later:
+#   concentration         the concentration unit of the drug (the per-drug unit record)
+#   log10(concentration)  the log10 of that
+#   response              the unit of the normalization the metric applies to
+#   dimensionless         a pure number (a Hill coefficient, a count, a probability)
+# "" means not declared.
+.EXPERIMENT_METRIC_UNIT_TOKENS <- c("concentration", "log10(concentration)", "response", "dimensionless")
 # the character fields of a record that are written as JSON arrays whatever their length
 .EXPERIMENT_ARRAY_FIELDS <- c("nested_roles", "required_assays", "required_metadata", "fit_profiles",
                               "fixed_headers", "invariant_exceptions")
@@ -248,7 +264,7 @@
   lapply(x, normalize_entry)
 }
 
-# One normalization: id, label, description, requires, direction. A missing id or label stays NULL
+# One normalization: id, label, description, requires, direction, unit. A missing id or label stays NULL
 # and is refused by .assert_experiment_record(), with a message that says which entry lacks it.
 #' @noRd
 .normalize_normalization <- function(x) {
@@ -261,7 +277,8 @@
     label = x[["label"]],
     description = x[["description"]] %||% "",
     requires = .as_chr(x[["requires"]]),
-    direction = x[["direction"]] %||% "none"
+    direction = x[["direction"]] %||% "none",
+    unit = x[["unit"]] %||% ""
   )
 }
 
@@ -270,7 +287,7 @@
 .normalize_metric <- function(x) {
   if (!is.list(x) || is.null(names(x))) {
     stop("Every entry of 'metrics' must be a named list with at least the fields name and label, ",
-         "for example list(name = \"xc50\", label = \"IC50\", unit = \"uM\", better = \"lower\")",
+         "for example list(name = \"xc50\", label = \"IC50\", unit = \"concentration\", better = \"lower\")",
          call. = FALSE)
   }
   list(
@@ -283,7 +300,7 @@
 }
 
 # The normalizations a type gets when it declares none: the slicing values of its fit profiles, in
-# the order of the profiles, each id once, with its id as label and no requirement. `profiles` are
+# the order of the profiles, each id once, with its id as label, no requirement and no unit. `profiles` are
 # the fit profiles (get_fit_profile()) by name. A profile with no slicing values (all values found
 # in the data) declares nothing.
 #' @noRd
@@ -297,7 +314,8 @@
           label = id,
           description = sprintf("Declared by the slicing values of the fit profile '%s'", p),
           requires = character(0),
-          direction = "none"
+          direction = "none",
+          unit = ""
         )
       }
     }
@@ -365,7 +383,7 @@
   checkmate::assert_subset(rec[["invariant_exceptions"]], .EXPERIMENT_INVARIANTS,
                            .var.name = "invariant_exceptions")
   .assert_normalizations(rec[["normalizations"]])
-  .assert_metrics(rec[["metrics"]], vapply(rec[["normalizations"]], function(n) n[["id"]], character(1)))
+  .assert_metrics(rec[["metrics"]], rec[["normalizations"]])
   layouts <- rec[["layouts"]]
   if (!is.null(layouts)) {
     checkmate::assert_list(layouts, names = "unique", .var.name = "layouts")
@@ -385,8 +403,8 @@
 }
 
 # The normalizations of a record: every entry has an id and a label, the ids are unique, and the other
-# fields have the shape and the vocabulary of the layout. The id is the value of normalization_type
-# in the assays, so it is a string without spaces, like the name of a type.
+# fields (the unit among them) have the shape and the vocabulary of the layout. The id is the value of
+# normalization_type in the assays, so it is a string without spaces, like the name of a type.
 #' @noRd
 .assert_normalizations <- function(norms) {
   for (i in seq_along(norms)) {
@@ -406,6 +424,12 @@
     checkmate::assert_character(n[["requires"]], any.missing = FALSE, min.chars = 1L, unique = TRUE,
                                 .var.name = what("requires"))
     checkmate::assert_choice(n[["direction"]], .EXPERIMENT_NORMALIZATION_DIRECTIONS, .var.name = what("direction"))
+    if (!checkmate::test_choice(n[["unit"]], .EXPERIMENT_NORMALIZATION_UNITS)) {
+      stop(sprintf(paste0("The normalization '%s' has the unit %s, which is not in the vocabulary: use %s, or ",
+                          "'' for a unit that is not declared"),
+                   id, if (checkmate::test_string(n[["unit"]])) sQuote(n[["unit"]], FALSE) else deparse(n[["unit"]]),
+                   toString(sQuote(setdiff(.EXPERIMENT_NORMALIZATION_UNITS, ""), FALSE))), call. = FALSE)
+    }
   }
   ids <- vapply(norms, function(n) n[["id"]], character(1))
   if (anyDuplicated(ids)) {
@@ -416,9 +440,14 @@
 }
 
 # The metrics of a record: every entry has a name and a label, the names are unique, `better` is in
-# its vocabulary, and a metric that names the normalizations it applies to names declared ones.
+# its vocabulary, a metric that names the normalizations it applies to names declared ones, and a metric
+# with the unit "response" applies only to normalizations that declare a unit (the unit of "response" is
+# the unit of the normalization). `normalizations` are the normalizations of the record.
 #' @noRd
-.assert_metrics <- function(metrics, normalization_ids) {
+.assert_metrics <- function(metrics, normalizations) {
+  normalization_ids <- vapply(normalizations, function(n) n[["id"]], character(1))
+  normalization_units <- stats::setNames(vapply(normalizations, function(n) n[["unit"]], character(1)),
+                                         normalization_ids)
   for (i in seq_along(metrics)) {
     m <- metrics[[i]]
     if (!checkmate::test_string(m[["name"]], min.chars = 1L, pattern = "^[^[:space:]]+$")) {
@@ -442,6 +471,7 @@
                    name, toString(sQuote(unknown, FALSE)),
                    if (length(normalization_ids)) toString(normalization_ids) else "none"), call. = FALSE)
     }
+    .assert_response_unit_declared(m, normalization_units)
   }
   metric_names <- vapply(metrics, function(m) m[["name"]], character(1))
   if (anyDuplicated(metric_names)) {
@@ -449,6 +479,31 @@
                  toString(sQuote(unique(metric_names[duplicated(metric_names)]), FALSE))), call. = FALSE)
   }
   invisible(metrics)
+}
+
+# A metric with the unit "response" has the unit of the normalization it applies to (all the
+# normalizations of the record when it names none), so every one of them must declare a unit. A record
+# without a normalization has no unit for "response" to stand for, which is refused as well.
+# `normalization_units` are the units of the normalizations of the record, named by id.
+#' @noRd
+.assert_response_unit_declared <- function(metric, normalization_units) {
+  if (!identical(metric[["unit"]], "response")) {
+    return(invisible(metric))
+  }
+  applies_to <- if (length(metric[["normalizations"]])) metric[["normalizations"]] else names(normalization_units)
+  if (!length(applies_to)) {
+    stop(sprintf(paste0("The metric '%s' has the unit 'response', the unit of the normalization it applies to, ",
+                        "but the record declares no normalization"), metric[["name"]]), call. = FALSE)
+  }
+  undeclared <- applies_to[!nzchar(normalization_units[applies_to])]
+  if (length(undeclared)) {
+    stop(sprintf(paste0("The metric '%s' has the unit 'response', the unit of the normalization it applies to, but ",
+                        "the normalization(s) %s declare no unit. Declare a unit for each (%s), or give the metric ",
+                        "another unit"),
+                 metric[["name"]], toString(sQuote(undeclared, FALSE)),
+                 toString(sQuote(setdiff(.EXPERIMENT_NORMALIZATION_UNITS, ""), FALSE))), call. = FALSE)
+  }
+  invisible(metric)
 }
 
 # Every slicing value of every fit profile of the record is a declared normalization: the fit
@@ -617,9 +672,13 @@ get_experiment_types <- function(status = NULL) {
 #'     an axis), \code{description}, \code{requires} (a character vector of the data the
 #'     normalization needs besides the readouts and the controls, for example
 #'     \code{"cellline_ref_div_time"}, an identifier role where the data is an identifier; empty when
-#'     it needs nothing more) and \code{direction}
+#'     it needs nothing more), \code{direction}
 #'     (\code{"lower_is_stronger"}, \code{"higher_is_stronger"} or \code{"none"}: the direction
-#'     of a stronger effect on the scale of the normalization). Every slicing value of a fit
+#'     of a stronger effect on the scale of the normalization) and \code{unit}, the scale of the
+#'     normalized value: \code{"fraction"} (1 means no change from the control; shown as percent
+#'     by multiplying by 100), \code{"percent"} (100 means no change), \code{"dimensionless"}
+#'     (any other index) or \code{""} (not declared, the default of a registered type; a unit is
+#'     never assumed). Every slicing value of a fit
 #'     profile of the type is declared here. Use \code{\link{get_experiment_normalizations}} for
 #'     the ids alone. A normalization that can be computed from alternative data lists in
 #'     \code{requires} the data of the fallback and says in its \code{description} what the
@@ -628,12 +687,25 @@ get_experiment_types <- function(status = NULL) {
 #'     package reads the entries yet.}
 #'   \item{\code{metrics}}{The columns of the \code{Metrics} assay that the type declares, an
 #'     unnamed list with one entry per column. An entry has \code{name} (the name of the column,
-#'     for example \code{"xc50"}), \code{label}, \code{unit} (a string, empty when the value has
-#'     no unit), \code{better} (\code{"lower"} or \code{"higher"}: the direction of a stronger
-#'     effect; \code{"none"} for a value that does not measure the strength of an effect, such as
-#'     a count or the quality of a fit) and \code{normalizations} (the ids of the normalizations
+#'     for example \code{"xc50"}), \code{label}, \code{unit} (a string, empty when not declared;
+#'     see below for the four reserved tokens), \code{better} (\code{"lower"} or \code{"higher"}: the
+#'     direction of a stronger effect; \code{"none"} for a value that does not measure the strength of an
+#'     effect, such as a count or the quality of a fit) and \code{normalizations} (the ids of the normalizations
 #'     the metric applies to; empty when it applies to all the normalizations of the record).
-#'     Nothing in the package reads the entries yet.}
+#'     The unit is a free string with four reserved tokens: \code{"concentration"} (the
+#'     concentration unit of the drug, for example of \code{xc50} and \code{ec50}; a consumer
+#'     resolves it from the unit that is stored for each drug),
+#'     \code{"log10(concentration)"} (for \code{maxlog10Concentration}), \code{"response"} (the
+#'     unit of the normalization the metric applies to) and \code{"dimensionless"} (a pure
+#'     number such as \code{h}, \code{r2}, \code{p_value} or \code{N_conc}); \code{""} means not
+#'     declared, for a text column and for a metric whose unit the code does not settle. A
+#'     metric with the unit \code{"response"} applies only to normalizations that declare a
+#'     unit. The built-in \code{x_AOC} and \code{x_AOC_range} are 1 minus a mean response, so they are
+#'     on the scale of the response only for a normalization whose unit is \code{"fraction"}, and
+#'     \code{x_AOC_range} is a mean over a fixed range of concentrations (\code{range_conc} of the fit,
+#'     in the concentration unit of the data), so its value depends on that unit. The unit of
+#'     \code{rss}, a sum of squares of the response, has no token and is left empty. Nothing in the
+#'     package reads the entries yet.}
 #'   \item{\code{report}}{Does the analysis report handle the type?}
 #'   \item{\code{fixed_headers}}{Headers of tables the pipeline creates that are not
 #'     identifier roles and cannot be customized.}
@@ -770,6 +842,14 @@ get_experiment_normalizations <- function(name) {
 #' \code{label} is refused, and the ids are unique. Nothing in the package reads the two fields
 #' yet; the fit helpers, the plots and the report will.
 #'
+#' A normalization declares the scale of its value in \code{unit}: \code{"fraction"} (1 means no
+#' change from the control), \code{"percent"} (100 means no change), \code{"dimensionless"} (any
+#' other index) or \code{""} (not declared, the default: a unit is never assumed). A metric
+#' declares its \code{unit} as a free string with four reserved tokens, \code{"concentration"},
+#' \code{"log10(concentration)"}, \code{"response"} (the unit of the normalization the metric
+#' applies to) and \code{"dimensionless"}; a metric with the unit \code{"response"} may apply only
+#' to normalizations that declare a unit, and the error names the metric and the normalization.
+#'
 #' A record that is registered, and a record that an object carries, meet the same rules: the
 #' name and the key collide with no other type (the built-in names and keys included),
 #' \code{required_assays} is a subset of \code{assays}, the bodies of the fit profiles are
@@ -801,13 +881,17 @@ get_experiment_normalizations <- function(name) {
 #'   list with \code{id} (a string without spaces, the value of \code{normalization_type}) and
 #'   \code{label} (the label of an axis), and optionally \code{description} (a string, default
 #'   empty), \code{requires} (a character vector of the data the normalization needs besides the
-#'   readouts and the controls, default none) and \code{direction} (\code{"lower_is_stronger"},
-#'   \code{"higher_is_stronger"} or \code{"none"}, the default). \code{NULL} derives the
+#'   readouts and the controls, default none), \code{direction} (\code{"lower_is_stronger"},
+#'   \code{"higher_is_stronger"} or \code{"none"}, the default) and \code{unit}
+#'   (\code{"fraction"}, \code{"percent"}, \code{"dimensionless"} or \code{""}, the default: not
+#'   declared). \code{NULL} derives the
 #'   normalizations from the slicing values of the fit profiles (see Details); a list, even an
 #'   empty one, declares them and must cover every slicing value.
 #' @param metrics \code{NULL} for no metric, or an unnamed list with one entry per column of the
 #'   \code{Metrics} assay, each a list with \code{name} and \code{label}, and optionally
-#'   \code{unit} (a string, default empty), \code{better} (\code{"lower"}, \code{"higher"} or
+#'   \code{unit} (a string, default empty; the tokens \code{"concentration"},
+#'   \code{"log10(concentration)"}, \code{"response"} and \code{"dimensionless"} are reserved),
+#'   \code{better} (\code{"lower"}, \code{"higher"} or
 #'   \code{"none"}, the default: the direction of a stronger effect) and \code{normalizations}
 #'   (the ids of the normalizations the metric applies to, default all of the record).
 #'
@@ -839,11 +923,12 @@ get_experiment_normalizations <- function(name) {
 #'     normalizations = list(
 #'       list(id = "EI", label = "Enzyme inhibition (percent)",
 #'            description = "Inhibition of the enzyme activity relative to the uninhibited control",
-#'            requires = "enzyme_activity_control", direction = "higher_is_stronger")
+#'            requires = "enzyme_activity_control", direction = "higher_is_stronger",
+#'            unit = "percent")
 #'     ),
 #'     metrics = list(
-#'       list(name = "xc50", label = "IC50", unit = "uM", better = "lower"),
-#'       list(name = "x_max", label = "Maximal inhibition", unit = "percent", better = "higher",
+#'       list(name = "xc50", label = "IC50", unit = "concentration", better = "lower"),
+#'       list(name = "x_max", label = "Maximal inhibition", unit = "response", better = "higher",
 #'            normalizations = "EI")
 #'     )
 #'   )

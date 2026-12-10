@@ -58,14 +58,18 @@ that names the label which tells apart layouts inside the experiment.}
 list with \code{id} (a string without spaces, the value of \code{normalization_type}) and
 \code{label} (the label of an axis), and optionally \code{description} (a string, default
 empty), \code{requires} (a character vector of the data the normalization needs besides the
-readouts and the controls, default none) and \code{direction} (\code{"lower_is_stronger"},
-\code{"higher_is_stronger"} or \code{"none"}, the default). \code{NULL} derives the
+readouts and the controls, default none), \code{direction} (\code{"lower_is_stronger"},
+\code{"higher_is_stronger"} or \code{"none"}, the default) and \code{unit}
+(\code{"fraction"}, \code{"percent"}, \code{"dimensionless"} or \code{""}, the default: not
+declared). \code{NULL} derives the
 normalizations from the slicing values of the fit profiles (see Details); a list, even an
 empty one, declares them and must cover every slicing value.}
 
 \item{metrics}{\code{NULL} for no metric, or an unnamed list with one entry per column of the
 \code{Metrics} assay, each a list with \code{name} and \code{label}, and optionally
-\code{unit} (a string, default empty), \code{better} (\code{"lower"}, \code{"higher"} or
+\code{unit} (a string, default empty; the tokens \code{"concentration"},
+\code{"log10(concentration)"}, \code{"response"} and \code{"dimensionless"} are reserved),
+\code{better} (\code{"lower"}, \code{"higher"} or
 \code{"none"}, the default: the direction of a stronger effect) and \code{normalizations}
 (the ids of the normalizations the metric applies to, default all of the record).}
 }
@@ -118,6 +122,14 @@ column has to have its values declared as well. An entry without an \code{id} or
 \code{label} is refused, and the ids are unique. Nothing in the package reads the two fields
 yet; the fit helpers, the plots and the report will.
 
+A normalization declares the scale of its value in \code{unit}: \code{"fraction"} (1 means no
+change from the control), \code{"percent"} (100 means no change), \code{"dimensionless"} (any
+other index) or \code{""} (not declared, the default: a unit is never assumed). A metric
+declares its \code{unit} as a free string with four reserved tokens, \code{"concentration"},
+\code{"log10(concentration)"}, \code{"response"} (the unit of the normalization the metric
+applies to) and \code{"dimensionless"}; a metric with the unit \code{"response"} may apply only
+to normalizations that declare a unit, and the error names the metric and the normalization.
+
 A record that is registered, and a record that an object carries, meet the same rules: the
 name and the key collide with no other type (the built-in names and keys included),
 \code{required_assays} is a subset of \code{assays}, the bodies of the fit profiles are
@@ -151,11 +163,12 @@ with_experiment_types({
     normalizations = list(
       list(id = "EI", label = "Enzyme inhibition (percent)",
            description = "Inhibition of the enzyme activity relative to the uninhibited control",
-           requires = "enzyme_activity_control", direction = "higher_is_stronger")
+           requires = "enzyme_activity_control", direction = "higher_is_stronger",
+           unit = "percent")
     ),
     metrics = list(
-      list(name = "xc50", label = "IC50", unit = "uM", better = "lower"),
-      list(name = "x_max", label = "Maximal inhibition", unit = "percent", better = "higher",
+      list(name = "xc50", label = "IC50", unit = "concentration", better = "lower"),
+      list(name = "x_max", label = "Maximal inhibition", unit = "response", better = "higher",
            normalizations = "EI")
     )
   )
