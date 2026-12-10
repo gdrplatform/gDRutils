@@ -55,12 +55,16 @@ a millimetre or a millimolar. A string that is not a known spelling, an empty st
 \code{NA} are an error that lists the known units.
 
 \code{convert_concentration()} converts between molar units only. A mass concentration, or
-an unknown unit, on either side is an error. The conversion multiplies or divides by a
-power of ten, and a value of at most 15 significant digits (what a user types) is returned
-with at most 15 significant digits, so converting nM to uM and back gives the
-original values with \code{identical()}. A value with more digits is converted by the
-multiplication or division alone, which can differ from the original by one unit in the last
-place after a round trip.
+an unknown unit, on either side is an error. A value that a user typed (a decimal number
+with at most 15 significant digits) is converted to the double nearest to the exact decimal
+result, so that \code{1.2e-9} M gives the number \code{1.2e-3} uM and converting back gives
+\code{1.2e-9} with \code{identical()}. This holds when the last significant digit of the
+value and of the result is at a decimal place between 1e-22 and 1e22: a value with 15
+digits needs a magnitude of at least 1e-8 in both units, a value with fewer digits reaches
+lower. Any other value, for example one computed by a dilution series (\code{10 / 3^(0:8)}),
+is converted by one multiplication or division by a power of ten, which can differ from the
+original by one unit in the last place after a round trip: compare such values with a
+tolerance.
 }
 \examples{
 normalize_unit(c("\u00b5M", "UM", "nm", "mg/ml"))

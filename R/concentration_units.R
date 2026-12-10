@@ -32,9 +32,14 @@
   stringsAsFactors = FALSE
 )
 
-# 10^0 to 10^15 as literals: exact, and the same on every platform (the largest step between
-# two molar units, M to fM, is 15).
-.POWERS_OF_TEN <- c(1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15)
+# 10^0 to 10^22 as literals: every one of them is exactly representable as a double (10^22 is
+# the largest power of ten that is), and the same on every platform. The largest step between
+# two molar units, M to fM, is 15.
+.POWERS_OF_TEN <- c(
+  1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11,
+  1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22
+)
+.MAX_EXACT_POWER <- length(.POWERS_OF_TEN) - 1L
 
 # Factors to uM, as the contract states them (kept as literals; conversion uses the exponents).
 .UNIT_FACTORS_TO_UM <- c(M = 1e6, mM = 1e3, uM = 1, nM = 1e-3, pM = 1e-6, fM = 1e-9)
@@ -86,12 +91,16 @@
 #' \code{NA} are an error that lists the known units.
 #'
 #' \code{convert_concentration()} converts between molar units only. A mass concentration, or
-#' an unknown unit, on either side is an error. The conversion multiplies or divides by a
-#' power of ten, and a value of at most 15 significant digits (what a user types) is returned
-#' with at most 15 significant digits, so converting nM to uM and back gives the
-#' original values with \code{identical()}. A value with more digits is converted by the
-#' multiplication or division alone, which can differ from the original by one unit in the last
-#' place after a round trip.
+#' an unknown unit, on either side is an error. A value that a user typed (a decimal number
+#' with at most 15 significant digits) is converted to the double nearest to the exact decimal
+#' result, so that \code{1.2e-9} M gives the number \code{1.2e-3} uM and converting back gives
+#' \code{1.2e-9} with \code{identical()}. This holds when the last significant digit of the
+#' value and of the result is at a decimal place between 1e-22 and 1e22: a value with 15
+#' digits needs a magnitude of at least 1e-8 in both units, a value with fewer digits reaches
+#' lower. Any other value, for example one computed by a dilution series (\code{10 / 3^(0:8)}),
+#' is converted by one multiplication or division by a power of ten, which can differ from the
+#' original by one unit in the last place after a round trip: compare such values with a
+#' tolerance.
 #'
 #' @param x \code{character} vector of unit spellings (\code{normalize_unit()}) or
 #'   \code{numeric} vector of concentrations (\code{convert_concentration()}).
@@ -175,17 +184,60 @@ convert_concentration <- function(x, from, to = "uM") {
   exponent <- .UNIT_TABLE$exponent
   names(exponent) <- .UNIT_TABLE$unit
   delta <- unname(exponent[from] - exponent[to])
-  # One multiplication or one division by a power of ten: a single rounding step.
+  # The plain conversion: one multiplication or one division by a power of ten, one rounding.
   out <- x * .POWERS_OF_TEN[pmax(delta, 0L) + 1L] / .POWERS_OF_TEN[pmax(-delta, 0L) + 1L]
 
-  # A value of at most 15 significant digits is a decimal number, and so is its converted
-  # value: return the double nearest to it, so that a round trip gives the original back.
+  # A typed value is a decimal number with at most 15 significant digits, and so is its
+  # converted value: for those, return the double nearest to the exact decimal result.
   decimal <- is.finite(x) & delta != 0L
-  decimal[decimal] <- signif(x[decimal], 15L) == x[decimal]
   if (any(decimal)) {
-    out[decimal] <- signif(out[decimal], 15L)
+    delta <- rep_len(delta, length(x))
+    out[decimal] <- .convert_decimal(x[decimal], delta[decimal], out[decimal])
   }
   out
+}
+
+# The digits of a number, as an integer-valued double `m` without trailing zeros and the
+# decimal exponent `q`, such that the number is (nearly) m * 10^q. `x` is finite.
+# sprintf() is exact in the C library, so the 15 digits are the correctly rounded digits.
+.decimal_digits <- function(x) {
+  s <- sprintf("%.14e", abs(x))
+  digits <- paste0(substr(s, 1L, 1L), substr(s, 3L, 16L))
+  q <- as.integer(substr(s, 18L, nchar(s))) - 14L
+  trailing <- nchar(digits) - nchar(sub("0+$", "", digits))
+  trailing[digits == strrep("0", 15L)] <- 0L
+  # at most 15 digits: accumulated exactly, below 2^53
+  m <- as.numeric(digits) / .POWERS_OF_TEN[trailing + 1L]
+  list(m = m, q = q + trailing)
+}
+
+# m * 10^e, correctly rounded: m is an integer below 2^53 and 10^|e| is exact for |e| <= 22,
+# so the single multiplication or division is one IEEE operation on exact operands (the
+# fast path of correctly rounded decimal conversion). NA when |e| is out of that range.
+.scale_exact <- function(m, e) {
+  ok <- abs(e) <= .MAX_EXACT_POWER
+  ok[is.na(ok)] <- FALSE
+  out <- rep(NA_real_, length(m))
+  up <- ok & e >= 0L
+  down <- ok & e < 0L
+  out[up] <- m[up] * .POWERS_OF_TEN[e[up] + 1L]
+  out[down] <- m[down] / .POWERS_OF_TEN[-e[down] + 1L]
+  out
+}
+
+# Convert the finite values `x` (shifted by 10^delta) of at most 15 significant digits to the
+# double nearest to the decimal result. `fallback` (the plain conversion) is returned for a
+# value that is not such a decimal number, and for one that the exact path cannot decide
+# (the last digit of the value or of the result is not between 1e-22 and 1e22).
+.convert_decimal <- function(x, delta, fallback) {
+  dd <- .decimal_digits(x)
+  # x is a typed value when it is the double nearest to its own 15 digits
+  typed <- .scale_exact(dd$m, dd$q)
+  typed <- !is.na(typed) & typed == abs(x)
+  out <- .scale_exact(dd$m, dd$q + delta)
+  use <- typed & !is.na(out)
+  fallback[use] <- sign(x[use]) * out[use]
+  fallback
 }
 
 ###############

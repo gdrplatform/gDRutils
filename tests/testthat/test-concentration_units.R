@@ -92,10 +92,27 @@ test_that("convert_concentration refuses mass concentrations and unknown units",
   expect_error(convert_concentration(1:3, c("nM", "uM")), "length one or the length of 'x'")
 })
 
+# The decimal rendering (15 significant digits) of a number, as a string.
+.digits15 <- function(x) sprintf("%.14e", x)
+
+# The rendering that the exact decimal result of shifting x by 10^delta has: the same digits,
+# the exponent moved. An independent oracle: it does not parse a number.
+.shifted_digits15 <- function(x, delta) {
+  s <- .digits15(x)
+  paste0(substr(s, 1L, 17L), sprintf("%+03d", as.integer(substr(s, 18L, nchar(s))) + delta))
+}
+
+# Typed values: n values with 1 to 15 significant digits spread over the magnitudes 10^lo..10^hi.
+.typed_values <- function(n, lo, hi, seed) {
+  set.seed(seed)
+  digits <- sample(1:15, n, replace = TRUE)
+  mag <- runif(n, lo, hi)
+  vapply(seq_len(n), function(i) signif(10^mag[i], digits[i]), numeric(1))
+}
+
 test_that("converting nM to uM and back, and uM to nM and back, gives the original with identical()", {
   grids <- list(
     decades = 10^(-3:3),
-    dilution = 1000 / 3^(0:9),
     typed = round(seq(0.001, 1000, length.out = 2001), 3),
     half_decades = signif(10^seq(-3, 3, by = 0.5), 15),
     digits15 = signif(exp(seq(log(1e-3), log(1e3), length.out = 5000)), 15),
@@ -106,7 +123,9 @@ test_that("converting nM to uM and back, and uM to nM and back, gives the origin
     expect_identical(convert_concentration(convert_concentration(x, "nM", "uM"), "uM", "nM"), x, info = g)
     expect_identical(convert_concentration(convert_concentration(x, "uM", "nM"), "nM", "uM"), x, info = g)
     for (u in c("M", "mM", "pM", "fM")) {
-      expect_identical(convert_concentration(convert_concentration(x, "uM", u), u, "uM"), x, info = paste(g, u))
+      # a 15 digit value needs at least 1e-8 in both units to be in the exact range
+      xu <- if (u == "M") x[x >= 0.01] else x
+      expect_identical(convert_concentration(convert_concentration(xu, "uM", u), u, "uM"), xu, info = paste(g, u))
     }
   }
   # the converted value is the number a user would have typed
@@ -114,10 +133,65 @@ test_that("converting nM to uM and back, and uM to nM and back, gives the origin
   expect_identical(convert_concentration(2.5, "nM", "uM"), 0.0025)
 })
 
-test_that("a value of more than 15 digits is converted by the multiplication alone", {
+test_that("small magnitudes round trip with identical() (signif() of the result is not enough)", {
+  # 1.2e-9 M: signif(1.2e-9 * 1e6, 15) is not the nearest double to 1.2e-3 and the round trip
+  # was not identical; the same for 41 of the 90 values 1.0e-9 .. 9.9e-9
+  expect_identical(convert_concentration(1.2e-9, "M", "uM"), 1.2e-3)
+  expect_identical(convert_concentration(convert_concentration(1.2e-9, "M", "uM"), "uM", "M"), 1.2e-9)
+  x <- round(seq(1e-9, 9.9e-9, by = 1e-10), 10)
+  expect_identical(convert_concentration(convert_concentration(x, "M", "uM"), "uM", "M"), x)
+  expect_identical(convert_concentration(convert_concentration(c(1.4e-9, 1.5e-9), "M", "uM"), "uM", "M"),
+                   c(1.4e-9, 1.5e-9))
+  # uM to M for typed 0.001 .. 0.01: the nearest double of the decimal result
+  y <- round(seq(0.001, 0.01, by = 1e-5), 5)
+  expect_identical(.digits15(convert_concentration(y, "uM", "M")), .shifted_digits15(y, -6L))
+  expect_identical(convert_concentration(convert_concentration(y, "uM", "M"), "M", "uM"), y)
+})
+
+test_that("a typed value converts to its decimal result and round trips, between all molar units", {
+  units <- c("M", "mM", "uM", "nM", "pM", "fM")
+  exponent <- c(M = 6L, mM = 3L, uM = 0L, nM = -3L, pM = -6L, fM = -9L)
+  for (from in units) {
+    for (to in units) {
+      shift <- exponent[[from]] - exponent[[to]]
+      # up to 15 digits, the input and the result between 1e-6 and 1e20: inside the exact range
+      x <- .typed_values(1500L, max(-6, -6 - shift), 20 - max(shift, 0), seed = 20261210L + shift)
+      out <- convert_concentration(x, from, to)
+      expect_identical(.digits15(out), .shifted_digits15(x, shift), info = paste(from, to))
+      expect_identical(convert_concentration(out, to, from), x, info = paste(from, to))
+    }
+  }
+})
+
+test_that("a value with few digits reaches small magnitudes", {
+  x <- c(1.2e-12, 3e-14, 5.5e-13)
+  expect_identical(convert_concentration(convert_concentration(x, "M", "fM"), "fM", "M"), x)
+  expect_identical(.digits15(convert_concentration(x, "M", "pM")), .shifted_digits15(x, 12L))
+})
+
+test_that("a negative value, zero and non-finite values convert without changing the sign", {
+  expect_identical(convert_concentration(c(-1.2e-9, 0, NA, -Inf, NaN), "M", "uM"), c(-1.2e-3, 0, NA, -Inf, NaN))
+  expect_identical(convert_concentration(-2.5, "nM", "uM"), -0.0025)
+})
+
+test_that("a value that is not a typed decimal is converted by one multiplication or division", {
+  # a computed dilution series has more than 15 digits: it is not promised to round trip
+  # identically, only to stay within a few units in the last place
+  x <- 10 / 3^(0:8)
+  for (u in c("M", "mM", "nM", "pM", "fM")) {
+    expect_equal(convert_concentration(convert_concentration(x, "uM", u), u, "uM"), x,
+                 tolerance = 4 * .Machine$double.eps, info = u)
+  }
   x <- 10^0.1
   expect_identical(convert_concentration(x, "uM", "nM"), x * 1000)
   expect_identical(convert_concentration(x, "nM", "uM"), x / 1000)
+})
+
+test_that("a typed value beyond the exact range falls back to one multiplication or division", {
+  # a 15 digit value of 1e-12 uM, converted to M, has the last digit of the value at 1e-26
+  x <- 1.23456789012345e-12
+  expect_identical(convert_concentration(x, "uM", "M"), x / 1e6)
+  expect_equal(convert_concentration(x, "uM", "M"), 1.23456789012345e-18, tolerance = 4 * .Machine$double.eps)
 })
 
 test_that("set_drug_units and get_drug_units round trip for a single-agent object", {
@@ -542,7 +616,7 @@ test_that("the unit table, the factors and the spellings agree", {
   expect_true(all(c(.UNIT_ALIASES_EXACT, .UNIT_ALIASES_LOWER) %in% .UNIT_TABLE$unit))
   expect_identical(normalize_unit(.UNIT_TABLE$unit), .UNIT_TABLE$unit)
   expect_identical(.UNIT_SOURCES, c("declared", "read", "converted", "assumed"))
-  # the powers of ten reach the largest step between two molar units
-  expect_identical(.POWERS_OF_TEN, as.numeric(paste0("1e", 0:15)))
+  # the powers of ten are the exact ones, and reach the largest step between two molar units
+  expect_identical(.POWERS_OF_TEN, as.numeric(paste0("1e", 0:22)))
   expect_lte(diff(range(molar$exponent)), length(.POWERS_OF_TEN) - 1L)
 })
