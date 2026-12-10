@@ -8,7 +8,10 @@
 #' calling function returns, on success or on error, then restores the identifiers
 #' that were active before. \code{with_identifiers()} does the same around one
 #' expression, and \code{with_SE_identifiers()} uses the identifiers stored on a
-#' \code{SummarizedExperiment}. Keys absent from \code{ids} keep their current value.
+#' \code{SummarizedExperiment}. \code{local_SE_identifiers()} is the same for a whole
+#' function: call it at the top of a function that takes an SE, so that everything the
+#' function does reads the SE's identifiers and the session is restored on exit.
+#' Keys absent from \code{ids} keep their current value.
 #'
 #' Prefer these to \code{set_env_identifier()}, which changes the identifiers for the
 #' rest of the session. Called at the top level (the console), there is no function to
@@ -26,8 +29,9 @@
 #' @param code expression evaluated with the identifiers active.
 #' @param se a \code{SummarizedExperiment}.
 #'
-#' @return \code{local_identifiers()}: the identifiers active before, invisibly.
-#'   \code{with_identifiers()} and \code{with_SE_identifiers()}: the value of \code{code}.
+#' @return \code{local_identifiers()} and \code{local_SE_identifiers()}: the identifiers
+#'   active before, invisibly. \code{with_identifiers()} and \code{with_SE_identifiers()}:
+#'   the value of \code{code}.
 #'
 #' @examples
 #' f <- function() {
@@ -91,9 +95,10 @@ with_SE_identifiers <- function(se, code) {
 }
 
 
-# Entry-point helper: make an SE's identifiers active until the caller returns.
-#' @keywords internal
-.local_SE_identifiers <- function(se, .local_envir = parent.frame()) {
+#' @rdname local_identifiers
+#' @export
+local_SE_identifiers <- function(se, .local_envir = parent.frame()) {
+  checkmate::assert_class(se, "SummarizedExperiment")
   local_identifiers(.SE_scope_ids(se), .local_envir = .local_envir)
 }
 
