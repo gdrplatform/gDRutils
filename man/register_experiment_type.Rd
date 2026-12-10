@@ -67,8 +67,6 @@ empty one, declares them and must cover every slicing value.}
 
 \item{metrics}{\code{NULL} for no metric, or an unnamed list with one entry per column of the
 \code{Metrics} assay, each a list with \code{name} and \code{label}, and optionally
-\code{unit} (a string, default empty; the tokens \code{"concentration"} and
-\code{"log10(concentration)"} are reserved),
 \code{better} (\code{"lower"}, \code{"higher"} or
 \code{"none"}, the default: the direction of a stronger effect) and \code{normalizations}
 (the ids of the normalizations the metric applies to, default all of the record).}
@@ -125,9 +123,8 @@ yet; the fit helpers, the plots and the report will.
 A normalization declares the scale of its value in \code{unit}: \code{"dimensionless"} (a plain
 number, whatever its anchors, which the description states), \code{"percent"} (the same ratio
 times 100) or \code{""} (not declared, the default: a unit is never assumed). A metric
-declares its \code{unit} as a free string, empty when not declared, with two reserved tokens,
-\code{"concentration"} and \code{"log10(concentration)"}, for a metric whose value depends on the
-concentration unit of the drug; the scale of the response is declared once, on the normalization.
+has no unit field: the concentration-derived metrics (\code{xc50}, \code{ec50},
+\code{maxlog10Concentration}) are expressed in the concentration unit of the data.
 
 A record that is registered, and a record that an object carries, meet the same rules: the
 name and the key collide with no other type (the built-in names and keys included),
@@ -166,7 +163,7 @@ with_experiment_types({
            unit = "percent")
     ),
     metrics = list(
-      list(name = "xc50", label = "IC50", unit = "concentration", better = "lower"),
+      list(name = "xc50", label = "IC50", better = "lower"),
       list(name = "x_max", label = "Maximal inhibition", better = "higher",
            normalizations = "EI")
     )

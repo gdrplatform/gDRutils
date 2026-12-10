@@ -68,119 +68,102 @@
         {
           "name": "x_mean",
           "label": "Mean response of the fitted curve over the observed concentrations",
-          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_AOC",
           "label": "Area over the curve (1 minus x_mean)",
-          "unit": "",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "x_AOC_range",
           "label": "Area over the curve over a fixed concentration range",
-          "unit": "",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "xc50",
           "label": "Concentration at the response threshold (xc50)",
-          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_max",
           "label": "Response at the highest concentrations",
-          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "ec50",
           "label": "Concentration at the midpoint of the fitted curve (ec50)",
-          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_inf",
           "label": "Response of the fitted curve at infinite concentration",
-          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_0",
           "label": "Response of the fitted curve at zero concentration",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "h",
           "label": "Hill coefficient of the fitted curve",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "r2",
           "label": "Coefficient of determination of the fit",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "p_value",
           "label": "p-value of the fit against a flat line",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "rss",
           "label": "Residual sum of squares of the fit",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "maxlog10Concentration",
           "label": "log10 of the highest concentration",
-          "unit": "log10(concentration)",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "N_conc",
           "label": "Number of distinct concentrations",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "x_sd_avg",
           "label": "Mean standard deviation of the replicate responses",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "fit_type",
           "label": "Kind of fit that produced the row",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "fit_message",
           "label": "Message of the solver when the fit failed",
-          "unit": "",
           "better": "none",
           "normalizations": []
         }
@@ -274,119 +257,102 @@
         {
           "name": "x_mean",
           "label": "Mean response of the fitted curve over the observed concentrations",
-          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_AOC",
           "label": "Area over the curve (1 minus x_mean)",
-          "unit": "",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "x_AOC_range",
           "label": "Area over the curve over a fixed concentration range",
-          "unit": "",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "xc50",
           "label": "Concentration at the response threshold (xc50)",
-          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_max",
           "label": "Response at the highest concentrations",
-          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "ec50",
           "label": "Concentration at the midpoint of the fitted curve (ec50)",
-          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_inf",
           "label": "Response of the fitted curve at infinite concentration",
-          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_0",
           "label": "Response of the fitted curve at zero concentration",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "h",
           "label": "Hill coefficient of the fitted curve",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "r2",
           "label": "Coefficient of determination of the fit",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "p_value",
           "label": "p-value of the fit against a flat line",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "rss",
           "label": "Residual sum of squares of the fit",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "maxlog10Concentration",
           "label": "log10 of the highest concentration",
-          "unit": "log10(concentration)",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "N_conc",
           "label": "Number of distinct concentrations",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "x_sd_avg",
           "label": "Mean standard deviation of the replicate responses",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "fit_type",
           "label": "Kind of fit that produced the row",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "fit_message",
           "label": "Message of the solver when the fit failed",
-          "unit": "",
           "better": "none",
           "normalizations": []
         }
@@ -467,119 +433,102 @@
         {
           "name": "x_mean",
           "label": "Mean response of the fitted curve over the observed concentrations",
-          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_AOC",
           "label": "Area over the curve (1 minus x_mean)",
-          "unit": "",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "x_AOC_range",
           "label": "Area over the curve over a fixed concentration range",
-          "unit": "",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "xc50",
           "label": "Concentration at the response threshold (xc50)",
-          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_max",
           "label": "Response at the highest concentrations",
-          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "ec50",
           "label": "Concentration at the midpoint of the fitted curve (ec50)",
-          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_inf",
           "label": "Response of the fitted curve at infinite concentration",
-          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_0",
           "label": "Response of the fitted curve at zero concentration",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "h",
           "label": "Hill coefficient of the fitted curve",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "r2",
           "label": "Coefficient of determination of the fit",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "p_value",
           "label": "p-value of the fit against a flat line",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "rss",
           "label": "Residual sum of squares of the fit",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "maxlog10Concentration",
           "label": "log10 of the highest concentration",
-          "unit": "log10(concentration)",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "N_conc",
           "label": "Number of distinct concentrations",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "x_sd_avg",
           "label": "Mean standard deviation of the replicate responses",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "fit_type",
           "label": "Kind of fit that produced the row",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "fit_message",
           "label": "Message of the solver when the fit failed",
-          "unit": "",
           "better": "none",
           "normalizations": []
         }
@@ -648,119 +597,102 @@
         {
           "name": "x_mean",
           "label": "Mean response of the fitted curve over the observed concentrations",
-          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_AOC",
           "label": "Area over the curve (1 minus x_mean)",
-          "unit": "",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "x_AOC_range",
           "label": "Area over the curve over a fixed concentration range",
-          "unit": "",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "xc50",
           "label": "Concentration at the response threshold (xc50)",
-          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_max",
           "label": "Response at the highest concentrations",
-          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "ec50",
           "label": "Concentration at the midpoint of the fitted curve (ec50)",
-          "unit": "concentration",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_inf",
           "label": "Response of the fitted curve at infinite concentration",
-          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_0",
           "label": "Response of the fitted curve at zero concentration",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "h",
           "label": "Hill coefficient of the fitted curve",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "r2",
           "label": "Coefficient of determination of the fit",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "p_value",
           "label": "p-value of the fit against a flat line",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "rss",
           "label": "Residual sum of squares of the fit",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "maxlog10Concentration",
           "label": "log10 of the highest concentration",
-          "unit": "log10(concentration)",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "N_conc",
           "label": "Number of distinct concentrations",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "x_sd_avg",
           "label": "Mean standard deviation of the replicate responses",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "fit_type",
           "label": "Kind of fit that produced the row",
-          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "fit_message",
           "label": "Message of the solver when the fit failed",
-          "unit": "",
           "better": "none",
           "normalizations": []
         }

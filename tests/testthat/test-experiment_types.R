@@ -1038,7 +1038,7 @@ ei_normalizations <- function() {
             requires = "enzyme_activity_control", direction = "higher_is_stronger", unit = "percent"))
 }
 ei_metrics <- function() {
-  list(list(name = "xc50", label = "IC50", unit = "concentration", better = "lower"),
+  list(list(name = "xc50", label = "IC50", better = "lower"),
        list(name = "x_max", label = "Maximal inhibition", better = "higher",
             normalizations = "EI"))
 }
@@ -1064,12 +1064,12 @@ test_that("a registered type declares its own normalizations and metrics, EI for
     expect_identical(n$direction, "higher_is_stronger")
     expect_identical(n$unit, "percent")
     expect_identical(metric_names(rec), c("xc50", "x_max"))
-    expect_identical(names(rec$metrics[[1]]), c("name", "label", "unit", "better", "normalizations"))
+    expect_identical(names(rec$metrics[[1]]), c("name", "label", "better", "normalizations"))
     # a metric with no list of normalizations applies to all, one with a list keeps it
     expect_identical(rec$metrics[[1]]$normalizations, character(0))
     expect_identical(rec$metrics[[2]]$normalizations, "EI")
-    expect_identical(rec$metrics[[1]]$unit, "concentration")
-    expect_identical(rec$metrics[[2]]$unit, "")
+    expect_null(rec$metrics[[1]]$unit)
+    expect_null(rec$metrics[[2]]$unit)
     expect_identical(rec$metrics[[2]]$better, "higher")
     # the record is what the registry returns, by name and by key
     expect_identical(get_experiment_type("ei"), rec)
@@ -1084,14 +1084,15 @@ test_that("a registered type declares its own normalizations and metrics, EI for
 
 test_that("the entries of normalizations and metrics get defaults, and an explicit list overrides the derivation", {
   with_toy_scope({
-    # only id and label: description empty, nothing required, no direction, no unit declared; unknown fields are dropped
+    # only id and label: description empty, nothing required, no direction, no unit declared;
+    # unknown fields are dropped
     rec <- register_ei(normalizations = list(list(id = "EI", label = "Enzyme inhibition", comment = "dropped")),
                        metrics = list(list(name = "xc50", label = "IC50")))
     expect_identical(rec$normalizations,
                      list(list(id = "EI", label = "Enzyme inhibition", description = "", requires = character(0),
                                direction = "none", unit = "")))
     expect_identical(rec$metrics,
-                     list(list(name = "xc50", label = "IC50", unit = "", better = "none",
+                     list(list(name = "xc50", label = "IC50", better = "none",
                                normalizations = character(0))))
     # an explicit list overrides the derivation: the derived label would be the id, here it is not;
     # more ids than the slicing values are allowed
@@ -1273,28 +1274,20 @@ test_that("the unit of a normalization is from a vocabulary, and is never assume
 })
 
 
-test_that("the unit of a metric is a free string with two reserved tokens", {
-  # the reserved tokens: "response" and "dimensionless" are not among them
-  expect_identical(gDRutils:::.EXPERIMENT_METRIC_UNIT_TOKENS, c("concentration", "log10(concentration)"))
+test_that("a metric has no unit field: a unit given for a metric is dropped like any unknown field", {
   with_toy_scope({
     norm <- list(list(id = "EI", label = "Enzyme inhibition", unit = "percent"))
-    unit_of <- function(unit, ...) {
-      metrics <- list(list(name = "m", label = "A metric", unit = unit))
-      register_ei(normalizations = norm, metrics = metrics)$metrics[[1]]$unit
+    metrics <- list(list(name = "xc50", label = "IC50", better = "lower"))
+    plain <- register_ei(normalizations = norm, metrics = metrics)
+    expect_identical(names(plain$metrics[[1]]), c("name", "label", "better", "normalizations"))
+    # an unknown field of a metric is dropped without an error, the unit among them, whatever its value
+    for (u in list("concentration", "uM", "", NA_character_, 1, c("a", "b"), NULL)) {
+      given <- list(list(name = "xc50", label = "IC50", better = "lower", unit = u, comment = "dropped"))
+      rec <- register_ei(normalizations = norm, metrics = given)
+      expect_identical(rec$metrics, plain$metrics, info = deparse(u))
     }
-    # a registered type may declare any literal string for a metric
-    free <- c("concentration", "log10(concentration)", "", "uM", "nM", "s^-1", "Response", "response",
-              "dimensionless")
-    for (u in free) {
-      expect_identical(unit_of(u), u, info = u)
-    }
-    # the default is not declared
-    expect_identical(
-      register_ei(normalizations = norm, metrics = list(list(name = "m", label = "x")))$metrics[[1]]$unit, "")
-    # a unit is a single string
-    expect_error(unit_of(NA_character_), "unit")
-    expect_error(unit_of(c("concentration", "response")), "unit")
-    expect_identical(unit_of(NULL), "")
+    # the normalization keeps its unit
+    expect_identical(plain$normalizations[[1]]$unit, "percent")
   })
 })
 
@@ -1308,8 +1301,6 @@ test_that("a metric needs a name and a label, unique names, and a vocabulary for
     expect_error(reg(list(list(name = "xc50", label = ""))), "The metric 'xc50' has no label", fixed = TRUE)
     expect_error(reg(list(list(name = "xc50", label = "IC50", better = "best"))), "better")
     expect_error(reg(list(list(name = "xc50", label = "IC50", better = "best"))), "lower")
-    expect_error(reg(list(list(name = "xc50", label = "IC50", unit = 1))), "unit")
-    expect_error(reg(list(list(name = "xc50", label = "IC50", unit = c("a", "b")))), "unit")
     expect_error(reg(list(list(name = "xc50", label = "IC50"), list(name = "xc50", label = "again"))),
                  "The names of the metrics must be unique; 'xc50' is declared more than once", fixed = TRUE)
     # an entry that is not a named list, a bare entry, a character vector
@@ -1444,10 +1435,12 @@ test_that("the record_id covers the normalizations and the metrics", {
     m[[which]][[field]] <- value
     id(metrics = m)
   }
-  new_values <- list(name = "xc50_other", label = "Other", unit = "nM", better = "higher")
+  new_values <- list(name = "xc50_other", label = "Other", better = "higher")
   for (field in names(new_values)) {
     expect_false(identical(with_metric(field, new_values[[field]]), base_id), info = paste("metric", field))
   }
+  # a unit given for a metric is dropped, so the id does not change
+  expect_identical(with_metric("unit", "nM"), base_id)
   expect_false(identical(with_metric("normalizations", character(0), 2L), base_id), info = "metric normalizations")
   expect_false(identical(id(metrics = ei_metrics()[1]), base_id), info = "a metric removed")
   expect_false(identical(id(metrics = list()), base_id), info = "no metric")
@@ -1521,12 +1514,13 @@ test_that("a stored record meets the rules of normalizations and metrics, not we
       n
     }))$normalizations[[1]]$unit, u)
   }
-  # a metric unit is a single string
-  bad_metric_unit <- function(m) {
-    m[[1]]$unit <- c("concentration", "response")
-    m
+  # a metric of a stored record that still carries a unit key (written by an earlier head of the design) is
+  # read, and the key is ignored like any unknown field; the record_id covers the content without it
+  for (u in list("concentration", "tampered", "", 1, c("a", "b"))) {
+    with_unit <- rec$metrics
+    with_unit[[1]]$unit <- u
+    expect_identical(read(forge(metrics = with_unit)), rec, info = deparse(u))
   }
-  expect_error(read(forge(metrics = bad_metric_unit(rec$metrics))), "unit")
   # metrics
   with_metrics <- function(f) forge(metrics = f(rec$metrics))
   expect_error(read(with_metrics(function(m) c(m, m))), "names of the metrics must be unique")
@@ -1557,8 +1551,12 @@ test_that("a stored record meets the rules of normalizations and metrics, not we
   edited$record$normalizations[[1]]$label <- "tampered"
   expect_error(read(edited), "does not match its content")
   edited <- entry
-  edited$record$metrics[[1]]$unit <- "tampered"
+  edited$record$metrics[[1]]$label <- "tampered"
   expect_error(read(edited), "does not match its content")
+  # an unknown key of a metric is not content: the id still matches
+  edited <- entry
+  edited$record$metrics[[1]]$unit <- "tampered"
+  expect_identical(read(edited), rec)
   edited <- entry
   edited$record$normalizations[[1]]$unit <- "dimensionless"
   expect_error(read(edited), "does not match its content")
@@ -1676,34 +1674,31 @@ test_that("the normalizations of the built-in records are the normalizations of 
 })
 
 
-# The declaration of a metric as the test expects it: name, label, unit, better. A metric has a unit only
-# when its value depends on the concentration unit of the drug:
-#   concentration, log10(concentration)  a concentration of the drug (xc50, ec50), and its log10
-#   ""                                   every other metric: the scale of the response is declared once, on
-#                                        the normalization, and a count, a Hill coefficient, a probability
-#                                        or a text needs no unit
+# The declaration of a metric as the test expects it: name, label, better. A metric has no unit field:
+# the scale of the response is declared once, on the normalization, and the concentration-derived metrics
+# (xc50, ec50, maxlog10Concentration) are in the concentration unit of the data.
 expected_metrics <- function() {
-  m <- function(name, label, unit, better) {
-    list(name = name, label = label, unit = unit, better = better, normalizations = character(0))
+  m <- function(name, label, better) {
+    list(name = name, label = label, better = better, normalizations = character(0))
   }
   list(
-    m("x_mean", "Mean response of the fitted curve over the observed concentrations", "", "lower"),
-    m("x_AOC", "Area over the curve (1 minus x_mean)", "", "higher"),
-    m("x_AOC_range", "Area over the curve over a fixed concentration range", "", "higher"),
-    m("xc50", "Concentration at the response threshold (xc50)", "concentration", "lower"),
-    m("x_max", "Response at the highest concentrations", "", "lower"),
-    m("ec50", "Concentration at the midpoint of the fitted curve (ec50)", "concentration", "lower"),
-    m("x_inf", "Response of the fitted curve at infinite concentration", "", "lower"),
-    m("x_0", "Response of the fitted curve at zero concentration", "", "none"),
-    m("h", "Hill coefficient of the fitted curve", "", "none"),
-    m("r2", "Coefficient of determination of the fit", "", "none"),
-    m("p_value", "p-value of the fit against a flat line", "", "none"),
-    m("rss", "Residual sum of squares of the fit", "", "none"),
-    m("maxlog10Concentration", "log10 of the highest concentration", "log10(concentration)", "none"),
-    m("N_conc", "Number of distinct concentrations", "", "none"),
-    m("x_sd_avg", "Mean standard deviation of the replicate responses", "", "none"),
-    m("fit_type", "Kind of fit that produced the row", "", "none"),
-    m("fit_message", "Message of the solver when the fit failed", "", "none")
+    m("x_mean", "Mean response of the fitted curve over the observed concentrations", "lower"),
+    m("x_AOC", "Area over the curve (1 minus x_mean)", "higher"),
+    m("x_AOC_range", "Area over the curve over a fixed concentration range", "higher"),
+    m("xc50", "Concentration at the response threshold (xc50)", "lower"),
+    m("x_max", "Response at the highest concentrations", "lower"),
+    m("ec50", "Concentration at the midpoint of the fitted curve (ec50)", "lower"),
+    m("x_inf", "Response of the fitted curve at infinite concentration", "lower"),
+    m("x_0", "Response of the fitted curve at zero concentration", "none"),
+    m("h", "Hill coefficient of the fitted curve", "none"),
+    m("r2", "Coefficient of determination of the fit", "none"),
+    m("p_value", "p-value of the fit against a flat line", "none"),
+    m("rss", "Residual sum of squares of the fit", "none"),
+    m("maxlog10Concentration", "log10 of the highest concentration", "none"),
+    m("N_conc", "Number of distinct concentrations", "none"),
+    m("x_sd_avg", "Mean standard deviation of the replicate responses", "none"),
+    m("fit_type", "Kind of fit that produced the row", "none"),
+    m("fit_message", "Message of the solver when the fit failed", "none")
   )
 }
 
@@ -1761,14 +1756,6 @@ test_that("the metrics of the built-in records are the columns that the referenc
   for (obj in objects) {
     expect_true(all(declared %in% names(convert_se_assay_to_dt(obj, "Metrics"))))
   }
-  # the concentration is not written into the record: the tokens stand for the unit that is stored for
-  # each drug, so no literal unit is left in the built-in records
-  units <- unlist(lapply(get_experiment_types(), function(r) vapply(r$metrics, function(m) m$unit, character(1))))
-  expect_false(any(grepl("uM", units, fixed = TRUE)))
-  units <- stats::setNames(vapply(get_experiment_type("single-agent")$metrics, function(m) m$unit, character(1)),
-                           declared)
-  expect_identical(names(units)[units == "concentration"], c("xc50", "ec50"))
-  expect_identical(units[["maxlog10Concentration"]], "log10(concentration)")
 })
 
 
@@ -1780,15 +1767,12 @@ test_that("the metrics of the built-in records are the columns that the referenc
 # gDRcore fit_SE.timecourse() for NGR, the fit of gDRutils for the metrics), and the tests below check
 # what gDRutils can check of it: the fit and the golden objects that the gDRcore pipeline wrote.
 
-# the units of the normalizations and of the metrics of a record, by id and by name
+# the units of the normalizations of a record, by id
 norm_units <- function(rec) {
   stats::setNames(vapply(rec$normalizations, function(n) n$unit, character(1)), norm_ids(rec))
 }
-metric_units <- function(rec) {
-  stats::setNames(vapply(rec$metrics, function(m) m$unit, character(1)), metric_names(rec))
-}
 
-test_that("the JSON file of the built-in records declares a unit for every normalization and every metric", {
+test_that("the JSON file of the built-in records declares a unit for every normalization and none for a metric", {
   # the raw file, not the record: reading a record fills a missing unit with "" and would hide a missing field
   path <- system.file("extdata", "experiment_types.json", package = "gDRutils")
   types <- jsonlite::read_json(path)[["experiment_types"]]
@@ -1799,15 +1783,14 @@ test_that("the JSON file of the built-in records declares a unit for every norma
       expect_true(is.character(n$unit) && length(n$unit) == 1L, info = paste(type$name, n$id))
     }
     for (m in type$metrics) {
-      expect_identical(names(m), c("name", "label", "unit", "better", "normalizations"), info = type$name)
-      expect_true(is.character(m$unit) && length(m$unit) == 1L, info = paste(type$name, m$name))
+      expect_identical(names(m), c("name", "label", "better", "normalizations"), info = type$name)
     }
   }
   # as the file says, so the records say
   for (type in types) {
     rec <- get_experiment_type(type$name)
     expect_identical(unname(norm_units(rec)), vapply(type$normalizations, function(n) n$unit, character(1)))
-    expect_identical(unname(metric_units(rec)), vapply(type$metrics, function(m) m$unit, character(1)))
+    expect_identical(metric_names(rec), vapply(type$metrics, function(m) m$name, character(1)))
   }
 })
 
@@ -1827,19 +1810,11 @@ test_that("the built-in normalizations RV and GR are dimensionless, except NGR, 
 })
 
 
-test_that("only the concentration metrics of the built-in records have a unit", {
+test_that("no metric of the built-in records has a unit field", {
   for (rec in get_experiment_types()) {
-    units <- metric_units(rec)
-    expect_identical(names(units)[nzchar(units)], c("xc50", "ec50", "maxlog10Concentration"), info = rec$name)
-    expect_identical(units[["xc50"]], "concentration", info = rec$name)
-    expect_identical(units[["ec50"]], "concentration", info = rec$name)
-    expect_identical(units[["maxlog10Concentration"]], "log10(concentration)", info = rec$name)
-    # every other metric, the response metrics, the counts and the text columns alike, has an empty unit
-    others <- units[setdiff(names(units), c("xc50", "ec50", "maxlog10Concentration"))]
-    expect_true(all(others == ""), info = rec$name)
-    expect_length(others, 14L)
-    # the removed tokens are declared by no metric
-    expect_false(any(c("response", "dimensionless") %in% units), info = rec$name)
+    for (m in rec$metrics) {
+      expect_false("unit" %in% names(m), info = paste(rec$name, m$name))
+    }
   }
 })
 
@@ -1851,31 +1826,31 @@ unit_test_curve <- function(norm, scale = 1, x = c(0.95, 0.8, 0.5, 0.2, 0.1),
                          normalization_type = norm)
 }
 
-test_that("the units of the metrics are what the fit does to a change of the concentration unit", {
+test_that("the concentration-derived metrics follow the concentration unit of the data, the others do not", {
   scale <- 1000
   for (type in c("single-agent", "combination", "co-dilution", "time-course")) {
     rec <- get_experiment_type(type)
-    units <- metric_units(rec)
+    names_declared <- metric_names(rec)
     for (norm in norm_ids(rec)) {
       base <- as.list(fit_drug_response_metrics(unit_test_curve(norm)))
       scaled <- as.list(fit_drug_response_metrics(unit_test_curve(norm, scale)))
       info <- paste(type, norm)
       expect_identical(base$fit_type, "DRC3pHillFitModelFixS0", info = info)
       # the columns of the fit are the metrics of the record, the time-course ones included
-      expect_setequal(names(units), setdiff(names(base), "normalization_type"))
-      for (m in names(units)) {
+      expect_setequal(names_declared, setdiff(names(base), "normalization_type"))
+      for (m in names_declared) {
         if (!is.numeric(base[[m]])) next
-        what <- paste(info, m, units[[m]])
+        what <- paste(info, m)
         if (m == "x_AOC_range") {
           # the mean over a fixed range of concentrations (range_conc, in the concentration unit of the data),
-          # so the value depends on the unit unless the range follows it; the record declares no unit for it
+          # so the value depends on the unit unless the range follows it
           expect_false(isTRUE(all.equal(base[[m]], scaled[[m]])), info = what)
           follows <- as.list(fit_drug_response_metrics(unit_test_curve(norm, scale),
                                                        range_conc = c(5e-3, 5) * scale))
           expect_equal(follows[[m]], base[[m]], tolerance = 1e-6, info = what)
-        } else if (units[[m]] == "concentration") {
+        } else if (m %in% c("xc50", "ec50")) {
           expect_equal(scaled[[m]], base[[m]] * scale, tolerance = 1e-6, info = what)
-        } else if (units[[m]] == "log10(concentration)") {
+        } else if (m == "maxlog10Concentration") {
           expect_equal(scaled[[m]], base[[m]] + log10(scale), tolerance = 1e-6, info = what)
         } else {
           expect_equal(scaled[[m]], base[[m]], tolerance = 1e-6, info = what)
@@ -1896,7 +1871,6 @@ test_that("the metrics of the response are in the scale of the normalized value,
   high <- level(0.7)
   low <- level(0.4)
   expect_identical(high$fit_type, "DRCConstantFitResult")
-  units <- metric_units(get_experiment_type("single-agent"))
   for (m in response_metrics) {
     expect_false(isTRUE(all.equal(high[[m]], low[[m]])), info = m)
   }
@@ -1914,7 +1888,6 @@ test_that("the metrics of the response are in the scale of the normalized value,
   }
   # N_conc counts the concentrations
   expect_identical(high$N_conc, 5L)
-  expect_identical(units[["N_conc"]], "")
   # a fit with a curve: the area over the curve is 1 minus the mean of the curve, and x_0 is the control value
   fit <- as.list(fit_drug_response_metrics(unit_test_curve("RV")))
   expect_equal(fit$x_AOC, 1 - fit$x_mean)
@@ -1922,17 +1895,12 @@ test_that("the metrics of the response are in the scale of the normalized value,
 })
 
 
-test_that("the rss of the fit is a sum of squares of the response, which no unit token names", {
-  # rss is the sum of the squared differences between the response and the curve, so it has the unit of the
-  # response squared, which no unit of the record names, so the record declares none
+test_that("the rss of the fit is a sum of squares of the response", {
+  # rss is the sum of the squared differences between the response and the curve
   curve <- unit_test_curve("RV")
   fit <- as.list(fit_drug_response_metrics(curve))
   fitted <- predict_efficacy_from_conc(curve$Concentration, fit$x_inf, fit$x_0, fit$ec50, fit$h)
   expect_equal(fit$rss, sum((curve$x - fitted)^2), tolerance = 1e-6)
-  # the record declares no unit for it (a metric has a unit only when it depends on the concentration unit)
-  for (type in names(get_experiment_types())) {
-    expect_identical(metric_units(get_experiment_type(type))[["rss"]], "", info = type)
-  }
 })
 
 

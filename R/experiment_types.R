@@ -35,11 +35,10 @@
 #                      declared here. Nothing reads the field yet; the fit helpers, the plots and the
 #                      report will
 #   metrics            list of entries, one per column of the Metrics assay the type declares: name,
-#                      label, unit (a string, empty when not declared, the default; the tokens
-#                      "concentration" and "log10(concentration)" are reserved, see
-#                      .EXPERIMENT_METRIC_UNIT_TOKENS), better ("lower", "higher" or "none": the
-#                      direction of a stronger effect) and normalizations (character; the ids it applies
-#                      to, empty for all of the record). Nothing reads the field yet
+#                      label, better ("lower", "higher" or "none": the direction of a stronger effect)
+#                      and normalizations (character; the ids it applies to, empty for all of the
+#                      record). A metric has no unit field: the concentration-derived metrics are
+#                      expressed in the concentration unit of the data. Nothing reads the field yet
 #   report             flag; does the analysis report know the type
 #   fixed_headers      character; headers of pipeline-created tables that are not roles and are not
 #                      customizable
@@ -78,12 +77,6 @@
 # indices), "percent" (the same ratio times 100, for a type that reports percent) or "" (not declared:
 # the default of a registered type, never assumed).
 .EXPERIMENT_NORMALIZATION_UNITS <- c("dimensionless", "percent", "")
-# The unit of a metric is a free string, empty when not declared (the default). A metric gets a unit only
-# when its value depends on the concentration unit of the drug; the scale of the response is declared once,
-# on the normalization. Two tokens are reserved and a consumer resolves them later:
-#   concentration         the concentration unit of the drug (the per-drug unit record)
-#   log10(concentration)  the log10 of that
-.EXPERIMENT_METRIC_UNIT_TOKENS <- c("concentration", "log10(concentration)")
 # the character fields of a record that are written as JSON arrays whatever their length
 .EXPERIMENT_ARRAY_FIELDS <- c("nested_roles", "required_assays", "required_metadata", "fit_profiles",
                               "fixed_headers", "invariant_exceptions")
@@ -281,18 +274,17 @@
   )
 }
 
-# One metric: name, label, unit, better, normalizations (the ids it applies to; empty for all).
+# One metric: name, label, better, normalizations (the ids it applies to; empty for all).
 #' @noRd
 .normalize_metric <- function(x) {
   if (!is.list(x) || is.null(names(x))) {
     stop("Every entry of 'metrics' must be a named list with at least the fields name and label, ",
-         "for example list(name = \"xc50\", label = \"IC50\", unit = \"concentration\", better = \"lower\")",
+         "for example list(name = \"xc50\", label = \"IC50\", better = \"lower\")",
          call. = FALSE)
   }
   list(
     name = x[["name"]],
     label = x[["label"]],
-    unit = x[["unit"]] %||% "",
     better = x[["better"]] %||% "none",
     normalizations = .as_chr(x[["normalizations"]])
   )
@@ -456,7 +448,6 @@
       stop(sprintf("The metric '%s' has no label: every metric needs a name and a label", name), call. = FALSE)
     }
     what <- function(field) sprintf("metrics '%s': %s", name, field)
-    checkmate::assert_string(m[["unit"]], .var.name = what("unit"))
     checkmate::assert_choice(m[["better"]], .EXPERIMENT_METRIC_BETTER, .var.name = what("better"))
     checkmate::assert_character(m[["normalizations"]], any.missing = FALSE, min.chars = 1L, unique = TRUE,
                                 .var.name = what("normalizations"))
@@ -657,19 +648,12 @@ get_experiment_types <- function(status = NULL) {
 #'     package reads the entries yet.}
 #'   \item{\code{metrics}}{The columns of the \code{Metrics} assay that the type declares, an
 #'     unnamed list with one entry per column. An entry has \code{name} (the name of the column,
-#'     for example \code{"xc50"}), \code{label}, \code{unit} (a string, empty when not declared;
-#'     see below for the two reserved tokens), \code{better} (\code{"lower"} or \code{"higher"}: the
+#'     for example \code{"xc50"}), \code{label}, \code{better} (\code{"lower"} or \code{"higher"}: the
 #'     direction of a stronger effect; \code{"none"} for a value that does not measure the strength of an
 #'     effect, such as a count or the quality of a fit) and \code{normalizations} (the ids of the normalizations
 #'     the metric applies to; empty when it applies to all the normalizations of the record).
-#'     A metric declares a unit only when its value depends on the concentration unit of the drug;
-#'     the scale of the response is declared once, on the normalization, so the other built-in
-#'     metrics (for example \code{x_AOC}, \code{x_mean}, \code{h} or \code{r2}) have an empty unit.
-#'     The unit is a free string with two reserved tokens: \code{"concentration"} (the
-#'     concentration unit of the drug, for example of \code{xc50} and \code{ec50}; a consumer
-#'     resolves it from the unit that is stored for each drug) and
-#'     \code{"log10(concentration)"} (for \code{maxlog10Concentration}); \code{""} means not
-#'     declared. A registered type may give a literal unit string for any of its metrics. Nothing in
+#'     The concentration-derived metrics (\code{xc50}, \code{ec50}, \code{maxlog10Concentration})
+#'     are expressed in the concentration unit of the data; a metric has no unit field. Nothing in
 #'     the package reads the entries yet.}
 #'   \item{\code{report}}{Does the analysis report handle the type?}
 #'   \item{\code{fixed_headers}}{Headers of tables the pipeline creates that are not
@@ -810,9 +794,8 @@ get_experiment_normalizations <- function(name) {
 #' A normalization declares the scale of its value in \code{unit}: \code{"dimensionless"} (a plain
 #' number, whatever its anchors, which the description states), \code{"percent"} (the same ratio
 #' times 100) or \code{""} (not declared, the default: a unit is never assumed). A metric
-#' declares its \code{unit} as a free string, empty when not declared, with two reserved tokens,
-#' \code{"concentration"} and \code{"log10(concentration)"}, for a metric whose value depends on the
-#' concentration unit of the drug; the scale of the response is declared once, on the normalization.
+#' has no unit field: the concentration-derived metrics (\code{xc50}, \code{ec50},
+#' \code{maxlog10Concentration}) are expressed in the concentration unit of the data.
 #'
 #' A record that is registered, and a record that an object carries, meet the same rules: the
 #' name and the key collide with no other type (the built-in names and keys included),
@@ -853,8 +836,6 @@ get_experiment_normalizations <- function(name) {
 #'   empty one, declares them and must cover every slicing value.
 #' @param metrics \code{NULL} for no metric, or an unnamed list with one entry per column of the
 #'   \code{Metrics} assay, each a list with \code{name} and \code{label}, and optionally
-#'   \code{unit} (a string, default empty; the tokens \code{"concentration"} and
-#'   \code{"log10(concentration)"} are reserved),
 #'   \code{better} (\code{"lower"}, \code{"higher"} or
 #'   \code{"none"}, the default: the direction of a stronger effect) and \code{normalizations}
 #'   (the ids of the normalizations the metric applies to, default all of the record).
@@ -891,7 +872,7 @@ get_experiment_normalizations <- function(name) {
 #'            unit = "percent")
 #'     ),
 #'     metrics = list(
-#'       list(name = "xc50", label = "IC50", unit = "concentration", better = "lower"),
+#'       list(name = "xc50", label = "IC50", better = "lower"),
 #'       list(name = "x_max", label = "Maximal inhibition", better = "higher",
 #'            normalizations = "EI")
 #'     )
