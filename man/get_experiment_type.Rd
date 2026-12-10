@@ -67,24 +67,19 @@ package reads the entries yet.}
 \item{\code{metrics}}{The columns of the \code{Metrics} assay that the type declares, an
 unnamed list with one entry per column. An entry has \code{name} (the name of the column,
 for example \code{"xc50"}), \code{label}, \code{unit} (a string, empty when not declared;
-see below for the four reserved tokens), \code{better} (\code{"lower"} or \code{"higher"}: the
+see below for the two reserved tokens), \code{better} (\code{"lower"} or \code{"higher"}: the
 direction of a stronger effect; \code{"none"} for a value that does not measure the strength of an
 effect, such as a count or the quality of a fit) and \code{normalizations} (the ids of the normalizations
 the metric applies to; empty when it applies to all the normalizations of the record).
-The unit is a free string with four reserved tokens: \code{"concentration"} (the
+A metric declares a unit only when its value depends on the concentration unit of the drug;
+the scale of the response is declared once, on the normalization, so the other built-in
+metrics (for example \code{x_AOC}, \code{x_mean}, \code{h} or \code{r2}) have an empty unit.
+The unit is a free string with two reserved tokens: \code{"concentration"} (the
 concentration unit of the drug, for example of \code{xc50} and \code{ec50}; a consumer
-resolves it from the unit that is stored for each drug),
-\code{"log10(concentration)"} (for \code{maxlog10Concentration}), \code{"response"} (the
-unit of the normalization the metric applies to) and \code{"dimensionless"} (a pure
-number such as \code{h}, \code{r2}, \code{p_value} or \code{N_conc}); \code{""} means not
-declared, for a text column and for a metric whose unit the code does not settle. A
-metric with the unit \code{"response"} applies only to normalizations that declare a
-unit. The built-in \code{x_AOC} and \code{x_AOC_range} are 1 minus a mean response, so they follow
-the scale of the normalization, and
-\code{x_AOC_range} is a mean over a fixed range of concentrations (\code{range_conc} of the fit,
-in the concentration unit of the data), so its value depends on that unit. The unit of
-\code{rss}, a sum of squares of the response, has no token and is left empty. Nothing in the
-package reads the entries yet.}
+resolves it from the unit that is stored for each drug) and
+\code{"log10(concentration)"} (for \code{maxlog10Concentration}); \code{""} means not
+declared. A registered type may give a literal unit string for any of its metrics. Nothing in
+the package reads the entries yet.}
 \item{\code{report}}{Does the analysis report handle the type?}
 \item{\code{fixed_headers}}{Headers of tables the pipeline creates that are not
 identifier roles and cannot be customized.}

@@ -68,21 +68,21 @@
         {
           "name": "x_mean",
           "label": "Mean response of the fitted curve over the observed concentrations",
-          "unit": "response",
+          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_AOC",
           "label": "Area over the curve (1 minus x_mean)",
-          "unit": "response",
+          "unit": "",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "x_AOC_range",
           "label": "Area over the curve over a fixed concentration range",
-          "unit": "response",
+          "unit": "",
           "better": "higher",
           "normalizations": []
         },
@@ -96,7 +96,7 @@
         {
           "name": "x_max",
           "label": "Response at the highest concentrations",
-          "unit": "response",
+          "unit": "",
           "better": "lower",
           "normalizations": []
         },
@@ -110,35 +110,35 @@
         {
           "name": "x_inf",
           "label": "Response of the fitted curve at infinite concentration",
-          "unit": "response",
+          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_0",
           "label": "Response of the fitted curve at zero concentration",
-          "unit": "response",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "h",
           "label": "Hill coefficient of the fitted curve",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "r2",
           "label": "Coefficient of determination of the fit",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "p_value",
           "label": "p-value of the fit against a flat line",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
@@ -159,14 +159,14 @@
         {
           "name": "N_conc",
           "label": "Number of distinct concentrations",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "x_sd_avg",
           "label": "Mean standard deviation of the replicate responses",
-          "unit": "response",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
@@ -274,21 +274,21 @@
         {
           "name": "x_mean",
           "label": "Mean response of the fitted curve over the observed concentrations",
-          "unit": "response",
+          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_AOC",
           "label": "Area over the curve (1 minus x_mean)",
-          "unit": "response",
+          "unit": "",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "x_AOC_range",
           "label": "Area over the curve over a fixed concentration range",
-          "unit": "response",
+          "unit": "",
           "better": "higher",
           "normalizations": []
         },
@@ -302,7 +302,7 @@
         {
           "name": "x_max",
           "label": "Response at the highest concentrations",
-          "unit": "response",
+          "unit": "",
           "better": "lower",
           "normalizations": []
         },
@@ -316,35 +316,35 @@
         {
           "name": "x_inf",
           "label": "Response of the fitted curve at infinite concentration",
-          "unit": "response",
+          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_0",
           "label": "Response of the fitted curve at zero concentration",
-          "unit": "response",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "h",
           "label": "Hill coefficient of the fitted curve",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "r2",
           "label": "Coefficient of determination of the fit",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "p_value",
           "label": "p-value of the fit against a flat line",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
@@ -365,14 +365,14 @@
         {
           "name": "N_conc",
           "label": "Number of distinct concentrations",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "x_sd_avg",
           "label": "Mean standard deviation of the replicate responses",
-          "unit": "response",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
@@ -467,21 +467,21 @@
         {
           "name": "x_mean",
           "label": "Mean response of the fitted curve over the observed concentrations",
-          "unit": "response",
+          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_AOC",
           "label": "Area over the curve (1 minus x_mean)",
-          "unit": "response",
+          "unit": "",
           "better": "higher",
           "normalizations": []
         },
         {
           "name": "x_AOC_range",
           "label": "Area over the curve over a fixed concentration range",
-          "unit": "response",
+          "unit": "",
           "better": "higher",
           "normalizations": []
         },
@@ -495,7 +495,7 @@
         {
           "name": "x_max",
           "label": "Response at the highest concentrations",
-          "unit": "response",
+          "unit": "",
           "better": "lower",
           "normalizations": []
         },
@@ -509,35 +509,35 @@
         {
           "name": "x_inf",
           "label": "Response of the fitted curve at infinite concentration",
-          "unit": "response",
+          "unit": "",
           "better": "lower",
           "normalizations": []
         },
         {
           "name": "x_0",
           "label": "Response of the fitted curve at zero concentration",
-          "unit": "response",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "h",
           "label": "Hill coefficient of the fitted curve",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "r2",
           "label": "Coefficient of determination of the fit",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "p_value",
           "label": "p-value of the fit against a flat line",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
@@ -558,14 +558,14 @@
         {
           "name": "N_conc",
           "label": "Number of distinct concentrations",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "x_sd_avg",
           "label": "Mean standard deviation of the replicate responses",
-          "unit": "response",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
@@ -704,21 +704,21 @@
         {
           "name": "h",
           "label": "Hill coefficient of the fitted curve",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "r2",
           "label": "Coefficient of determination of the fit",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
         {
           "name": "p_value",
           "label": "p-value of the fit against a flat line",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
@@ -739,7 +739,7 @@
         {
           "name": "N_conc",
           "label": "Number of distinct concentrations",
-          "unit": "dimensionless",
+          "unit": "",
           "better": "none",
           "normalizations": []
         },
