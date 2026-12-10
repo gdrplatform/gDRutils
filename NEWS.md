@@ -1,3 +1,7 @@
+## gDRutils 1.13.15 - 2026-12-09
+* export `local_SE_identifiers()` to make the identifiers of an SE the active ones until the calling function returns
+* add tests of which functions leave the session identifiers alone; `standardize_se()` and `standardize_mae()` still leak
+
 ## gDRutils 1.13.14 - 2026-12-08
 * update `get_testdata_codilution()` and the tests for the co-dilution data of gDRtestData, now combination experiments
 

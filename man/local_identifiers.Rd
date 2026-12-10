@@ -4,6 +4,7 @@
 \alias{local_identifiers}
 \alias{with_identifiers}
 \alias{with_SE_identifiers}
+\alias{local_SE_identifiers}
 \title{Use a set of identifiers for the duration of a call}
 \usage{
 local_identifiers(ids, .local_envir = parent.frame())
@@ -11,6 +12,8 @@ local_identifiers(ids, .local_envir = parent.frame())
 with_identifiers(ids, code)
 
 with_SE_identifiers(se, code)
+
+local_SE_identifiers(se, .local_envir = parent.frame())
 }
 \arguments{
 \item{ids}{named list of identifiers, a subset of \code{names(get_default_identifiers())}.}
@@ -22,15 +25,19 @@ with_SE_identifiers(se, code)
 \item{se}{a \code{SummarizedExperiment}.}
 }
 \value{
-\code{local_identifiers()}: the identifiers active before, invisibly.
-\code{with_identifiers()} and \code{with_SE_identifiers()}: the value of \code{code}.
+\code{local_identifiers()} and \code{local_SE_identifiers()}: the identifiers
+active before, invisibly. \code{with_identifiers()} and \code{with_SE_identifiers()}:
+the value of \code{code}.
 }
 \description{
 \code{local_identifiers()} makes \code{ids} the active identifiers until the
 calling function returns, on success or on error, then restores the identifiers
 that were active before. \code{with_identifiers()} does the same around one
 expression, and \code{with_SE_identifiers()} uses the identifiers stored on a
-\code{SummarizedExperiment}. Keys absent from \code{ids} keep their current value.
+\code{SummarizedExperiment}. \code{local_SE_identifiers()} is the same for a whole
+function: call it at the top of a function that takes an SE, so that everything the
+function does reads the SE's identifiers and the session is restored on exit.
+Keys absent from \code{ids} keep their current value.
 }
 \details{
 Prefer these to \code{set_env_identifier()}, which changes the identifiers for the
