@@ -60,7 +60,7 @@ list with \code{id} (a string without spaces, the value of \code{normalization_t
 empty), \code{requires} (a character vector of the data the normalization needs besides the
 readouts and the controls, default none), \code{direction} (\code{"lower_is_stronger"},
 \code{"higher_is_stronger"} or \code{"none"}, the default) and \code{unit}
-(\code{"fraction"}, \code{"percent"}, \code{"dimensionless"} or \code{""}, the default: not
+(\code{"dimensionless"}, \code{"percent"} or \code{""}, the default: not
 declared). \code{NULL} derives the
 normalizations from the slicing values of the fit profiles (see Details); a list, even an
 empty one, declares them and must cover every slicing value.}
@@ -122,9 +122,9 @@ column has to have its values declared as well. An entry without an \code{id} or
 \code{label} is refused, and the ids are unique. Nothing in the package reads the two fields
 yet; the fit helpers, the plots and the report will.
 
-A normalization declares the scale of its value in \code{unit}: \code{"fraction"} (1 means no
-change from the control), \code{"percent"} (100 means no change), \code{"dimensionless"} (any
-other index) or \code{""} (not declared, the default: a unit is never assumed). A metric
+A normalization declares the scale of its value in \code{unit}: \code{"dimensionless"} (a plain
+number, whatever its anchors, which the description states), \code{"percent"} (the same ratio
+times 100) or \code{""} (not declared, the default: a unit is never assumed). A metric
 declares its \code{unit} as a free string with four reserved tokens, \code{"concentration"},
 \code{"log10(concentration)"}, \code{"response"} (the unit of the normalization the metric
 applies to) and \code{"dimensionless"}; a metric with the unit \code{"response"} may apply only

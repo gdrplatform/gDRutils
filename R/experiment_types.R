@@ -30,8 +30,8 @@
 #                      in the record, the value of normalization_type, for example "RV"), label (axis
 #                      label), description, requires (character; the data it needs, empty if none),
 #                      direction ("lower_is_stronger", "higher_is_stronger" or "none") and unit (the
-#                      scale of the normalized value: "fraction", "percent", "dimensionless" or ""
-#                      for not declared). Every slicing value of a fit profile of the type is
+#                      scale of the normalized value: "dimensionless", "percent" or "" for not
+#                      declared). Every slicing value of a fit profile of the type is
 #                      declared here. Nothing reads the field yet; the fit helpers, the plots and the
 #                      report will
 #   metrics            list of entries, one per column of the Metrics assay the type declares: name,
@@ -74,10 +74,11 @@
 # the closed vocabularies of the fields of a normalization and of a metric
 .EXPERIMENT_NORMALIZATION_DIRECTIONS <- c("lower_is_stronger", "higher_is_stronger", "none")
 .EXPERIMENT_METRIC_BETTER <- c("lower", "higher", "none")
-# The unit of a normalization is the scale of the normalized value: "fraction" (1 means no change from
-# the control; shown as percent by multiplying by 100), "percent" (100 means no change), "dimensionless"
-# (any other index) or "" (not declared: the default of a registered type, never assumed).
-.EXPERIMENT_NORMALIZATION_UNITS <- c("fraction", "percent", "dimensionless", "")
+# The unit of a normalization is the scale of the normalized value: "dimensionless" (a plain number,
+# whatever its anchors, which the description of the normalization states: RV and GR are ratios or
+# indices), "percent" (the same ratio times 100, for a type that reports percent) or "" (not declared:
+# the default of a registered type, never assumed).
+.EXPERIMENT_NORMALIZATION_UNITS <- c("dimensionless", "percent", "")
 # The unit of a metric is a free string, with four reserved tokens that a consumer resolves later:
 #   concentration         the concentration unit of the drug (the per-drug unit record)
 #   log10(concentration)  the log10 of that
@@ -675,9 +676,9 @@ get_experiment_types <- function(status = NULL) {
 #'     it needs nothing more), \code{direction}
 #'     (\code{"lower_is_stronger"}, \code{"higher_is_stronger"} or \code{"none"}: the direction
 #'     of a stronger effect on the scale of the normalization) and \code{unit}, the scale of the
-#'     normalized value: \code{"fraction"} (1 means no change from the control; shown as percent
-#'     by multiplying by 100), \code{"percent"} (100 means no change), \code{"dimensionless"}
-#'     (any other index) or \code{""} (not declared, the default of a registered type; a unit is
+#'     normalized value: \code{"dimensionless"} (a plain number, whatever its anchors, which the
+#'     description states: RV and GR are ratios or indices), \code{"percent"} (the same ratio
+#'     times 100) or \code{""} (not declared, the default of a registered type; a unit is
 #'     never assumed). Every slicing value of a fit
 #'     profile of the type is declared here. Use \code{\link{get_experiment_normalizations}} for
 #'     the ids alone. A normalization that can be computed from alternative data lists in
@@ -700,8 +701,8 @@ get_experiment_types <- function(status = NULL) {
 #'     number such as \code{h}, \code{r2}, \code{p_value} or \code{N_conc}); \code{""} means not
 #'     declared, for a text column and for a metric whose unit the code does not settle. A
 #'     metric with the unit \code{"response"} applies only to normalizations that declare a
-#'     unit. The built-in \code{x_AOC} and \code{x_AOC_range} are 1 minus a mean response, so they are
-#'     on the scale of the response only for a normalization whose unit is \code{"fraction"}, and
+#'     unit. The built-in \code{x_AOC} and \code{x_AOC_range} are 1 minus a mean response, so they follow
+#'     the scale of the normalization, and
 #'     \code{x_AOC_range} is a mean over a fixed range of concentrations (\code{range_conc} of the fit,
 #'     in the concentration unit of the data), so its value depends on that unit. The unit of
 #'     \code{rss}, a sum of squares of the response, has no token and is left empty. Nothing in the
@@ -842,9 +843,9 @@ get_experiment_normalizations <- function(name) {
 #' \code{label} is refused, and the ids are unique. Nothing in the package reads the two fields
 #' yet; the fit helpers, the plots and the report will.
 #'
-#' A normalization declares the scale of its value in \code{unit}: \code{"fraction"} (1 means no
-#' change from the control), \code{"percent"} (100 means no change), \code{"dimensionless"} (any
-#' other index) or \code{""} (not declared, the default: a unit is never assumed). A metric
+#' A normalization declares the scale of its value in \code{unit}: \code{"dimensionless"} (a plain
+#' number, whatever its anchors, which the description states), \code{"percent"} (the same ratio
+#' times 100) or \code{""} (not declared, the default: a unit is never assumed). A metric
 #' declares its \code{unit} as a free string with four reserved tokens, \code{"concentration"},
 #' \code{"log10(concentration)"}, \code{"response"} (the unit of the normalization the metric
 #' applies to) and \code{"dimensionless"}; a metric with the unit \code{"response"} may apply only
@@ -883,7 +884,7 @@ get_experiment_normalizations <- function(name) {
 #'   empty), \code{requires} (a character vector of the data the normalization needs besides the
 #'   readouts and the controls, default none), \code{direction} (\code{"lower_is_stronger"},
 #'   \code{"higher_is_stronger"} or \code{"none"}, the default) and \code{unit}
-#'   (\code{"fraction"}, \code{"percent"}, \code{"dimensionless"} or \code{""}, the default: not
+#'   (\code{"dimensionless"}, \code{"percent"} or \code{""}, the default: not
 #'   declared). \code{NULL} derives the
 #'   normalizations from the slicing values of the fit profiles (see Details); a list, even an
 #'   empty one, declares them and must cover every slicing value.

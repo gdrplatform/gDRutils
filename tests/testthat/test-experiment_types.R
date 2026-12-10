@@ -1239,16 +1239,16 @@ test_that("the other fields of a normalization are checked against their vocabul
 
 test_that("the unit of a normalization is from a vocabulary, and is never assumed", {
   # the vocabulary, as the documentation gives it
-  expect_identical(gDRutils:::.EXPERIMENT_NORMALIZATION_UNITS, c("fraction", "percent", "dimensionless", ""))
+  expect_identical(gDRutils:::.EXPERIMENT_NORMALIZATION_UNITS, c("dimensionless", "percent", ""))
   with_toy_scope({
     one <- function(...) {
       register_ei(normalizations = list(c(list(id = "EI", label = "Enzyme inhibition"), list(...))))
     }
     # every word of the vocabulary is accepted and kept
-    for (u in c("fraction", "percent", "dimensionless", "")) {
+    for (u in c("dimensionless", "percent", "")) {
       expect_identical(one(unit = u)$normalizations[[1]]$unit, u, info = u)
     }
-    # a registered type that says nothing declares nothing: the default is "", never "fraction"
+    # a registered type that says nothing declares nothing: the default is "", never "dimensionless"
     expect_identical(one()$normalizations[[1]]$unit, "")
     expect_identical(
       register_ei(normalizations = list(list(id = "EI", label = "x", unit = NULL)))$normalizations[[1]]$unit, "")
@@ -1256,14 +1256,17 @@ test_that("the unit of a normalization is from a vocabulary, and is never assume
     expect_identical(vapply(register_toy()$normalizations, function(n) n$unit, character(1)), c("", ""))
     # anything else is refused, with the vocabulary in the message
     unregister_experiment_type("enzyme-inhibition")
-    for (bad in c("Fraction", "PERCENT", "pct", "%", "uM", "ratio", " fraction", "fraction ")) {
+    for (bad in c("fraction", "Fraction", "PERCENT", "Dimensionless", "pct", "%", "uM", "ratio", " percent",
+                  "percent ")) {
       expect_error(one(unit = bad), "has the unit", info = bad)
-      expect_error(one(unit = bad), "'fraction', 'percent', 'dimensionless'", fixed = TRUE, info = bad)
+      expect_error(one(unit = bad), "'dimensionless', 'percent'", fixed = TRUE, info = bad)
     }
     expect_error(one(unit = "pct"), "The normalization 'EI' has the unit 'pct'", fixed = TRUE)
     expect_error(one(unit = NA_character_), "has the unit")
     expect_error(one(unit = 1), "has the unit")
-    expect_error(one(unit = c("fraction", "percent")), "has the unit")
+    # "fraction" is not in the vocabulary
+    expect_error(one(unit = "fraction"), "The normalization 'EI' has the unit 'fraction'", fixed = TRUE)
+    expect_error(one(unit = c("dimensionless", "percent")), "has the unit")
     expect_error(one(unit = TRUE), "has the unit")
     expect_false("enzyme-inhibition" %in% get_supported_experiments())
   })
@@ -1304,21 +1307,21 @@ test_that("a metric with the unit response applies only to normalizations that d
     }
     # the metric applies to all the normalizations of the record; one of them declares no unit: refused,
     # and the message names the metric and the normalization
-    expect_error(reg(list(norm("A", "fraction"), norm("B", "")), list(metric())),
+    expect_error(reg(list(norm("A", "dimensionless"), norm("B", "")), list(metric())),
                  paste0("The metric 'x_mean' has the unit 'response', the unit of the normalization it applies to, ",
                         "but the normalization(s) 'B' declare no unit"), fixed = TRUE)
     expect_error(reg(list(norm("A", ""), norm("B", "")), list(metric())), "'A', 'B' declare no unit", fixed = TRUE)
     expect_error(reg(list(norm("A", "")), list(metric())),
-                 "Declare a unit for each ('fraction', 'percent', 'dimensionless')", fixed = TRUE)
+                 "Declare a unit for each ('dimensionless', 'percent')", fixed = TRUE)
     # a normalization with no unit and a metric that names it
-    expect_error(reg(list(norm("A", "fraction"), norm("B", "")), list(metric(normalizations = c("A", "B")))),
+    expect_error(reg(list(norm("A", "dimensionless"), norm("B", "")), list(metric(normalizations = c("A", "B")))),
                  "'x_mean'.*'B' declare no unit")
-    expect_error(reg(list(norm("A", "fraction"), norm("B", "")), list(metric(normalizations = "B"))),
+    expect_error(reg(list(norm("A", "dimensionless"), norm("B", "")), list(metric(normalizations = "B"))),
                  "'B' declare no unit", fixed = TRUE)
     # the metric that names only normalizations with a unit is allowed, whatever the others declare
-    expect_silent(reg(list(norm("A", "fraction"), norm("B", "")), list(metric(normalizations = "A"))))
+    expect_silent(reg(list(norm("A", "dimensionless"), norm("B", "")), list(metric(normalizations = "A"))))
     # every word of the vocabulary counts as a declared unit
-    for (u in c("fraction", "percent", "dimensionless")) {
+    for (u in c("dimensionless", "percent")) {
       expect_silent(reg(list(norm("A", u), norm("B", u)), list(metric())))
     }
     unregister_experiment_type("biochemical")
@@ -1469,7 +1472,7 @@ test_that("the record_id covers the normalizations and the metrics", {
     n[[1]][[field]] <- value
     id(normalizations = n)
   }
-  new_values <- list(label = "Other label", description = "other", direction = "none", unit = "fraction")
+  new_values <- list(label = "Other label", description = "other", direction = "none", unit = "dimensionless")
   for (field in names(new_values)) {
     expect_false(identical(with_norm(field, new_values[[field]]), base_id), info = paste("normalization", field))
   }
@@ -1552,7 +1555,12 @@ test_that("a stored record meets the rules of normalizations and metrics, not we
     n[[1]]$unit <- NA_character_
     n
   })), "has the unit")
-  for (u in c("fraction", "percent", "dimensionless", "")) {
+  # "fraction" is not in the vocabulary: a forged stored record with it is refused
+  expect_error(read(with_norms(function(n) {
+    n[[1]]$unit <- "fraction"
+    n
+  })), "The normalization 'EI' has the unit 'fraction'", fixed = TRUE)
+  for (u in c("dimensionless", "percent", "")) {
     expect_identical(read(with_norms(function(n) {
       n[[1]]$unit <- u
       n
@@ -1606,7 +1614,7 @@ test_that("a stored record meets the rules of normalizations and metrics, not we
   edited$record$metrics[[1]]$unit <- "tampered"
   expect_error(read(edited), "does not match its content")
   edited <- entry
-  edited$record$normalizations[[1]]$unit <- "fraction"
+  edited$record$normalizations[[1]]$unit <- "dimensionless"
   expect_error(read(edited), "does not match its content")
   # and through an SE
   se <- toy_se()
@@ -1632,14 +1640,14 @@ test_that("the built-in records declare RV and GR for the cell-growth types and 
   rv <- list(id = "RV", label = "Relative Viability",
              description = paste("Corrected readout of the treated wells divided by the untreated readout of the",
                                  "control wells; 1 means no change from untreated cells"),
-             requires = character(0), direction = "lower_is_stronger", unit = "fraction")
+             requires = character(0), direction = "lower_is_stronger", unit = "dimensionless")
   gr <- list(id = "GR", label = "GR value",
              description = paste("Growth-rate corrected response. Computed from the day 0 readouts when every well",
                                  "has one, otherwise back-calculated from the reference division time of the cell",
                                  "line and the treatment duration (the data listed in requires); NA when neither is",
                                  "available or the division time is longer than 1.5 times the duration"),
              requires = c("cellline_ref_div_time", "duration"), direction = "lower_is_stronger",
-             unit = "fraction")
+             unit = "dimensionless")
   ngr <- list(id = "NGR", label = "Normalized growth rate",
               description = paste("Growth rate of the treated wells in a time window (doublings per day, the slope",
                                   "of LogFoldChange against Duration) divided by the mean growth rate of the control",
@@ -1864,11 +1872,11 @@ test_that("the JSON file of the built-in records declares a unit for every norma
 })
 
 
-test_that("the built-in normalizations are fractions, except NGR, which declares no unit", {
+test_that("the built-in normalizations RV and GR are dimensionless, except NGR, which declares no unit", {
   expect_identical(lapply(get_experiment_types(), norm_units),
-                   list("single-agent" = c(RV = "fraction", GR = "fraction"),
-                        combination = c(RV = "fraction", GR = "fraction"),
-                        "co-dilution" = c(RV = "fraction", GR = "fraction"),
+                   list("single-agent" = c(RV = "dimensionless", GR = "dimensionless"),
+                        combination = c(RV = "dimensionless", GR = "dimensionless"),
+                        "co-dilution" = c(RV = "dimensionless", GR = "dimensionless"),
                         "time-course" = c(NGR = "")))
   # NGR is a ratio of rates for a period that is normalized and a raw rate (doublings per day) for a period
   # mapped to None, both under normalization_type "NGR" (gDRcore fit_SE.timecourse()): the code does not give
@@ -1992,7 +2000,7 @@ test_that("the rss of the fit is a sum of squares of the response, which no unit
 test_that("RV and GR have 1 for an unchanged control, in the fit and in the golden objects", {
   # the upper asymptote of the fit of RV and of GR is 1 by default (gDRcore normalize_SE() writes RV as the
   # corrected readout over the untreated readout, and calculate_GR_value() gives GR = 1 for a treated readout that
-  # equals the untreated one), so the scale is a fraction and not a percent
+  # equals the untreated one), so the scale is a plain ratio and not a percent
   expect_identical(formals(fit_drug_response_metrics)$x_0, 1)
   expect_identical(formals(fit_curves)$e_0, 1)
   expect_identical(formals(fit_curves)$GR_0, 1)

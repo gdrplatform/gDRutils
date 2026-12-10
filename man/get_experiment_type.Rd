@@ -54,9 +54,9 @@ normalization needs besides the readouts and the controls, for example
 it needs nothing more), \code{direction}
 (\code{"lower_is_stronger"}, \code{"higher_is_stronger"} or \code{"none"}: the direction
 of a stronger effect on the scale of the normalization) and \code{unit}, the scale of the
-normalized value: \code{"fraction"} (1 means no change from the control; shown as percent
-by multiplying by 100), \code{"percent"} (100 means no change), \code{"dimensionless"}
-(any other index) or \code{""} (not declared, the default of a registered type; a unit is
+normalized value: \code{"dimensionless"} (a plain number, whatever its anchors, which the
+description states: RV and GR are ratios or indices), \code{"percent"} (the same ratio
+times 100) or \code{""} (not declared, the default of a registered type; a unit is
 never assumed). Every slicing value of a fit
 profile of the type is declared here. Use \code{\link{get_experiment_normalizations}} for
 the ids alone. A normalization that can be computed from alternative data lists in
@@ -79,8 +79,8 @@ unit of the normalization the metric applies to) and \code{"dimensionless"} (a p
 number such as \code{h}, \code{r2}, \code{p_value} or \code{N_conc}); \code{""} means not
 declared, for a text column and for a metric whose unit the code does not settle. A
 metric with the unit \code{"response"} applies only to normalizations that declare a
-unit. The built-in \code{x_AOC} and \code{x_AOC_range} are 1 minus a mean response, so they are
-on the scale of the response only for a normalization whose unit is \code{"fraction"}, and
+unit. The built-in \code{x_AOC} and \code{x_AOC_range} are 1 minus a mean response, so they follow
+the scale of the normalization, and
 \code{x_AOC_range} is a mean over a fixed range of concentrations (\code{range_conc} of the fit,
 in the concentration unit of the data), so its value depends on that unit. The unit of
 \code{rss}, a sum of squares of the response, has no token and is left empty. Nothing in the
