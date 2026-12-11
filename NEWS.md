@@ -1,6 +1,6 @@
 ## gDRutils 1.13.20 - 2026-12-11
 * fix `validate_mae_with_schema()` to return `TRUE` for a valid MAE, as its help says
-* add tests that `validate_MAE()` and the MAE-level schema give the same verdict on the golden objects and on a registered type
+* add tests that `validate_MAE()` and the MAE schema give one verdict on the golden objects and a registered type
 
 ## gDRutils 1.13.19 - 2026-12-11
 * use the registry for the required assays of `validate_SE()` and `validate_MAE()`, and name the missing assay
