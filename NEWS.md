@@ -1,3 +1,7 @@
+## gDRutils 1.13.20 - 2026-12-11
+* fix `validate_mae_with_schema()` to return `TRUE` for a valid MAE, as its help says
+* add tests that `validate_MAE()` and the MAE-level schema give the same verdict on the golden objects and on a registered type
+
 ## gDRutils 1.13.19 - 2026-12-11
 * use the registry for the required assays of `validate_SE()` and `validate_MAE()`, and name the missing assay
 * deprecate `expect_single_agent` in `validate_SE()`; use `data_type = "single-agent"`

@@ -58,8 +58,8 @@ test_that("validate works as expected", {
         sources = list(list(id = "testId", name = "dummyName"))
       )
     )
-  v_st <- validate_mae_with_schema(tmae1)
-  expect_true(v_st[[exp_names_v[2]]])
+  # everything is valid now: the answer is TRUE, as the help says
+  expect_true(validate_mae_with_schema(tmae1))
 
 })
 

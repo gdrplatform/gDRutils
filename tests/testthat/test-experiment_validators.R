@@ -313,3 +313,62 @@ test_that("an SE of one type is not valid as another", {
   # the legacy type keeps old objects valid with the end-point assays
   expect_null(validate_MAE(one_experiment_mae("co-dilution", se_sa)))
 })
+
+
+# The verdict of validate_MAE() (does it stop?) and the verdict of the MAE-level schema.
+mae_verdict_by_validator <- function(mae) {
+  tryCatch({
+    validate_MAE(mae)
+    TRUE
+  }, error = function(e) FALSE)
+}
+mae_verdict_by_schema <- function(mae) {
+  isTRUE(validate_mae_with_schema(mae)[["mae"]])
+}
+
+test_that("validate_MAE() and the MAE-level schema give the same verdict on the golden objects", {
+  for (nm in c("finalMAE_small", "finalMAE_combo_matrix_small")) {
+    mae <- get_synthetic_data(nm)
+    expect_true(mae_verdict_by_validator(mae), info = nm)
+    expect_true(mae_verdict_by_schema(mae), info = nm)
+  }
+  # the same for every built-in name: the schema file and the registry list the same names. The
+  # content of the single-agent SE is judged by validate_MAE() against the record of the name (a
+  # time-course SE holds other assays), so the question here is whether the NAME is accepted.
+  se <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  name_refused_by_validator <- function(mae) {
+    msg <- tryCatch({
+      validate_MAE(mae)
+      ""
+    }, error = function(e) conditionMessage(e))
+    grepl("subset", msg, fixed = TRUE)
+  }
+  for (nm in get_supported_experiments()) {
+    mae <- one_experiment_mae(nm, se)
+    expect_false(name_refused_by_validator(mae), info = nm)
+    expect_true(mae_verdict_by_schema(mae), info = nm)
+  }
+  # and on a name nobody knows
+  mae <- one_experiment_mae("bogus", se)
+  expect_true(name_refused_by_validator(mae))
+  expect_false(mae_verdict_by_validator(mae))
+  expect_false(mae_verdict_by_schema(mae))
+})
+
+test_that("validate_MAE() and the MAE-level schema give the same verdict on a registered type", {
+  se <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  mae <- one_experiment_mae("biochemical", se)
+  expect_false(mae_verdict_by_validator(mae))
+  expect_false(mae_verdict_by_schema(mae))
+  with_toy_types({
+    register_toy_type()
+    expect_true(mae_verdict_by_validator(mae))
+    expect_true(mae_verdict_by_schema(mae))
+    # an unregistered name is still refused by both
+    other <- one_experiment_mae("other_toy", se)
+    expect_false(mae_verdict_by_validator(other))
+    expect_false(mae_verdict_by_schema(other))
+  })
+  expect_false(mae_verdict_by_validator(mae))
+  expect_false(mae_verdict_by_schema(mae))
+})
