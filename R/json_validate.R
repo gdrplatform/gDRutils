@@ -94,7 +94,11 @@ validate_mae_with_schema <-
 
     # validate on the mae level
 
-    mae_schema_path <- file.path(schema_dir_apath, schema[["mae"]])
+    mae_schema_file <- file.path(schema_dir_apath, schema[["mae"]])
+    mae_schema_path <- .mae_schema_with_registered_types(mae_schema_file)
+    if (!identical(mae_schema_path, mae_schema_file)) {
+      on.exit(unlink(mae_schema_path), add = TRUE)
+    }
     mtl <-
       list(mae = validate_json(ljson[["mae"]], mae_schema_path))
 
@@ -112,3 +116,59 @@ validate_mae_with_schema <-
     }
     st
   }
+
+
+# The schema file lists the names of the built-in experiment types. A type that is registered in
+# the session (register_experiment_type()) is added to that list, at the MAE level only: the SE
+# level and the content of an experiment are not judged by the registry. With nothing registered
+# the file is used as it is, so the verdict on the built-in types is the one of the file.
+#
+# Returns the path of the schema to use. With a registered type that is a copy of the file with the
+# longer list, and the caller removes it when it differs from `schema_path`:
+#   - written with jsonlite at full precision and with a JSON null kept as null, so that the copy
+#     means what the file means (the parsed copy equals the parsed file except for the list);
+#   - in the temporary directory, unless the schema refers to other files ("$ref" that does not
+#     start with "#"): such a reference is relative to the directory of the file, so the copy is
+#     written next to the original when that directory is writable;
+#   - when it is not writable, the file itself is returned and a warning says that the registered
+#     types were not added.
+# A reference inside the file ("#/definitions/...") is kept by the copy and needs no care.
+#' @noRd
+.mae_schema_with_registered_types <- function(schema_path) {
+  registered <- setdiff(names(get_experiment_types()), .builtin_experiment_types())
+  if (!length(registered)) {
+    return(schema_path)
+  }
+  sch <- jsonlite::read_json(schema_path)
+  enum <- sch[["properties"]][["experiment_names"]][["items"]][["enum"]]
+  if (is.null(enum)) {
+    return(schema_path)
+  }
+  sch[["properties"]][["experiment_names"]][["items"]][["enum"]] <-
+    as.list(union(unlist(enum), registered))
+  out_dir <- tempdir()
+  if (.schema_has_external_ref(sch)) {
+    out_dir <- dirname(schema_path)
+    if (file.access(out_dir, 2L) != 0L) {
+      warning(sprintf(paste0("The schema '%s' refers to other files and its directory is not writable, so the ",
+                             "registered experiment type(s) %s are not added to the list of experiment names: ",
+                             "the schema is used as it is"),
+                      schema_path, toString(sQuote(registered, FALSE))), call. = FALSE)
+      return(schema_path)
+    }
+  }
+  out <- tempfile(pattern = "gDR_mae_schema_", tmpdir = out_dir, fileext = ".json")
+  jsonlite::write_json(sch, out, auto_unbox = TRUE, pretty = TRUE, null = "null", digits = NA)
+  out
+}
+
+# does a parsed schema hold a "$ref" that points outside the file?
+#' @noRd
+.schema_has_external_ref <- function(x) {
+  if (!is.list(x)) {
+    return(FALSE)
+  }
+  refs <- unlist(x[names(x) == "$ref"], use.names = FALSE)
+  any(!startsWith(as.character(refs), "#")) ||
+    any(vapply(x, .schema_has_external_ref, logical(1), USE.NAMES = FALSE))
+}

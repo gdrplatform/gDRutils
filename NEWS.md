@@ -1,3 +1,8 @@
+## gDRutils 1.13.18 - 2026-12-11
+* add the experiment-type registry: `get_experiment_types()`, `register_experiment_type()`, `with_experiment_types()`
+* use the registry in `get_supported_experiments()` (name or key), `get_experiment_groups()`, `validate_mae_with_schema()`
+* add `normalizations` (with units) and `metrics` to the experiment-type record, and `get_experiment_normalizations()`
+
 ## gDRutils 1.13.17 - 2026-12-11
 * support time-course experiments in `validate_SE()` and `validate_MAE()` via the new `data_type` argument
 
