@@ -23,6 +23,7 @@
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/cap_assay_infinities.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/cap_xc50.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/check_reproducibility.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRstyle/reference/concentration_units.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/convert_colData_to_json.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/convert_combo_data_to_dt.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/convert_combo_field_to_assay.html</loc></url>
@@ -48,6 +49,7 @@
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-set_invalid_fit_params.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-snap_conc_to_model.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-standardize_conc.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRstyle/reference/drug_units.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/extend_normalization_type_name.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.html</loc></url>

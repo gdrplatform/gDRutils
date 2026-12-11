@@ -4,8 +4,11 @@
 calling function returns, on success or on error, then restores the
 identifiers that were active before. `with_identifiers()` does the same
 around one expression, and `with_SE_identifiers()` uses the identifiers
-stored on a `SummarizedExperiment`. Keys absent from `ids` keep their
-current value.
+stored on a `SummarizedExperiment`. `local_SE_identifiers()` is the same
+for a whole function: call it at the top of a function that takes an SE,
+so that everything the function does reads the SE's identifiers and the
+session is restored on exit. Keys absent from `ids` keep their current
+value.
 
 ## Usage
 
@@ -15,6 +18,8 @@ local_identifiers(ids, .local_envir = parent.frame())
 with_identifiers(ids, code)
 
 with_SE_identifiers(se, code)
+
+local_SE_identifiers(se, .local_envir = parent.frame())
 ```
 
 ## Arguments
@@ -38,8 +43,9 @@ with_SE_identifiers(se, code)
 
 ## Value
 
-`local_identifiers()`: the identifiers active before, invisibly.
-`with_identifiers()` and `with_SE_identifiers()`: the value of `code`.
+`local_identifiers()` and `local_SE_identifiers()`: the identifiers
+active before, invisibly. `with_identifiers()` and
+`with_SE_identifiers()`: the value of `code`.
 
 ## Details
 

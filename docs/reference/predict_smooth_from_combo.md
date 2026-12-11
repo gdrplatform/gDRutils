@@ -43,5 +43,5 @@ se <- mae[[gDRutils::get_supported_experiments("combo")]]
 dt_metrics <- gDRutils::convert_se_assay_to_dt(se[1, 1], "Metrics")[normalization_type == "RV"]
 predict_smooth_from_combo(conc_1 = 1.2, conc_2 = 9.8, metrics_merged = dt_metrics)
 #> Requested: (1.20, 9.80) ==> Using models for nearest concentrations: (1.00, 10.00)
-#> [1] 0.319069
+#> [1] 0.3145603
 ```

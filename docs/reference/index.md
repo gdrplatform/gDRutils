@@ -107,6 +107,7 @@
 - [`local_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/local_identifiers.md)
   [`with_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/local_identifiers.md)
   [`with_SE_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/local_identifiers.md)
+  [`local_SE_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/local_identifiers.md)
   : Use a set of identifiers for the duration of a call
 - [`prettify_flat_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/prettify_flat_metrics.md)
   : Prettify metric names in flat 'Metrics' assay
@@ -292,6 +293,20 @@ Register fit functions and look them up by name.
   : Get a registered fit function
 - [`register_fit_fn()`](https://gdrplatform.github.io/gDRstyle/reference/register_fit_fn.md)
   : Register or update a fit function
+
+## Concentration units
+
+The unit table, the conversion between molar units and the unit of each
+drug that is stored in the metadata of a SummarizedExperiment.
+
+- [`normalize_unit()`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md)
+  [`unit_family()`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md)
+  [`unit_to_uM_factor()`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md)
+  [`convert_concentration()`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md)
+  : Concentration units
+- [`get_drug_units()`](https://gdrplatform.github.io/gDRstyle/reference/drug_units.md)
+  [`set_drug_units()`](https://gdrplatform.github.io/gDRstyle/reference/drug_units.md)
+  : Store and read the concentration unit of each drug
 
 ## JSON conversion
 

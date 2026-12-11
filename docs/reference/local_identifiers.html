@@ -3,11 +3,17 @@
 calling function returns, on success or on error, then restores the identifiers
 that were active before. with_identifiers() does the same around one
 expression, and with_SE_identifiers() uses the identifiers stored on a
-SummarizedExperiment. Keys absent from ids keep their current value."><meta property="og:description" content="local_identifiers() makes ids the active identifiers until the
+SummarizedExperiment. local_SE_identifiers() is the same for a whole
+function: call it at the top of a function that takes an SE, so that everything the
+function does reads the SE's identifiers and the session is restored on exit.
+Keys absent from ids keep their current value."><meta property="og:description" content="local_identifiers() makes ids the active identifiers until the
 calling function returns, on success or on error, then restores the identifiers
 that were active before. with_identifiers() does the same around one
 expression, and with_SE_identifiers() uses the identifiers stored on a
-SummarizedExperiment. Keys absent from ids keep their current value."></head><body>
+SummarizedExperiment. local_SE_identifiers() is the same for a whole
+function: call it at the top of a function that takes an SE, so that everything the
+function does reads the SE's identifiers and the session is restored on exit.
+Keys absent from ids keep their current value."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +21,7 @@ SummarizedExperiment. Keys absent from ids keep their current value."></head><bo
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.16</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +53,10 @@ SummarizedExperiment. Keys absent from ids keep their current value."></head><bo
 calling function returns, on success or on error, then restores the identifiers
 that were active before. <code>with_identifiers()</code> does the same around one
 expression, and <code>with_SE_identifiers()</code> uses the identifiers stored on a
-<code>SummarizedExperiment</code>. Keys absent from <code>ids</code> keep their current value.</p>
+<code>SummarizedExperiment</code>. <code>local_SE_identifiers()</code> is the same for a whole
+function: call it at the top of a function that takes an SE, so that everything the
+function does reads the SE's identifiers and the session is restored on exit.
+Keys absent from <code>ids</code> keep their current value.</p>
     </div>
 
     <div class="section level2">
@@ -56,7 +65,9 @@ expression, and <code>with_SE_identifiers()</code> uses the identifiers stored o
 <span></span>
 <span><span class="fu">with_identifiers</span><span class="op">(</span><span class="va">ids</span>, <span class="va">code</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">with_SE_identifiers</span><span class="op">(</span><span class="va">se</span>, <span class="va">code</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">with_SE_identifiers</span><span class="op">(</span><span class="va">se</span>, <span class="va">code</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">local_SE_identifiers</span><span class="op">(</span><span class="va">se</span>, .local_envir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sys.parent.html" class="external-link">parent.frame</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -81,8 +92,9 @@ expression, and <code>with_SE_identifiers()</code> uses the identifiers stored o
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>local_identifiers()</code>: the identifiers active before, invisibly.
-<code>with_identifiers()</code> and <code>with_SE_identifiers()</code>: the value of <code>code</code>.</p>
+    <p><code>local_identifiers()</code> and <code>local_SE_identifiers()</code>: the identifiers
+active before, invisibly. <code>with_identifiers()</code> and <code>with_SE_identifiers()</code>:
+the value of <code>code</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

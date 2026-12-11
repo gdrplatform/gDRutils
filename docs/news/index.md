@@ -1,5 +1,39 @@
 # Changelog
 
+## gDRutils 1.13.16 - 2026-12-10
+
+- add
+  [`get_drug_units()`](https://gdrplatform.github.io/gDRstyle/reference/drug_units.md)
+  and
+  [`set_drug_units()`](https://gdrplatform.github.io/gDRstyle/reference/drug_units.md)
+  to store and read the concentration unit of each drug
+- add
+  [`normalize_unit()`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md),
+  [`unit_family()`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md),
+  [`unit_to_uM_factor()`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md)
+  and
+  [`convert_concentration()`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md)
+  for the unit table
+
+## gDRutils 1.13.15 - 2026-12-09
+
+- export
+  [`local_SE_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/local_identifiers.md)
+  to make the identifiers of an SE the active ones until the calling
+  function returns
+- add tests of which functions leave the session identifiers alone;
+  [`standardize_se()`](https://gdrplatform.github.io/gDRstyle/reference/standardize_se.md)
+  and
+  [`standardize_mae()`](https://gdrplatform.github.io/gDRstyle/reference/standardize_mae.md)
+  still leak
+
+## gDRutils 1.13.14 - 2026-12-08
+
+- update
+  [`get_testdata_codilution()`](https://gdrplatform.github.io/gDRstyle/reference/get_testdata_codilution.md)
+  and the tests for the co-dilution data of gDRtestData, now combination
+  experiments
+
 ## gDRutils 1.13.13 - 2026-12-07
 
 - add
