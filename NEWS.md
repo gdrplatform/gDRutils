@@ -1,3 +1,6 @@
+## gDRutils 1.13.20 - 2026-12-11
+* restore the warning and averaging of duplicated concentrations in the deprecated `logisticFit()` and `fit_curves()`
+
 ## gDRutils 1.13.19 - 2026-12-11
 * fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
 
