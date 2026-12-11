@@ -383,6 +383,11 @@ test_that("a slicing column the data lack drops out; one present with factors is
                       list(out = .cheap_fn), "single-agent", slicing_cols = cols,
                       slicing_values = c("GR", "RV"), fit_source = "s")
   expect_identical(.norm_assay(fac_s, "out"), .norm_assay(out, "out"))
+  # the slicing values written to the output are strings, not the factor codes of the input
+  for (res in list(fac, fac_s)) {
+    expect_type(.assay_dt(res, "out")$period, "character")
+    expect_type(.assay_dt(res, "out")$normalization_type, "character")
+  }
 })
 
 test_that("a column the fit function returns itself is not overwritten by the slice value", {
