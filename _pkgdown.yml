@@ -53,6 +53,12 @@ reference:
   - get_fit_fns
   - get_fit_fn
   - register_fit_fn
+- title: Concentration units
+  desc: >
+    The unit table, the conversion between molar units and the unit of
+    each drug that is stored in the metadata of a SummarizedExperiment.
+- contents:
+  - has_keyword("concentration_units")
 - title: JSON conversion
 - contents:
   - has_keyword("json_convert")
