@@ -15,6 +15,21 @@
 #' and \code{input_assay}).  Any profile field can be overridden with the
 #' corresponding argument.
 #'
+#' \subsection{Slicing on several columns}{
+#' Each (row x column) cell is split into slices and \code{fit_fn} is called once
+#' per slice.  \code{slicing_values} selects the values of the first column of
+#' \code{slicing_cols} (all values found when \code{NULL}).  Every other
+#' slicing column present in the cell iterates over the values it holds within
+#' that subset, \code{NA} included, so a time-course cell that nests several
+#' \code{Duration}s (and \code{period}s) gives one fit per
+#' (\code{normalization_type}, \code{Duration}, \code{period}).  Slicing
+#' columns the data lack drop out, and the value of each slicing column is
+#' written to the output rows unless \code{fit_fn} returns that column itself.
+#' With one slicing column the behaviour is that of earlier versions.
+#' Earlier versions sliced on the first column only and silently pooled the
+#' data of the other columns into one fit.
+#' }
+#'
 #' An optional \code{summary_fn} may be provided.  It is called once per
 #' (row x column) cell and receives all rows that \code{fit_fn} produced for
 #' that cell, returning a single summary row written to \code{summary_assay}.
@@ -47,10 +62,12 @@
 #'   \code{"combination"}, \code{"time-course"}.  Resolves profile defaults.
 #' @param slicing_cols character vector of column name(s) used to split each
 #'   BumpyMatrix cell into sub-experiments.  \code{NULL} uses the profile
-#'   default.
-#' @param slicing_values character vector of values to iterate over in
-#'   \code{slicing_cols}.  \code{NULL} iterates all unique values found in
-#'   each cell.
+#'   default.  With several columns, each combination of their values is one
+#'   slice (see Details).
+#' @param slicing_values character vector of values to iterate over in the
+#'   \emph{first} of \code{slicing_cols}.  \code{NULL} iterates all unique
+#'   values found in each cell.  The other slicing columns always iterate over
+#'   the values present in the data.
 #' @param input_assay name of the source BumpyMatrix assay.  \code{NULL} uses
 #'   the profile default.
 #' @param output_assay name of the assay to write fit results into.  Required.
@@ -315,6 +332,14 @@ apply_fit_to_se <- function(se,
 #' }
 #' }
 #'
+#' \subsection{Slicing on several columns}{
+#' The functions are called once per slice of each cell.  \code{slicing_values}
+#' selects the values of the first column of \code{slicing_cols}; every other
+#' slicing column present iterates over the values found in the data,
+#' \code{NA} included.  See \code{\link{apply_fit}}.  Earlier versions sliced
+#' on the first column only and silently pooled the other columns.
+#' }
+#'
 #' \subsection{Shared pre-computation (advanced)}{
 #' A single function can return a \strong{named list of named lists} to write
 #' multiple assays while computing expensive intermediates only once:
@@ -345,7 +370,11 @@ apply_fit_to_se <- function(se,
 #' @param data_type one of \code{"single-agent"}, \code{"co-dilution"},
 #'   \code{"combination"}, \code{"time-course"}.
 #' @param slicing_cols character vector; \code{NULL} uses profile default.
-#' @param slicing_values character vector; \code{NULL} uses profile default.
+#'   With several columns each combination of their values is one slice, as in
+#'   \code{\link{apply_fit}}.
+#' @param slicing_values character vector of values of the first slicing
+#'   column; \code{NULL} uses profile default.  The other slicing columns
+#'   iterate over the values present in the data.
 #' @param input_assay string; \code{NULL} uses profile default.
 #' @param merge \code{"merge"} or \code{"replace"}.
 #' @param on_error \code{"warn"} or \code{"stop"}.
@@ -416,7 +445,6 @@ apply_fits <- function(se,
   # function that wrote each assay: with the shared pre-computation pattern one
   # function can fill several assays
   producers <- character(0)
-  slice_col <- slicing_cols[1L]
 
   # Unsplit the BumpyMatrix ONCE into a flat data.table, then split by
   # (row × column) — avoids repeated S4 dispatch per cell that dominates
@@ -425,11 +453,10 @@ apply_fits <- function(se,
   dt_all <- data.table::as.data.table(
     BumpyMatrix::unsplitAsDataFrame(asy, row.field = "row", column.field = "column")
   )
-  # BumpyMatrix may store slicing_col (e.g. normalization_type) as a factor;
+  # BumpyMatrix may store slicing columns (e.g. normalization_type) as factors;
   # coerce to character so downstream comparisons and labels are always strings.
-  if (slice_col %in% names(dt_all) && is.factor(dt_all[[slice_col]])) {
-    dt_all[, (slice_col) := as.character(get(slice_col))]
-  }
+  .slicing_cols_as_character(dt_all, slicing_cols)
+  slice_col <- slicing_cols[1L]
   cell_list <- split(dt_all, by = c("row", "column"), sorted = FALSE)
 
   # Accumulate per-assay results: list(assay_name -> list of row data.tables)
@@ -450,14 +477,9 @@ apply_fits <- function(se,
       NA_character_
     }
 
-    for (val in vals) {
-      sub_dt <- if (slice_col %in% names(cell_dt) && !is.na(val)) {
-        cell_dt[cell_dt[[slice_col]] == val, ]
-      } else {
-        cell_dt
-      }
-      if (NROW(sub_dt) == 0L) next
-      label <- if (!is.na(val)) sprintf("%s=%s", slice_col, val) else "all"
+    for (slice in .cell_slices(cell_dt, slicing_cols, vals)) {
+      sub_dt <- slice$data
+      label <- slice$label
       # a multi-output function is listed once per assay it fills, but one call
       # already returns rows for all of them; calling it again duplicated the rows
       multi_done <- list()
@@ -475,9 +497,7 @@ apply_fits <- function(se,
               row_dt[["fit_source"]] <- fit_source
               row_dt[["row"]] <- r
               row_dt[["column"]] <- cc
-              if (!is.na(val) && !slice_col %in% names(row_dt)) {
-                row_dt[[slice_col]] <- val
-              }
+              row_dt <- .stamp_slice(row_dt, slice$values)
               if (assay_nm %in% out_assay_names) {
                 assay_results[[assay_nm]] <- c(
                   assay_results[[assay_nm]], list(row_dt)
@@ -501,9 +521,7 @@ apply_fits <- function(se,
         result_dt[["fit_source"]] <- fit_source
         result_dt[["row"]] <- r
         result_dt[["column"]] <- cc
-        if (!is.na(val) && !slice_col %in% names(result_dt)) {
-          result_dt[[slice_col]] <- val
-        }
+        result_dt <- .stamp_slice(result_dt, slice$values)
         assay_results[[fn_nm]] <- c(assay_results[[fn_nm]], list(result_dt))
         if (is.na(producers[fn_nm])) producers[[fn_nm]] <- fn_nm
       }
@@ -977,13 +995,15 @@ fit_drug_response_metrics_4p <- set_fit_fn_info(
 
 #' Build a per-cell wrapper for apply_bumpy_function
 #'
-#' Iterates over each unique combination of slicing_col values, filters the
-#' cell data.table, calls fit_fn, stamps fit_source and slicing column values,
-#' and rbinds all results.  Respects on_error semantics.
+#' Iterates over each slice of the cell (see \code{.cell_slices()}: the values
+#' of the first slicing column, times the values present of the others), calls
+#' fit_fn on the rows of the slice, stamps fit_source and the slicing column
+#' values, and rbinds all results.  Respects on_error semantics.
 #'
 #' @param fit_fn user-supplied fit function
 #' @param slicing_cols character vector of column names to slice by
-#' @param slicing_values character vector of values to iterate, or NULL for all
+#' @param slicing_values character vector of values of the first slicing column
+#'   to iterate, or NULL for all
 #' @param on_error \code{"warn"} or \code{"stop"}
 #' @param fit_source fit_source label
 #' @param fit_args named list of extra arguments passed to \code{fit_fn}
@@ -997,17 +1017,13 @@ fit_drug_response_metrics_4p <- set_fit_fn_info(
     avg_dt <- data.table::as.data.table(avg_df)
     results <- list()
 
-    # Determine the actual values to iterate for the primary slicing column.
-    # Multi-column slicing is deferred to a future iteration; for the POC the
-    # profiles always supply a single slicing column.
-    slice_col <- slicing_cols[1L]
-
     # BumpyMatrix may store slicing columns (e.g. normalization_type) as factors.
     # Coerce to character so subset comparisons and output labels are always strings.
-    if (slice_col %in% names(avg_dt) && is.factor(avg_dt[[slice_col]])) {
-      avg_dt[, (slice_col) := as.character(get(slice_col))]
-    }
+    .slicing_cols_as_character(avg_dt, slicing_cols)
+    slice_col <- slicing_cols[1L]
 
+    # Values to iterate for the first slicing column; the other slicing columns
+    # iterate over the values present (see .cell_slices()).
     vals <- if (!is.null(slicing_values)) {
       slicing_values
     } else if (slice_col %in% names(avg_dt)) {
@@ -1016,22 +1032,13 @@ fit_drug_response_metrics_4p <- set_fit_fn_info(
       NA_character_   # no slicing column present → one call on whole cell
     }
 
-    for (val in vals) {
-      sub_dt <- if (slice_col %in% names(avg_dt) && !is.na(val)) {
-        avg_dt[avg_dt[[slice_col]] == val, ]
-      } else {
-        avg_dt
-      }
-
-      if (NROW(sub_dt) == 0L) next
-
-      label <- if (!is.na(val)) sprintf("%s=%s", slice_col, val) else "all"
+    for (slice in .cell_slices(avg_dt, slicing_cols, vals)) {
       result_dt <- tryCatch({
-        res <- .call_fit_fn(fit_fn, sub_dt, fit_args)
+        res <- .call_fit_fn(fit_fn, slice$data, fit_args)
         data.table::as.data.table(as.list(res))
       }, error = function(e) {
         if (on_error == "stop") stop(e)
-        warning(sprintf("fit_fn failed for %s: %s", label, conditionMessage(e)))
+        warning(sprintf("fit_fn failed for %s: %s", slice$label, conditionMessage(e)))
         NULL
       })
 
@@ -1039,9 +1046,7 @@ fit_drug_response_metrics_4p <- set_fit_fn_info(
 
       # Stamp mandatory identifier columns (caller's value always wins)
       result_dt[["fit_source"]] <- fit_source
-      if (!is.na(val) && !slice_col %in% names(result_dt)) {
-        result_dt[[slice_col]] <- val
-      }
+      result_dt <- .stamp_slice(result_dt, slice$values)
 
       results[[length(results) + 1L]] <- result_dt
     }
@@ -1052,6 +1057,113 @@ fit_drug_response_metrics_4p <- set_fit_fn_info(
       data.table::rbindlist(results, fill = TRUE)
     }
   }
+}
+
+
+#' Coerce factor slicing columns to character
+#'
+#' BumpyMatrix may store slicing columns as factors.  Modifies \code{dt} by
+#' reference.
+#'
+#' @param dt data.table
+#' @param slicing_cols character vector of slicing column names
+#'
+#' @return \code{dt}, invisibly
+#'
+#' @keywords internal
+.slicing_cols_as_character <- function(dt, slicing_cols) {
+  for (sc in slicing_cols) {
+    if (sc %in% names(dt) && is.factor(dt[[sc]])) {
+      data.table::set(dt, j = sc, value = as.character(dt[[sc]]))
+    }
+  }
+  invisible(dt)
+}
+
+
+#' Split one cell into the slices to fit
+#'
+#' The first slicing column takes the values in \code{vals} (as given by the
+#' caller): a non-NA value keeps the rows of the cell that equal it, an NA value
+#' (or a cell without that column) keeps the whole cell.  Every further slicing
+#' column present in the cell iterates over the values it holds within that
+#' subset, in order of first appearance, NA included: each combination is one
+#' slice.  Slicing columns absent from the cell drop out.  With one slicing
+#' column this is the single-column slicing of earlier versions.
+#'
+#' @param cell_dt data.table of one (row x column) cell
+#' @param slicing_cols character vector of slicing column names
+#' @param vals values of the first slicing column to iterate
+#'
+#' @return list of slices, each a list with \code{data} (the rows to fit),
+#'   \code{values} (named list of the slicing values to stamp on the result)
+#'   and \code{label} (for messages); slices without rows are left out
+#'
+#' @keywords internal
+.cell_slices <- function(cell_dt, slicing_cols, vals) {
+  first <- slicing_cols[1L]
+  extra <- intersect(slicing_cols[-1L], names(cell_dt))
+  slices <- list()
+
+  for (val in vals) {
+    sub_dt <- if (first %in% names(cell_dt) && !is.na(val)) {
+      cell_dt[cell_dt[[first]] == val, ]
+    } else {
+      cell_dt
+    }
+    if (NROW(sub_dt) == 0L) next
+
+    values <- if (!is.na(val)) stats::setNames(list(val), first) else list()
+    label <- if (!is.na(val)) sprintf("%s=%s", first, val) else character(0)
+
+    if (length(extra) == 0L) {
+      groups <- list(NULL)
+    } else {
+      combos <- sub_dt[, list(.rows = list(.I)), by = extra]
+      groups <- lapply(seq_len(NROW(combos)), function(i) combos[i])
+    }
+
+    for (grp in groups) {
+      grp_values <- values
+      grp_label <- label
+      if (is.null(grp)) {
+        grp_dt <- sub_dt
+      } else {
+        grp_dt <- sub_dt[grp[[".rows"]][[1L]], ]
+        for (e in extra) {
+          grp_values[[e]] <- grp[[e]]
+          grp_label <- c(grp_label, sprintf("%s=%s", e, grp[[e]]))
+        }
+      }
+      slices[[length(slices) + 1L]] <- list(
+        data = grp_dt,
+        values = grp_values,
+        label = if (length(grp_label) > 0L) toString(grp_label) else "all"
+      )
+    }
+  }
+  slices
+}
+
+
+#' Stamp the slicing values on a fit result
+#'
+#' Adds the value of each slicing column the fit function did not return itself
+#' (the caller's value always wins).
+#'
+#' @param res_dt data.table of the fit result
+#' @param values named list of slicing values
+#'
+#' @return \code{res_dt} with the missing slicing columns added
+#'
+#' @keywords internal
+.stamp_slice <- function(res_dt, values) {
+  for (nm in names(values)) {
+    if (!nm %in% names(res_dt)) {
+      res_dt[[nm]] <- values[[nm]]
+    }
+  }
+  res_dt
 }
 
 
