@@ -184,6 +184,78 @@ test_that("merge_SE renames the identifier columns of the other inputs and leave
 })
 
 
+# the same data the way a PharmacoSet import stores it: one column for the cell line id
+# and name, one for the drug id and name
+.as_pset_like <- function(se) {
+  cd <- SummarizedExperiment::colData(se)
+  cd$Clid <- cd$CellLineName
+  cd$clid <- NULL
+  cd$CellLineName <- NULL
+  SummarizedExperiment::colData(se) <- cd
+  rd <- SummarizedExperiment::rowData(se)
+  rd$Gnumber <- NULL
+  SummarizedExperiment::rowData(se) <- rd
+  ids <- get_SE_identifiers(se)
+  ids[c("cellline", "cellline_name")] <- "Clid"
+  ids[c("drug", "drug_name")] <- "DrugName"
+  suppressWarnings(set_SE_identifiers(se, ids))
+}
+
+
+test_that(".to_target_identifiers copies a column shared by several identifiers to each target", {
+  std <- list(cellline = "clid", cellline_name = "CellLineName", drug = "Gnumber", drug_name = "DrugName")
+  shared <- list(cellline = "Clid", cellline_name = "Clid", drug = "DrugName", drug_name = "DrugName")
+
+  # the shared column is renamed to one target and copied to the others, in any key order
+  for (own in list(shared, rev(shared))) {
+    dt <- data.table::data.table(Clid = c("A", "B"), DrugName = c("d1", "d2"), x = 1:2)
+    out <- .to_target_identifiers(dt, own, std)
+    expect_setequal(names(out), c("clid", "CellLineName", "Gnumber", "DrugName", "x"))
+    expect_identical(out$clid, c("A", "B"))
+    expect_identical(out$CellLineName, c("A", "B"))
+    expect_identical(out$Gnumber, c("d1", "d2"))
+    expect_identical(out$DrugName, c("d1", "d2"))
+  }
+
+  # the other way round: two columns onto one target name, the first identifier wins
+  # and no column is overwritten or lost
+  dt <- data.table::data.table(clid = "C1", CellLineName = "A", Gnumber = "G1", DrugName = "d1")
+  out <- .to_target_identifiers(dt, std, shared)
+  expect_setequal(names(out), c("Clid", "CellLineName", "Gnumber", "DrugName"))
+  expect_identical(out$Clid, "C1")
+  expect_identical(out$CellLineName, "A")
+  expect_identical(out$DrugName, "d1")
+
+  # one-to-one renames are unchanged and an existing column is never overwritten
+  dt <- data.table::data.table(DrugID = "G1", Gnumber = "other", clid = "C1")
+  out <- .to_target_identifiers(dt, list(drug = "DrugID", cellline = "clid"),
+                                list(drug = "Gnumber", cellline = "CellLineID"))
+  expect_identical(names(out), c("DrugID", "Gnumber", "CellLineID"))
+  expect_identical(out$Gnumber, "other")
+})
+
+
+test_that("merge_SE fills the name columns from an input whose identifiers share columns", {
+  reset_env_identifiers()
+  on.exit(reset_env_identifiers(), add = TRUE)
+  pset <- .as_pset_like(se_mc)
+
+  merged <- merge_SE(list(ref = se_mc, pset = pset))
+  dt <- convert_se_assay_to_dt(merged, "Averaged")
+  for (col in c("clid", "CellLineName", "Gnumber", "DrugName")) {
+    expect_false(any(is.na(dt[[col]])), info = col)
+  }
+  expect_setequal(dt$CellLineName, SummarizedExperiment::colData(se_mc)$CellLineName)
+  expect_setequal(dt$DrugName, SummarizedExperiment::rowData(se_mc)$DrugName)
+
+  merged_pset_first <- merge_SE(list(pset = pset, ref = se_mc))
+  dt <- convert_se_assay_to_dt(merged_pset_first, "Averaged")
+  for (col in c("Clid", "DrugName")) {
+    expect_false(any(is.na(dt[[col]])), info = col)
+  }
+})
+
+
 test_that("merge_SE keeps every input under provenance$sources, with its metadata", {
   fitted <- .fit_mc(se_mc, "mine")
   bare <- se_mc
