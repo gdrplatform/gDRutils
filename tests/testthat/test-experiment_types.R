@@ -1680,27 +1680,36 @@ test_that("the built-in records declare RV and GR, the time-course record with i
              requires = c("cellline_ref_div_time", "duration"), direction = "lower_is_stronger",
              unit = "dimensionless")
   tc_rv <- list(id = "RV", label = "Relative Viability",
-                description = paste("Readout of the treated well divided by the 25 percent trimmed mean of the",
-                                    "vehicle readouts of the same plate, cell line and time point; 1 means no",
-                                    "change from the vehicle. One value per frame: Duration is the time of the",
-                                    "frame and period is empty"),
-                requires = character(0), direction = "lower_is_stronger", unit = "dimensionless")
+                description = paste("Mean over the frames of a time window [start, end) of the relative viability",
+                                    "of each frame, per well first and then over the replicate wells. The relative",
+                                    "viability of a frame is the readout of the treated well divided by the 25",
+                                    "percent trimmed mean of the vehicle readouts of the same plate, cell line and",
+                                    "frame; 1 means no change from the vehicle. A frame without a vehicle readout",
+                                    "has no value: it is left out of the mean, with a warning that gives the number",
+                                    "of frames dropped, and the window has no value (NA) when no frame has one. One",
+                                    "value per window: period is its name; the values of single frames are not",
+                                    "stored"),
+                requires = "duration", direction = "lower_is_stronger", unit = "dimensionless")
   tc_gr <- list(id = "GR", label = "GR value",
-                description = paste("Growth-rate inhibition over a time window: 2^(rate / control rate) - 1 per",
-                                    "well, where rate is the slope of LogFoldChange against Duration over all the",
-                                    "frames of the window (per day) and control rate is the mean of the slopes of",
-                                    "the vehicle wells of the same plate and cell line; the value is the mean over",
-                                    "the replicate wells. 1 means no effect on growth, 0 cytostatic, -1 complete",
-                                    "killing. One value per window: Duration is the end of the window and period",
-                                    "its name"),
+                description = paste("Growth-rate inhibition over a time window [start, end): 2^(rate / control rate)",
+                                    "- 1 per well, where rate is the slope of LogFoldChange against Duration over",
+                                    "all the frames of the window (per day) and control rate is the mean of the",
+                                    "slopes of the vehicle wells of the same plate, cell line and window; the value",
+                                    "is the mean over the replicate wells. 1 means no effect on growth, 0",
+                                    "cytostatic, -1 complete killing. One value per window: period is its name"),
                 requires = "duration", direction = "lower_is_stronger", unit = "dimensionless")
   for (nm in c("single-agent", "combination", "co-dilution")) {
     expect_identical(recs[[nm]]$normalizations, list(rv, gr), info = nm)
   }
   expect_identical(recs[["time-course"]]$normalizations, list(tc_rv, tc_gr))
-  # each says which time key it uses: RV the frame, GR the end of the window
-  expect_match(tc_rv$description, "Duration is the time of the frame", fixed = TRUE)
-  expect_match(tc_gr$description, "Duration is the end of the window", fixed = TRUE)
+  # RV and GR are treated alike: a value of a window, named by period, over the frames [start, end)
+  for (d in c(tc_rv$description, tc_gr$description)) {
+    expect_match(d, "time window [start, end)", fixed = TRUE)
+    expect_match(d, "period is its name", fixed = TRUE)
+  }
+  # the frames without a value (no vehicle) are left out of the mean, and none left means NA
+  expect_match(tc_rv$description, "left out of the mean", fixed = TRUE)
+  expect_match(tc_rv$description, "(NA) when no frame has one", fixed = TRUE)
 })
 
 
@@ -1750,12 +1759,13 @@ test_that("the normalizations of the built-in records agree with the fit profile
   desc <- get_identifiers_dt(get_description = TRUE)
   expect_match(desc[["cellline_ref_div_time"]], "reference division time")
   expect_match(desc[["duration"]], "Duration of treatment")
-  # time-course: GR needs the duration (the time of the measurements, which the slope is taken over), a
-  # role as well, and not the reference division time that the two-point GR of the end-point types may use
+  # time-course: RV and GR are values of a time window, so both need the duration (the time of the frames,
+  # which places them in a window and over which the GR slope is taken), a role as well; and not the
+  # reference division time that the two-point GR of the end-point types may use
   tc_norms <- get_experiment_type("time-course")$normalizations
-  expect_identical(lapply(tc_norms, function(n) n$requires), list(character(0), "duration"))
+  expect_identical(lapply(tc_norms, function(n) n$requires), list("duration", "duration"))
   expect_true(all(unlist(lapply(tc_norms, function(n) n$requires)) %in% roles))
-  # RV needs nothing more
+  # RV of an end-point type needs nothing more
   expect_identical(get_experiment_type("single-agent")$normalizations[[1]]$requires, character(0))
   # the direction of every built-in normalization is a lower value for a stronger effect
   expect_true(all(vapply(unlist(lapply(get_experiment_types(), function(r) r$normalizations), recursive = FALSE),
@@ -1872,7 +1882,7 @@ test_that("the metrics of the built-in records are the columns that the referenc
 ####
 #
 # The units are decided from the code (gDRcore normalize_SE() and calculate_GR_value() for RV and GR of the
-# end-point types, the design note of the standard time-course assays for RV per frame and GR per window,
+# end-point types, the design note of the standard time-course assays for RV and GR per time window,
 # the fit of gDRutils for the metrics), and the tests below check
 # what gDRutils can check of it: the fit and the golden objects that the gDRcore pipeline wrote.
 

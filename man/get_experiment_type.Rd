@@ -21,9 +21,13 @@ objects valid.}
 \item{\code{group}}{The experiment group, see \code{\link{get_experiment_groups}}.}
 \item{\code{description}}{Human-readable description.}
 \item{\code{nested_roles}}{Identifier \emph{roles} (keys of
-\code{names(get_default_identifiers())}) that index the rows inside each assay cell.
+\code{names(get_default_identifiers())}) that index the rows inside each cell of the assays
+the standard fit reads (the first fit profile has the same \code{nested_cols}).
 A role is mapped to a column name by \code{\link{get_env_identifiers}}, so a record
-never holds a column name.}
+never holds a column name. For \code{time-course} it is the concentration: the cells of
+\code{RawTreated}, \code{Controls} and \code{LogFoldChange} also nest the duration, the
+time of each frame, which \code{Normalized}, \code{Averaged} and \code{Metrics} do not
+have (they hold one value per time window, named in the column \code{period}).}
 \item{\code{layouts}}{\code{NULL}, or \code{attribute}, \code{values} and \code{per}: a
 label that tells apart layouts inside one experiment (for combination, the label of
 \code{\link{get_combo_layout}}).}
@@ -44,7 +48,7 @@ are regenerated.}
 \code{\link{get_fit_profile}}. The \code{input_assay} of a profile is one of the declared
 \code{assays}. The first profile is the one the standard fit of the type uses (the record of
 \code{time-course} lists \code{time-course-standard}, which reads \code{Averaged} and slices on
-\code{normalization_type}, \code{Duration} and \code{period}). The profiles
+\code{normalization_type} and \code{period}, the window). The profiles
 \code{time-course} and \code{time-course-metrics} belong to the legacy
 \code{fit_SE.timecourse()}, whose \code{GrowthRates} is no assay of the
 \code{MultiAssayExperiment}; no record lists them.}

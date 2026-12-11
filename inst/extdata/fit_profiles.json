@@ -76,7 +76,6 @@
     "time-course-standard": {
       "slicing_cols": [
         "normalization_type",
-        "Duration",
         "period"
       ],
       "slicing_values": [
@@ -85,11 +84,10 @@
       ],
       "input_assay": "Averaged",
       "nested_cols": [
-        "concentration",
-        "duration"
+        "concentration"
       ],
-      "nested_cols_note": "Standard fit of a time-course SE, through the same assays as single-agent and combination: apply_fit() reads Averaged, whose cells hold one row per concentration, Duration and period, and fits one curve per (normalization_type, Duration, period) slice, so the rows fit_fn receives are indexed by concentration. normalization_type, Duration and period are slicing columns (several, see apply_fit()); slicing_values filters the first of them (GR and RV), the other two iterate over the values present: RV has one slice per frame (Duration = the frame, period empty) and GR one per window (Duration = the end of the window, period = its name). nested_cols follow the nested_roles of the time-course record: the cells of every assay of a time-course SE nest the concentration and the duration. The fit consumes Duration as a slicing column, so fit_fn itself sees rows indexed by concentration only. slicing_cols are column names, not roles: Duration is the default column of the duration role. Not read by fit_SE.timecourse(), which keeps the profiles 'time-course' and 'time-course-metrics'. identifier keys resolved at runtime via gDRutils::get_env_identifiers()",
-      "description": "Time-course through the standard assays: dose-response fit of the Averaged assay, one curve per normalization_type (GR, RV), Duration and period; fit_fn receives one data.table per slice, rows indexed by concentration. The profile of the time-course record; the profiles 'time-course' and 'time-course-metrics' belong to the legacy fit_SE.timecourse()."
+      "nested_cols_note": "Standard fit of a time-course SE, through the same assays as single-agent and combination: apply_fit() reads Averaged, whose cells hold one row per concentration for each normalization_type and period, and fits one curve per (normalization_type, period) slice, so the rows fit_fn receives are indexed by concentration only, as in single-agent. normalization_type and period are slicing columns (several, see apply_fit()); slicing_values filters the first of them (GR and RV), period iterates over the windows present: RV and GR have one value per concentration and window, and the period is the name of the window (one window, named all, when none is defined). Duration is the nested time key of RawTreated, Controls and LogFoldChange; it is not a column of Averaged and not a slicing column, because RV and GR of a window are made from all the frames of the window before the fit. An arm of a combination is a row of the SE (the partner drug and its concentration are in rowData), so the partner concentration is not nested either. slicing_cols are column names, not roles: period has no identifier role. Not read by fit_SE.timecourse(), which keeps the profiles 'time-course' and 'time-course-metrics'. identifier keys resolved at runtime via gDRutils::get_env_identifiers()",
+      "description": "Time-course through the standard assays: dose-response fit of the Averaged assay, one curve per normalization_type (GR, RV) and period (window); fit_fn receives one data.table per slice, rows indexed by concentration. The profile of the time-course record; the profiles 'time-course' and 'time-course-metrics' belong to the legacy fit_SE.timecourse()."
     }
   },
   "fit_config": {

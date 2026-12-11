@@ -75,9 +75,10 @@ validate_se_assay_name <- function(se, name) {
 #' regenerated); they become required once objects are regenerated. When one of them is
 #' present it is validated: its dimnames are those of the SE, its \code{normalization_type}
 #' values are among the normalizations of the \code{time-course} record
-#' (\code{\link{get_experiment_normalizations}}: \code{RV} and \code{GR}), it has the key of the
-#' time of each value (the \code{duration} identifier, \code{Duration} by default), and
-#' \code{Metrics} also has \code{fit_source}.
+#' (\code{\link{get_experiment_normalizations}}: \code{RV} and \code{GR}), it has the column
+#' \code{period}, the name of the time window each value belongs to (they have no
+#' \code{Duration}: RV and GR are values of a window), and \code{Metrics} also has
+#' \code{fit_source}.
 #' @keywords experiment
 #'
 #' @return \code{NULL} invisibly if the SummarizedExperiment is valid.
@@ -168,15 +169,20 @@ validate_SE <- function(se,
 #' @keywords internal
 .TIME_COURSE_STANDARD_ASSAYS <- c("Normalized", "Averaged", "Metrics")
 
+# The column that labels the time window of a value in the standard assays of a time-course SE.
+# It is a column name, not an identifier role (the profile time-course-standard slices on it).
+#' @keywords internal
+.TIME_COURSE_PERIOD_COL <- "period"
+
 # What validate_SE() checks of the standard assays of a time-course SE when they are present,
 # the way it checks Metrics of a single-agent SE (dimnames, normalization_type, fit_source), and
 # in addition that the values of normalization_type are the normalizations of the record and
-# that every row carries the key of its time (the duration identifier: the frame for RV, the end
-# of the window for GR).
+# that every row is labelled by its window (the column period). RV and GR are values of a window,
+# so the cells hold no Duration: Duration is the nested time key of RawTreated, Controls and
+# LogFoldChange only.
 #' @keywords internal
 .validate_time_course_standard_assays <- function(se) {
   declared <- get_experiment_normalizations(get_supported_experiments("time-course"))
-  duration <- get_env_identifiers("duration")
   for (assay_name in intersect(.TIME_COURSE_STANDARD_ASSAYS, assayNames(se))) {
     asy <- assay(se, assay_name)
     validate_dimnames(se, asy)
@@ -184,7 +190,7 @@ validate_SE <- function(se,
       stop(sprintf("the time-course assay '%s' must hold a data frame in every cell", assay_name), call. = FALSE)
     }
     # the columns of the cells themselves, not of the metadata merged in by convert_se_assay_to_dt()
-    required_cols <- c("normalization_type", duration, if (assay_name == "Metrics") "fit_source")
+    required_cols <- c("normalization_type", .TIME_COURSE_PERIOD_COL, if (assay_name == "Metrics") "fit_source")
     absent <- setdiff(required_cols, BumpyMatrix::commonColnames(asy))
     if (length(absent) > 0L) {
       stop(sprintf("the time-course assay '%s' has no column %s", assay_name, toString(sQuote(absent, FALSE))),

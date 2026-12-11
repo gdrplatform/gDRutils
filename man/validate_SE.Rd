@@ -23,9 +23,10 @@ time-course objects hold only the three assays above (none is known to have been
 regenerated); they become required once objects are regenerated. When one of them is
 present it is validated: its dimnames are those of the SE, its \code{normalization_type}
 values are among the normalizations of the \code{time-course} record
-(\code{\link{get_experiment_normalizations}}: \code{RV} and \code{GR}), it has the key of the
-time of each value (the \code{duration} identifier, \code{Duration} by default), and
-\code{Metrics} also has \code{fit_source}.}
+(\code{\link{get_experiment_normalizations}}: \code{RV} and \code{GR}), it has the column
+\code{period}, the name of the time window each value belongs to (they have no
+\code{Duration}: RV and GR are values of a window), and \code{Metrics} also has
+\code{fit_source}.}
 }
 \value{
 \code{NULL} invisibly if the SummarizedExperiment is valid.

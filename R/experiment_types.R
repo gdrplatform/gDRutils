@@ -15,7 +15,9 @@
 #   group              string; the experiment group (derived list of get_experiment_groups())
 #   description        string
 #   nested_roles       character; identifier ROLES (keys of IDENTIFIERS_LIST) that index the rows
-#                      inside each BumpyMatrix cell; never column names
+#                      inside each BumpyMatrix cell of the assays the standard fit reads (the
+#                      nested_cols of the first fit profile); never column names. A time-course
+#                      object also nests the duration in RawTreated, Controls and LogFoldChange
 #   layouts            NULL or list(attribute, values, per): a property of the rows of one
 #                      experiment (the label of get_combo_layout()), not a second type
 #   assays             list by stage (raw, controls, normalized, averaged, metrics, other)
@@ -612,9 +614,13 @@ get_experiment_types <- function(status = NULL) {
 #'   \item{\code{group}}{The experiment group, see \code{\link{get_experiment_groups}}.}
 #'   \item{\code{description}}{Human-readable description.}
 #'   \item{\code{nested_roles}}{Identifier \emph{roles} (keys of
-#'     \code{names(get_default_identifiers())}) that index the rows inside each assay cell.
+#'     \code{names(get_default_identifiers())}) that index the rows inside each cell of the assays
+#'     the standard fit reads (the first fit profile has the same \code{nested_cols}).
 #'     A role is mapped to a column name by \code{\link{get_env_identifiers}}, so a record
-#'     never holds a column name.}
+#'     never holds a column name. For \code{time-course} it is the concentration: the cells of
+#'     \code{RawTreated}, \code{Controls} and \code{LogFoldChange} also nest the duration, the
+#'     time of each frame, which \code{Normalized}, \code{Averaged} and \code{Metrics} do not
+#'     have (they hold one value per time window, named in the column \code{period}).}
 #'   \item{\code{layouts}}{\code{NULL}, or \code{attribute}, \code{values} and \code{per}: a
 #'     label that tells apart layouts inside one experiment (for combination, the label of
 #'     \code{\link{get_combo_layout}}).}
@@ -635,7 +641,7 @@ get_experiment_types <- function(status = NULL) {
 #'     \code{\link{get_fit_profile}}. The \code{input_assay} of a profile is one of the declared
 #'     \code{assays}. The first profile is the one the standard fit of the type uses (the record of
 #'     \code{time-course} lists \code{time-course-standard}, which reads \code{Averaged} and slices on
-#'     \code{normalization_type}, \code{Duration} and \code{period}). The profiles
+#'     \code{normalization_type} and \code{period}, the window). The profiles
 #'     \code{time-course} and \code{time-course-metrics} belong to the legacy
 #'     \code{fit_SE.timecourse()}, whose \code{GrowthRates} is no assay of the
 #'     \code{MultiAssayExperiment}; no record lists them.}
@@ -729,8 +735,8 @@ get_experiment_type <- function(name) {
 #' (the \code{normalizations} field, see \code{\link{get_experiment_type}}): the values that
 #' \code{normalization_type} takes in the assays of the type. The built-in cell-growth types
 #' (single-agent, combination and co-dilution) declare \code{"RV"} (relative viability) and
-#' \code{"GR"} (growth-rate inhibition value); time-course declares the same two, \code{"RV"} per
-#' frame and \code{"GR"} per time window. A type registered with
+#' \code{"GR"} (growth-rate inhibition value); time-course declares the same two, each computed
+#' for the time windows (periods) of the experiment. A type registered with
 #' \code{\link{register_experiment_type}} declares its own, or the slicing values of its fit
 #' profiles when it declares none.
 #'

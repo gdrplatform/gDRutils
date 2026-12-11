@@ -19,8 +19,8 @@ Returns the ids of the normalizations that the record of an experiment type decl
 (the \code{normalizations} field, see \code{\link{get_experiment_type}}): the values that
 \code{normalization_type} takes in the assays of the type. The built-in cell-growth types
 (single-agent, combination and co-dilution) declare \code{"RV"} (relative viability) and
-\code{"GR"} (growth-rate inhibition value); time-course declares the same two, \code{"RV"} per
-frame and \code{"GR"} per time window. A type registered with
+\code{"GR"} (growth-rate inhibition value); time-course declares the same two, each computed
+for the time windows (periods) of the experiment. A type registered with
 \code{\link{register_experiment_type}} declares its own, or the slicing values of its fit
 profiles when it declares none.
 }

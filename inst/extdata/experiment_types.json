@@ -547,10 +547,9 @@
       "key": "time-course",
       "status": "live",
       "group": "time-course",
-      "description": "Live-cell imaging; cell counts over time. The pipeline makes LogFoldChange and, through the same steps as the other types, Normalized (RV per frame and GR per window as rows of normalization_type), Averaged and Metrics, fitted on the first profile of fit_profiles (time-course-standard). RawTreated, Controls and LogFoldChange are the required assays: stored objects hold only those, and validate_SE() validates Normalized, Averaged and Metrics when they are present; they will be required once objects are regenerated. The legacy fit_SE.timecourse(), with its own profiles (time-course, time-course-metrics) and the GrowthRates SE, is not declared here",
+      "description": "Live-cell imaging; cell counts over time. The pipeline makes LogFoldChange and, through the same steps as the other types, Normalized, Averaged and Metrics, with RV and GR as rows of normalization_type. Both are computed for the defined time windows (periods; one window, named all, when none is defined) and labelled by the window in the column period; no value per frame is stored. Metrics are fitted on the first profile of fit_profiles (time-course-standard), one curve per normalization_type and period. Duration is the nested time key of RawTreated, Controls and LogFoldChange, whose cells nest the concentration and the duration; Normalized, Averaged and Metrics have no Duration, so nested_roles lists the role that indexes the rows of the assays the fit reads. RawTreated, Controls and LogFoldChange are the required assays: stored objects hold only those, and validate_SE() validates Normalized, Averaged and Metrics when they are present; they will be required once objects are regenerated. The legacy fit_SE.timecourse(), with its own profiles (time-course, time-course-metrics) and the GrowthRates SE, is not declared here",
       "nested_roles": [
-        "concentration",
-        "duration"
+        "concentration"
       ],
       "layouts": null,
       "assays": {
@@ -590,15 +589,17 @@
         {
           "id": "RV",
           "label": "Relative Viability",
-          "description": "Readout of the treated well divided by the 25 percent trimmed mean of the vehicle readouts of the same plate, cell line and time point; 1 means no change from the vehicle. One value per frame: Duration is the time of the frame and period is empty",
-          "requires": [],
+          "description": "Mean over the frames of a time window [start, end) of the relative viability of each frame, per well first and then over the replicate wells. The relative viability of a frame is the readout of the treated well divided by the 25 percent trimmed mean of the vehicle readouts of the same plate, cell line and frame; 1 means no change from the vehicle. A frame without a vehicle readout has no value: it is left out of the mean, with a warning that gives the number of frames dropped, and the window has no value (NA) when no frame has one. One value per window: period is its name; the values of single frames are not stored",
+          "requires": [
+            "duration"
+          ],
           "direction": "lower_is_stronger",
           "unit": "dimensionless"
         },
         {
           "id": "GR",
           "label": "GR value",
-          "description": "Growth-rate inhibition over a time window: 2^(rate / control rate) - 1 per well, where rate is the slope of LogFoldChange against Duration over all the frames of the window (per day) and control rate is the mean of the slopes of the vehicle wells of the same plate and cell line; the value is the mean over the replicate wells. 1 means no effect on growth, 0 cytostatic, -1 complete killing. One value per window: Duration is the end of the window and period its name",
+          "description": "Growth-rate inhibition over a time window [start, end): 2^(rate / control rate) - 1 per well, where rate is the slope of LogFoldChange against Duration over all the frames of the window (per day) and control rate is the mean of the slopes of the vehicle wells of the same plate, cell line and window; the value is the mean over the replicate wells. 1 means no effect on growth, 0 cytostatic, -1 complete killing. One value per window: period is its name",
           "requires": [
             "duration"
           ],
