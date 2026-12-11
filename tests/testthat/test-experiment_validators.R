@@ -316,6 +316,11 @@ test_that("an SE of one type is not valid as another", {
 
 
 # The verdict of validate_MAE() (does it stop?) and the verdict of the MAE-level schema.
+# Scope: validate_MAE() judges the MAE (names of the experiments, assays of each SE), which is what
+# the "mae" entry of validate_mae_with_schema() judges. The "experiment:<type>" entries of that
+# function judge more: the SE schema (se.json) also requires the metadata title, description and
+# sources, which the golden SEs do not carry and validate_MAE() never required. They are therefore
+# outside the verdict compared here, and pinned in their own test below.
 mae_verdict_by_validator <- function(mae) {
   tryCatch({
     validate_MAE(mae)
@@ -353,6 +358,19 @@ test_that("validate_MAE() and the MAE-level schema give the same verdict on the 
   expect_true(name_refused_by_validator(mae))
   expect_false(mae_verdict_by_validator(mae))
   expect_false(mae_verdict_by_schema(mae))
+})
+
+test_that("the experiment entries of the schema judge the SE metadata, which validate_MAE() does not", {
+  for (nm in c("finalMAE_small", "finalMAE_combo_matrix_small")) {
+    mae <- get_synthetic_data(nm)
+    expect_true(mae_verdict_by_validator(mae), info = nm)
+    res <- validate_mae_with_schema(mae)
+    expect_true(res[["mae"]], info = nm)
+    exp_entries <- res[grepl("^experiment:", names(res))]
+    expect_true(length(exp_entries) > 0, info = nm)
+    # the golden SEs lack the metadata of se.json: a known and documented scope difference
+    expect_false(all(vapply(exp_entries, isTRUE, logical(1))), info = nm)
+  }
 })
 
 test_that("validate_MAE() and the MAE-level schema give the same verdict on a registered type", {

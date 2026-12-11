@@ -1,3 +1,6 @@
+## gDRutils 1.13.21 - 2026-12-11
+* add a test that documents the scope of the verdict comparison: the experiment entries of the schema also judge the SE metadata
+
 ## gDRutils 1.13.20 - 2026-12-11
 * fix `validate_mae_with_schema()` to return `TRUE` for a valid MAE, as its help says
 * add tests that `validate_MAE()` and the MAE schema give one verdict on the golden objects and a registered type
