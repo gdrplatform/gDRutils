@@ -1,5 +1,9 @@
-## gDRutils 1.13.16 - 2026-12-11
+## gDRutils 1.13.17 - 2026-12-11
 * fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
+
+## gDRutils 1.13.16 - 2026-12-10
+* add `get_drug_units()` and `set_drug_units()` to store and read the concentration unit of each drug
+* add `normalize_unit()`, `unit_family()`, `unit_to_uM_factor()` and `convert_concentration()` for the unit table
 
 ## gDRutils 1.13.15 - 2026-12-09
 * export `local_SE_identifiers()` to make the identifiers of an SE the active ones until the calling function returns
