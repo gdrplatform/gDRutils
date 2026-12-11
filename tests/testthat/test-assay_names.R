@@ -126,3 +126,51 @@ test_that("get_combo_score_assay_names", {
   expect_error(get_combo_score_assay_names(type = "bad_type"),
                "Assertion on 'bad_type' failed")
 })
+
+test_that("the assay names are the assays that the registry declares for the built-in types", {
+  # pinned, so that a change of a name or of a pretty name is noticed
+  expect_identical(
+    get_assay_names(),
+    c(raw = "RawTreated", control = "Controls", normalized = "Normalized", averaged = "Averaged",
+      metrics = "Metrics", excess = "excess", scores = "scores", isobolograms = "isobolograms")
+  )
+  expect_identical(
+    get_assay_names(prettify = TRUE),
+    c(raw = "Raw Treated", control = "Controls", normalized = "Normalized", averaged = "Averaged",
+      metrics = "Metrics", excess = "Excess", scores = "Scores", isobolograms = "isobolograms")
+  )
+  expect_identical(get_combo_assay_names(), c(excess = "excess", scores = "scores", isobolograms = "isobolograms"))
+  expect_identical(get_assay_names(data_type = "single-agent"), get_assay_names()[1:5])
+
+  # every assay of the table is declared by the record of its data type
+  tbl <- gDRutils:::.assay_info_tbl()
+  declared <- list("single-agent" = unlist(get_experiment_type("single-agent")$assays, use.names = FALSE),
+                   combo = unlist(get_experiment_type("combination")$assays, use.names = FALSE))
+  for (i in seq_len(NROW(tbl))) {
+    expect_true(tbl$name[[i]] %in% declared[[tbl$data_type[[i]]]], info = tbl$name[[i]])
+  }
+  # the names the pipeline writes are assays of the golden objects
+  se_sa <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  se_combo <- get_synthetic_data("finalMAE_combo_matrix_small")[["combination"]]
+  expect_true(all(get_assay_names(data_type = "single-agent") %in% SummarizedExperiment::assayNames(se_sa)))
+  expect_true(all(get_combo_assay_names() %in% SummarizedExperiment::assayNames(se_combo)))
+})
+
+test_that("the raw assay can be converted by its name", {
+  se <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  nm <- get_assay_names()[["raw"]]
+  expect_true(nm %in% SummarizedExperiment::assayNames(se))
+  expect_s3_class(convert_se_assay_to_custom_dt(se, nm), "data.table")
+})
+
+test_that("registering an experiment type leaves the assay names alone", {
+  before <- get_assay_names()
+  register_fit_profile("biochemical", slicing_cols = "normalization_type", input_assay = "Averaged")
+  on.exit(rm(list = "biochemical", envir = gDRutils:::.fit_profile_env), add = TRUE)
+  with_experiment_types({
+    register_experiment_type(name = "biochemical", key = "bio", nested_roles = "concentration",
+                             assays = list(normalized = "Normalized", averaged = "Averaged", other = "Counts"),
+                             fit_profiles = "biochemical")
+    expect_identical(get_assay_names(), before)
+  })
+})

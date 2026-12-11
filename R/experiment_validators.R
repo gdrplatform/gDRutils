@@ -61,15 +61,32 @@ validate_se_assay_name <- function(se, name) {
 #' - detection of mismatch of CLIDs inside colData and colnames (different order),
 #' - correctness of metadata names.
 #'
+#' The assays and the metadata an SE must carry are those that the record of its experiment
+#' type requires (\code{required_assays} and \code{required_metadata} in
+#' \code{\link{get_experiment_type}}), so a type registered with
+#' \code{\link{register_experiment_type}} is validated against what it declares, and the error
+#' names the missing assay. The same record sets two content checks. A record that has a
+#' \code{Metrics} table among its required assays (single-agent) also requires the columns
+#' \code{normalization_type} and \code{fit_source} (its \code{fixed_headers}) in it. A record
+#' with \code{partner_drug_allowed = FALSE} (single-agent, or a registered type that does not
+#' say otherwise) must not carry a partner drug in its rows. The checks of the built-in types
+#' are those that \code{validate_SE()} has always made.
+#'
+#' Without \code{data_type} the SE is checked as an end-point experiment: it needs the
+#' assays \code{Normalized} and \code{Averaged} and the metadata, and no other check is made.
+#'
 #' @param se SummarizedExperiment object
 #' produced by the gDR pipeline
-#' @param expect_single_agent a logical indicating if the function
-#' should check whether the SummarizedExperiment is single-agent data
+#' @param expect_single_agent Deprecated: use \code{data_type = "single-agent"}. A logical;
+#' if \code{TRUE} the rules of the single-agent record (see \code{\link{get_experiment_type}})
+#' apply on top of those of \code{data_type}, or alone when \code{data_type} is \code{NULL}.
 #' @param data_type string or \code{NULL}; the experiment type of \code{se}, one of
-#' \code{\link{get_supported_experiments}()}. It sets the assays the SE must carry:
-#' time-course data stops at \code{LogFoldChange}, so a time-course SE needs
-#' \code{RawTreated}, \code{Controls} and \code{LogFoldChange}; every other type, and
-#' \code{NULL}, needs \code{Normalized} and \code{Averaged}.
+#' \code{\link{get_supported_experiments}()}: a built-in type or a type registered in the
+#' session. It selects the record whose required assays and metadata the SE must carry. For
+#' instance a time-course SE needs \code{RawTreated}, \code{Controls} and
+#' \code{LogFoldChange}, a single-agent SE needs \code{Normalized}, \code{Averaged} and
+#' \code{Metrics}. For a type registered in the session, the record that \code{se} carries
+#' governs when it has one (see \code{\link{register_experiment_type}}).
 #' @keywords experiment
 #'
 #' @return \code{NULL} invisibly if the SummarizedExperiment is valid.
@@ -80,6 +97,7 @@ validate_se_assay_name <- function(se, name) {
 #' mae <- get_synthetic_data("finalMAE_small.qs2")
 #' se <- mae[[1]]
 #' validate_SE(se)
+#' validate_SE(se, data_type = "single-agent")
 #'
 validate_SE <- function(se,
                         expect_single_agent = FALSE,
@@ -88,24 +106,27 @@ validate_SE <- function(se,
   checkmate::assert_class(se, "SummarizedExperiment")
   checkmate::assert_flag(expect_single_agent)
   checkmate::assert_choice(data_type, get_supported_experiments(), null.ok = TRUE)
-  is_time_course <- identical(data_type, get_supported_experiments("time-course"))
-  if (is_time_course && expect_single_agent) {
-    stop("a time-course SE is not single-agent data: set 'expect_single_agent' to FALSE")
+  if (!missing(expect_single_agent)) {
+    .Deprecated(
+      msg = paste("The argument 'expect_single_agent' of validate_SE() is deprecated:",
+                  "use data_type = \"single-agent\"; the record of the type holds the rules."),
+      package = "gDRutils"
+    )
   }
   local_SE_identifiers(se)
-  exp_assay_names <- .expected_SE_assays(is_time_course)
-  checkmate::assert_subset(exp_assay_names, assayNames(se))
-  exp_metadata_names <- c("experiment_metadata", "Keys")
-  checkmate::assert_true(all(exp_metadata_names %in% names(S4Vectors::metadata(se))))
+  rules <- .SE_validation_rules(se, data_type, expect_single_agent)
+  exp_assay_names <- rules[["assays"]]
+  .assert_SE_requirements(se, rules)
   for (assay_name in exp_assay_names) {
     validate_dimnames(se, assay(se, assay_name))
   }
-  .check_SE_identifier_columns(se, exp_assay_names)
-  if (expect_single_agent) {
-    checkmate::assert_subset("Metrics", assayNames(se))
-    validate_dimnames(se, assay(se, "Metrics"))
-    checkmate::assert_true(all(c("normalization_type", "fit_source") %in%
-                                 names(convert_se_assay_to_dt(se, "Metrics"))))
+  .check_SE_identifier_columns(se, setdiff(exp_assay_names, rules[["metrics_assays"]]))
+  for (assay_name in rules[["metrics_assays"]]) {
+    lacking <- setdiff(rules[["metrics_headers"]], names(convert_se_assay_to_dt(se, assay_name)))
+    if (length(lacking) > 0L) {
+      stop(sprintf("The assay '%s' lacks the column(s) %s that %s requires of it",
+                   assay_name, toString(sQuote(lacking, FALSE)), rules[["what"]]), call. = FALSE)
+    }
   }
   coldata <- colData(se)
   rowdata <- rowData(se)
@@ -123,11 +144,12 @@ validate_SE <- function(se,
   checkmate::assert_false(any(stats::na.omit(unlist(coldata)) == ""))
   checkmate::assert_false(any(stats::na.omit(unlist(rowdata)) == ""))
 
-  # Validate the correctness of single-agent data
+  # Validate the correctness of single-agent data: the rows of a type that does not allow a
+  # partner drug carry none
   drug_name2 <- get_env_identifiers("drug_name2")
   concentration2 <- get_env_identifiers("concentration2")
   vars_cotreatment <- intersect(c(drug_name2, concentration2), names(rowdata))
-  if (expect_single_agent && length(vars_cotreatment) > 0) {
+  if (!rules[["partner_drug_allowed"]] && length(vars_cotreatment) > 0) {
     if (drug_name2 %in% names(rowdata)) {
       checkmate::assert_subset(rowdata[[drug_name2]], get_SE_identifiers(se, "untreated_tag", simplify = TRUE))
     }
@@ -138,15 +160,66 @@ validate_SE <- function(se,
   invisible(NULL)
 }
 
-# The assays every SE of a type carries. Time-course data stops at LogFoldChange: the
-# pipeline neither averages nor fits it, so it has no Normalized or Averaged assay.
+# What an SE must have, read from the record of its type. `data_type` NULL is an end-point
+# experiment without a type: Normalized and Averaged, the default metadata, no content check.
+# The deprecated flag adds the single-agent record on top, as it always did.
 #' @keywords internal
-.expected_SE_assays <- function(is_time_course) {
-  if (is_time_course) {
-    c("RawTreated", "Controls", "LogFoldChange")
+.SE_validation_rules <- function(se, data_type, expect_single_agent = FALSE) {
+  records <- if (is.null(data_type)) {
+    list(NULL)
   } else {
-    c("Normalized", "Averaged")
+    list(.experiment_record_for(data_type, se))
   }
+  if (expect_single_agent) {
+    records <- c(records, list(.experiment_record_for(get_supported_experiments("sa"))))
+  }
+  rules <- lapply(records, .SE_rules_of_record)
+  pick <- function(field) unique(unlist(lapply(rules, `[[`, field), use.names = FALSE))
+  list(
+    what = paste(vapply(rules, `[[`, character(1), "what"), collapse = " and "),
+    assays = pick("assays"),
+    metadata = pick("metadata"),
+    metrics_assays = pick("metrics_assays"),
+    metrics_headers = pick("metrics_headers"),
+    partner_drug_allowed = all(vapply(rules, `[[`, logical(1), "partner_drug_allowed"))
+  )
+}
+
+# The rules of one record (NULL: no type). A required metrics table must carry the fixed headers
+# the fit creates in it, normalization_type and fit_source, when the record lists them.
+#' @keywords internal
+.SE_rules_of_record <- function(rec) {
+  if (is.null(rec)) {
+    return(list(what = "an SE without a data_type", assays = c("Normalized", "Averaged"),
+                metadata = .EXPERIMENT_DEFAULT_METADATA, metrics_assays = character(0),
+                metrics_headers = character(0), partner_drug_allowed = TRUE))
+  }
+  list(
+    what = sprintf("the experiment type '%s'", rec[["name"]]),
+    assays = rec[["required_assays"]],
+    metadata = rec[["required_metadata"]],
+    metrics_assays = intersect(rec[["required_assays"]], rec[["assays"]][["metrics"]]),
+    metrics_headers = intersect(c("normalization_type", "fit_source"), rec[["fixed_headers"]]),
+    partner_drug_allowed = rec[["partner_drug_allowed"]]
+  )
+}
+
+# The error names what is missing and the type that asks for it.
+#' @keywords internal
+.assert_SE_requirements <- function(se, rules) {
+  missing_assays <- setdiff(rules[["assays"]], assayNames(se))
+  if (length(missing_assays) > 0L) {
+    stop(sprintf("The SE lacks the assay(s) %s that %s requires. Its assays: %s",
+                 toString(sQuote(missing_assays, FALSE)), rules[["what"]],
+                 toString(sQuote(assayNames(se), FALSE))), call. = FALSE)
+  }
+  missing_metadata <- setdiff(rules[["metadata"]], names(S4Vectors::metadata(se)))
+  if (length(missing_metadata) > 0L) {
+    stop(sprintf("The SE lacks the metadata %s that %s requires. Its metadata: %s",
+                 toString(sQuote(missing_metadata, FALSE)), rules[["what"]],
+                 toString(sQuote(names(S4Vectors::metadata(se)), FALSE))), call. = FALSE)
+  }
+  invisible(NULL)
 }
 
 # The identifiers an SE stores are now what reads it (see local_identifiers()), so one
@@ -188,6 +261,15 @@ validate_SE <- function(se,
 #' - detection of mismatch of CLIDs inside colData and colnames (different order),
 #' - correctness of metadata names.
 #'
+#' The experiments of \code{mae} must be named after types of the experiment-type
+#' registry (\code{\link{get_supported_experiments}()}): the built-in ones and the types
+#' registered in the session with \code{\link{register_experiment_type}}. A registered type is
+#' accepted exactly as a built-in one is, against the assays its record requires; in a session
+#' that has not registered it, an experiment of that name is refused. Because
+#' \code{validate_MAE()} accepts every type of the registry (the time-course type too, since it
+#' is built in), it says that the data are well formed, not that an application can handle them:
+#' an application decides that with its own list of supported types.
+#'
 #' @param mae MultiAssayExperiment object
 #' produced by the gDR pipeline
 #' @keywords experiment
@@ -207,13 +289,7 @@ validate_MAE <- function(mae) {
   experiments <- names(mae)
   checkmate::assert_subset(experiments, get_supported_experiments())
   for (experiment in experiments) {
-    if (experiment == get_supported_experiments("sa")) {
-      expect_single_agent <- TRUE
-    } else {
-      expect_single_agent <- FALSE
-    }
-    validate_SE(mae[[experiment]], expect_single_agent = expect_single_agent,
-                data_type = experiment)
+    validate_SE(mae[[experiment]], data_type = experiment)
   }
   invisible(NULL)
 }
