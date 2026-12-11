@@ -319,8 +319,8 @@ test_that("an SE of one type is not valid as another", {
 # Scope: validate_MAE() judges the MAE (names of the experiments, assays of each SE), which is what
 # the "mae" entry of validate_mae_with_schema() judges. The "experiment:<type>" entries of that
 # function judge more: the SE schema (se.json) also requires the metadata title, description and
-# sources, which the golden SEs do not carry and validate_MAE() never required. They are therefore
-# outside the verdict compared here, and pinned in their own test below.
+# sources, which the golden SEs do not carry and validate_MAE() never required: the test of the
+# whole verdict below completes them with that metadata first.
 mae_verdict_by_validator <- function(mae) {
   tryCatch({
     validate_MAE(mae)
@@ -360,16 +360,28 @@ test_that("validate_MAE() and the MAE-level schema give the same verdict on the 
   expect_false(mae_verdict_by_schema(mae))
 })
 
-test_that("the experiment entries of the schema judge the SE metadata, which validate_MAE() does not", {
+# The golden SEs predate the metadata that se.json requires. Completed with it, the whole verdict of
+# validate_mae_with_schema() (the MAE and every experiment) is the one of validate_MAE().
+with_schema_metadata <- function(mae) {
+  ses <- lapply(MultiAssayExperiment::experiments(mae), function(se) {
+    set_SE_experiment_metadata(se, list(
+      title = "golden", description = "golden", experimentalist = "golden",
+      sources = list(list(name = "golden", id = "IDS-12345"))
+    ))
+  })
+  MultiAssayExperiment::MultiAssayExperiment(experiments = MultiAssayExperiment::ExperimentList(ses))
+}
+
+test_that("validate_MAE() and the whole schema give the same verdict on the golden objects", {
   for (nm in c("finalMAE_small", "finalMAE_combo_matrix_small")) {
-    mae <- get_synthetic_data(nm)
+    mae <- with_schema_metadata(get_synthetic_data(nm))
     expect_true(mae_verdict_by_validator(mae), info = nm)
-    res <- validate_mae_with_schema(mae)
+    # TRUE for the MAE and every experiment, not only the "mae" entry
+    expect_true(isTRUE(validate_mae_with_schema(mae)), info = nm)
+    # without the metadata the experiment entries refuse it: the schema asks more than validate_MAE()
+    res <- validate_mae_with_schema(get_synthetic_data(nm))
     expect_true(res[["mae"]], info = nm)
-    exp_entries <- res[grepl("^experiment:", names(res))]
-    expect_true(length(exp_entries) > 0, info = nm)
-    # the golden SEs lack the metadata of se.json: a known and documented scope difference
-    expect_false(all(vapply(exp_entries, isTRUE, logical(1))), info = nm)
+    expect_false(all(vapply(res[grepl("^experiment:", names(res))], isTRUE, logical(1))), info = nm)
   }
 })
 
