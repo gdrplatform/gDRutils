@@ -41,6 +41,35 @@ test_that("fit_curves() and logisticFit() are deprecated wrappers over the singl
 })
 
 
+test_that("the deprecated wrappers average duplicated concentrations, as logisticFit() did", {
+  concs <- 10 ^ seq(-3, 1, length.out = 6)
+  x1 <- c(1.25, 0.93, 0.71, 0.42, 0.21, 0.12)
+  x2 <- c(0.97, 0.91, 0.66, 0.47, 0.18, 0.09)
+  # responses are capped at x_0 + cap before averaging
+  x_avg <- (pmin(x1, 1.1) + pmin(x2, 1.1)) / 2
+
+  warns <- capture_warnings(
+    dup <- logisticFit(rep(concs, 2), c(x1, x2), rep(0.05, 12))
+  )
+  expect_true(any(grepl("deprecated", warns)))
+  expect_true("duplicates were found, averaging values" %in% warns)
+  pre <- suppressWarnings(logisticFit(concs, x_avg, rep(0.05, 6)))
+  expect_equal(dup, pre)
+  expect_identical(dup$N_conc, 6L)
+
+  df_ <- data.table::data.table(Concentration = rep(concs, 2), x = c(x1, x2),
+                                normalization_type = "RV")
+  warns <- capture_warnings(
+    got <- fit_curves(df_, series_identifiers = "Concentration", normalization_type = "RV")
+  )
+  expect_true("duplicates were found, averaging values" %in% warns)
+  pre_df <- data.table::data.table(Concentration = concs, x = x_avg, normalization_type = "RV")
+  pre <- suppressWarnings(fit_curves(pre_df, series_identifiers = "Concentration",
+                                     normalization_type = "RV"))
+  expect_equal(got, pre)
+})
+
+
 test_that("the fit rejects logged concentrations", {
   df_resp2 <- data.table::copy(df_resp)[normalization_types == "RV"]
   df_resp2$normalization_type <- "RV"
