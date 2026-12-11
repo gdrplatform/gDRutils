@@ -1,8 +1,8 @@
 Package: gDRutils
 Type: Package
 Title: A package with helper functions for processing drug response data
-Version: 1.13.14
-Date: 2026-12-08
+Version: 1.13.16
+Date: 2026-12-11
 Authors@R: c(person("Bartosz", "Czech", role=c("aut"),
                    comment = c(ORCID = "0000-0002-9908-3007")),
              person("Arkadiusz", "Gladki", role=c("cre", "aut"), email="gladki.arkadiusz@gmail.com",
@@ -46,7 +46,7 @@ Suggests:
     BiocStyle,
     futile.logger,
     gDRstyle (>= 1.7.1),
-    gDRtestData (>= 1.7.1),
+    gDRtestData (>= 1.13.5),
     IRanges,
     knitr,
     lintr,

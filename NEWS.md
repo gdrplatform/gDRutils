@@ -1,5 +1,12 @@
-## gDRutils 1.13.14 - 2026-12-08
+## gDRutils 1.13.16 - 2026-12-11
 * support time-course experiments in `validate_SE()` and `validate_MAE()` via the new `data_type` argument
+
+## gDRutils 1.13.15 - 2026-12-09
+* export `local_SE_identifiers()` to make the identifiers of an SE the active ones until the calling function returns
+* add tests of which functions leave the session identifiers alone; `standardize_se()` and `standardize_mae()` still leak
+
+## gDRutils 1.13.14 - 2026-12-08
+* update `get_testdata_codilution()` and the tests for the co-dilution data of gDRtestData, now combination experiments
 
 ## gDRutils 1.13.13 - 2026-12-07
 * add `get_combo_layout()` to label the drug pairs of combination data as matrix, co-treatment or co-dilution

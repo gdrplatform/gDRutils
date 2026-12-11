@@ -92,7 +92,7 @@ validate_SE <- function(se,
   if (is_time_course && expect_single_agent) {
     stop("a time-course SE is not single-agent data: set 'expect_single_agent' to FALSE")
   }
-  .local_SE_identifiers(se)
+  local_SE_identifiers(se)
   exp_assay_names <- .expected_SE_assays(is_time_course)
   checkmate::assert_subset(exp_assay_names, assayNames(se))
   exp_metadata_names <- c("experiment_metadata", "Keys")
