@@ -58,9 +58,10 @@ normalized value: \code{"dimensionless"} (a plain number, whatever its anchors, 
 description states: RV and GR are ratios or indices), \code{"percent"} (the same ratio
 times 100) or \code{""} (not declared, the default of a registered type; a unit is
 never assumed). Every slicing value of a fit
-profile of the type that slices by \code{normalization_type} is declared here. Use \code{\link{get_experiment_normalizations}} for
-the ids alone. A normalization that can be computed from alternative data lists in
-\code{requires} the data of the fallback and says in its \code{description} what the
+profile of the type that slices by \code{normalization_type} is declared here. Use
+\code{\link{get_experiment_normalizations}} for the ids alone. A normalization that can be
+computed from alternative data lists in \code{requires} the data of the fallback and says in
+its \code{description} what the
 alternative is: \code{GR} uses the day 0 readouts when every well has one, and otherwise needs
 the reference division time of the cell line and the treatment duration. Nothing in the
 package reads the entries yet.}

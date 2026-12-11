@@ -33,8 +33,8 @@
 #                      direction ("lower_is_stronger", "higher_is_stronger" or "none") and unit (the
 #                      scale of the normalized value: "dimensionless", "percent" or "" for not
 #                      declared). Every slicing value of a fit profile of the type that slices
-#                      by normalization_type is declared here. Nothing reads the field yet; the fit helpers, the plots and the
-#                      report will
+#                      by normalization_type is declared here. Nothing reads the field yet; the fit
+#                      helpers, the plots and the report will
 #   metrics            list of entries, one per column of the Metrics assay the type declares: name,
 #                      label, better ("lower", "higher" or "none": the direction of a stronger effect)
 #                      and normalizations (character; the ids it applies to, empty for all of the
@@ -649,9 +649,10 @@ get_experiment_types <- function(status = NULL) {
 #'     description states: RV and GR are ratios or indices), \code{"percent"} (the same ratio
 #'     times 100) or \code{""} (not declared, the default of a registered type; a unit is
 #'     never assumed). Every slicing value of a fit
-#'     profile of the type that slices by \code{normalization_type} is declared here. Use \code{\link{get_experiment_normalizations}} for
-#'     the ids alone. A normalization that can be computed from alternative data lists in
-#'     \code{requires} the data of the fallback and says in its \code{description} what the
+#'     profile of the type that slices by \code{normalization_type} is declared here. Use
+#'     \code{\link{get_experiment_normalizations}} for the ids alone. A normalization that can be
+#'     computed from alternative data lists in \code{requires} the data of the fallback and says in
+#'     its \code{description} what the
 #'     alternative is: \code{GR} uses the day 0 readouts when every well has one, and otherwise needs
 #'     the reference division time of the cell line and the treatment duration. Nothing in the
 #'     package reads the entries yet.}

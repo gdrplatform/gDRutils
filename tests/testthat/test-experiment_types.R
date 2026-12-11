@@ -621,7 +621,8 @@ test_that("the built-in records declare what validate_SE() demands today", {
 
 test_that("the time-course record requires what validate_SE() demands of a time-course SE", {
   skip_if(!"data_type" %in% names(formals(validate_SE)),
-          "validate_SE() of the installed gDRutils does not accept data_type = 'time-course' (needs the change of GDR-3976)")
+          paste("validate_SE() of the installed gDRutils does not accept",
+                "data_type = 'time-course' (the time-course support is not merged yet)"))
   required <- c("RawTreated", "Controls", "LogFoldChange")
   expect_identical(get_experiment_type("time-course")$required_assays, required)
   # a minimal SE that holds exactly the required assays: RawTreated and Controls of a combination SE
@@ -1245,8 +1246,8 @@ test_that("only a fit profile that slices by normalization_type has to declare i
   expect_error(read(forge_entry(entry, profiles = list(biochemical = by_norm),
                                 normalizations = list(list(id = "RV", label = "RV")))),
                "normalization(s) 'EI' are not declared", fixed = TRUE)
-  expect_identical(read(forge_entry(entry, profiles = list(biochemical = by_assay), normalizations = list()))$normalizations,
-                   list())
+  stored <- forge_entry(entry, profiles = list(biochemical = by_assay), normalizations = list())
+  expect_identical(read(stored)$normalizations, list())
 })
 
 
