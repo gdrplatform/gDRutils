@@ -547,7 +547,7 @@
       "key": "time-course",
       "status": "live",
       "group": "time-course",
-      "description": "Live-cell imaging; cell counts over time. An intentional exception to two invariants of the other records (see invariant_exceptions). First, required_assays keeps the rule validate_MAE() applies today (Normalized and Averaged, as for any type but single-agent) while assays declares what the pipeline creates (RawTreated, Controls, LogFoldChange), so required_assays is not a subset of assays. Second, the fit profile time-course-metrics reads the assay GrowthRates, which is not declared: it lives in the separate SE built by fit_SE.timecourse(), outside the MultiAssayExperiment until the time-course data enter it",
+      "description": "Live-cell imaging; cell counts over time. An intentional exception to one invariant of the other records (see invariant_exceptions): the fit profile time-course-metrics reads the assay GrowthRates, which is not declared, because it lives in the separate SE built by fit_SE.timecourse(), outside the MultiAssayExperiment until the time-course data enter it. The pipeline stops at LogFoldChange, so the assays and the required assays are RawTreated, Controls and LogFoldChange (the assays validate_SE() demands of a time-course SE); there is no Normalized or Averaged assay",
       "nested_roles": [
         "concentration",
         "duration"
@@ -568,8 +568,9 @@
         "other": []
       },
       "required_assays": [
-        "Normalized",
-        "Averaged"
+        "RawTreated",
+        "Controls",
+        "LogFoldChange"
       ],
       "required_metadata": [
         "experiment_metadata",
@@ -704,7 +705,6 @@
         "ReadoutValue"
       ],
       "invariant_exceptions": [
-        "required_assays_subset_of_assays",
         "fit_profile_input_assays_declared"
       ],
       "steps": null

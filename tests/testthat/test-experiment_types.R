@@ -591,7 +591,7 @@ test_that("the built-in records declare what validate_SE() demands today", {
   expect_false(fails(validate_SE(se_combo)))
 
   recs <- get_experiment_types()
-  for (rec in recs) {
+  for (rec in recs[names(recs) != "time-course"]) {
     # validate_MAE() asks for the single-agent rules for the single-agent experiment and for no other
     flag <- identical(rec$name, "single-agent")
     expect_identical("Metrics" %in% rec$required_assays,
@@ -611,11 +611,34 @@ test_that("the built-in records declare what validate_SE() demands today", {
                    list("single-agent" = c("Normalized", "Averaged", "Metrics"),
                         combination = c("Normalized", "Averaged"),
                         "co-dilution" = c("Normalized", "Averaged"),
-                        "time-course" = c("Normalized", "Averaged")))
+                        "time-course" = c("RawTreated", "Controls", "LogFoldChange")))
   expect_identical(vapply(recs, function(r) r$partner_drug_allowed, logical(1)),
                    c("single-agent" = FALSE, combination = TRUE, "co-dilution" = TRUE, "time-course" = TRUE))
   expect_identical(vapply(recs, function(r) r$report, logical(1)),
                    c("single-agent" = TRUE, combination = TRUE, "co-dilution" = FALSE, "time-course" = FALSE))
+})
+
+
+test_that("the time-course record requires what validate_SE() demands of a time-course SE", {
+  skip_if(!"data_type" %in% names(formals(validate_SE)),
+          "validate_SE() of the installed gDRutils does not accept data_type = 'time-course' (needs the change of GDR-3976)")
+  required <- c("RawTreated", "Controls", "LogFoldChange")
+  expect_identical(get_experiment_type("time-course")$required_assays, required)
+  # a minimal SE that holds exactly the required assays: RawTreated and Controls of a combination SE
+  # and LogFoldChange (the same layout as Normalized)
+  se <- get_synthetic_data("combo_matrix_small")[["combination"]]
+  SummarizedExperiment::assay(se, "LogFoldChange") <- SummarizedExperiment::assay(se, "Normalized")
+  SummarizedExperiment::assays(se) <- SummarizedExperiment::assays(se)[required]
+  expect_setequal(SummarizedExperiment::assayNames(se), required)
+  fails <- function(expr) inherits(try(expr, silent = TRUE), "try-error")
+  expect_false(fails(validate_SE(se, data_type = "time-course")))
+  # each required assay is needed, and the assays of the other types are not
+  for (a in required) {
+    se_a <- se
+    SummarizedExperiment::assay(se_a, a) <- NULL
+    expect_true(fails(validate_SE(se_a, data_type = "time-course")), info = a)
+  }
+  expect_true(fails(validate_SE(se)))
 })
 
 
@@ -658,8 +681,9 @@ test_that("the declared assays of the built-in records are the assays of the gol
   }
   # there is no golden object of a time-course experiment, and since gDRtestData 1.13.5 none of a
   # co-dilution experiment either: the co-dilution data are combination experiments now, so the
-  # legacy record is checked against the pipeline lists below
-  expect_setequal(seen, c("single-agent", "combination"))
+  # legacy record is checked against the pipeline lists below. Which golden objects exist may change:
+  # the test needs single-agent and combination ones among them.
+  expect_true(all(c("single-agent", "combination") %in% seen))
 
   # the assays by step of the gDRcore pipeline (get_assays_per_pipeline_step()): the record keeps the stages
   stage <- function(name, ...) unlist(get_experiment_type(name)$assays[c(...)], use.names = FALSE)
@@ -689,10 +713,10 @@ test_that("the built-in records keep the invariants, except the ones they name",
   # only the time-course record breaks them, on purpose, and says so
   tc <- recs[["time-course"]]
   expect_identical(names(Filter(length, lapply(recs, function(r) r$invariant_exceptions))), "time-course")
-  expect_identical(tc$invariant_exceptions, c("required_assays_subset_of_assays", "fit_profile_input_assays_declared"))
-  expect_identical(setdiff(tc$required_assays, unlist(tc$assays)), c("Normalized", "Averaged"))
+  expect_identical(tc$invariant_exceptions, "fit_profile_input_assays_declared")
+  expect_identical(setdiff(tc$required_assays, unlist(tc$assays)), character(0))
   expect_identical(get_fit_profile("time-course-metrics")$input_assay, "GrowthRates")
-  expect_match(tc$description, "required_assays is not a subset of assays", fixed = TRUE)
+  expect_false(grepl("required_assays is not a subset", tc$description, fixed = TRUE))
   expect_match(tc$description, "GrowthRates", fixed = TRUE)
   expect_match(tc$description, "fit_SE.timecourse()", fixed = TRUE)
 })
@@ -1176,6 +1200,53 @@ test_that("every slicing value of a fit profile must be declared, and the error 
     expect_silent(register_experiment_type("bare", "bar", "concentration", list(averaged = "Averaged"), "biochemical",
                                            normalizations = list()))
   })
+})
+
+
+test_that("only a fit profile that slices by normalization_type has to declare its slicing values", {
+  with_toy_scope({
+    # a profile that slices by assay_type: its values are not normalizations
+    register_fit_profile("biochemical2", slicing_cols = "assay_type", slicing_values = c("Averaged", "Normalized"),
+                         input_assay = "Averaged")
+    rec <- register_toy(fit_profiles = "biochemical2", normalizations = list())
+    expect_identical(rec$normalizations, list())
+    expect_silent(register_toy(name = "assay-sliced", key = "asl", fit_profiles = "biochemical2"))
+    # not derived either, when none are given
+    expect_identical(get_experiment_normalizations("assay-sliced"), character(0))
+    # declaring some other normalization is fine
+    expect_identical(get_experiment_normalizations(
+      register_toy(name = "assay-sliced2", key = "asl2", fit_profiles = "biochemical2",
+                   normalizations = list(list(id = "RV", label = "RV")))$name), "RV")
+    # a profile that slices by normalization_type with an undeclared value is still refused, by id
+    expect_error(register_toy(name = "mixed", key = "mix", slicing_values = c("RV", "EI"),
+                              fit_profiles = c("biochemical", "biochemical2"),
+                              normalizations = list(list(id = "RV", label = "RV"))),
+                 "normalization(s) 'EI' are not declared", fixed = TRUE)
+    # a profile that slices by several columns, normalization_type among them, is held to the rule
+    register_fit_profile("biochemical2", slicing_cols = c("assay_type", "normalization_type"),
+                         slicing_values = "EI", input_assay = "Averaged")
+    expect_error(register_toy(name = "both", key = "bth", fit_profiles = "biochemical2", normalizations = list()),
+                 "normalization(s) 'EI' are not declared", fixed = TRUE)
+  })
+
+  # the stored-record reader applies the same rule
+  entry <- with_toy_scope({
+    register_toy()
+    gDRutils:::.experiment_type_entry("biochemical")
+  })
+  read <- gDRutils:::.read_experiment_type_entry
+  body <- entry$record$profiles$biochemical
+  by_assay <- body
+  by_assay$slicing_cols <- "assay_type"
+  by_norm <- body
+  by_norm$slicing_values <- "EI"
+  expect_error(read(forge_entry(entry, profiles = list(biochemical = by_norm), normalizations = list())),
+               "normalization(s) 'EI' are not declared", fixed = TRUE)
+  expect_error(read(forge_entry(entry, profiles = list(biochemical = by_norm),
+                                normalizations = list(list(id = "RV", label = "RV")))),
+               "normalization(s) 'EI' are not declared", fixed = TRUE)
+  expect_identical(read(forge_entry(entry, profiles = list(biochemical = by_assay), normalizations = list()))$normalizations,
+                   list())
 })
 
 
@@ -1670,7 +1741,7 @@ test_that("the normalizations of the built-in records are the normalizations of 
       }
     }
   }
-  expect_setequal(seen, c("single-agent", "combination"))
+  expect_true(all(c("single-agent", "combination") %in% seen))
 })
 
 

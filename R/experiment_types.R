@@ -20,7 +20,8 @@
 #                      experiment (the label of get_combo_layout()), not a second type
 #   assays             list by stage (raw, controls, normalized, averaged, metrics, other)
 #   required_assays    character; what the validators demand (a subset of the assays, except for a
-#                      record that lists "required_assays_subset_of_assays" in invariant_exceptions)
+#                      record that lists "required_assays_subset_of_assays" in invariant_exceptions;
+#                      no built-in record does)
 #   required_metadata  character; metadata names the validators demand
 #   partner_drug_allowed  flag; may the rows carry a partner drug (the single-agent content check)
 #   fit_profiles       character; names in the fit-profile registry
@@ -31,8 +32,8 @@
 #                      label), description, requires (character; the data it needs, empty if none),
 #                      direction ("lower_is_stronger", "higher_is_stronger" or "none") and unit (the
 #                      scale of the normalized value: "dimensionless", "percent" or "" for not
-#                      declared). Every slicing value of a fit profile of the type is
-#                      declared here. Nothing reads the field yet; the fit helpers, the plots and the
+#                      declared). Every slicing value of a fit profile of the type that slices
+#                      by normalization_type is declared here. Nothing reads the field yet; the fit helpers, the plots and the
 #                      report will
 #   metrics            list of entries, one per column of the Metrics assay the type declares: name,
 #                      label, better ("lower", "higher" or "none": the direction of a stronger effect)
@@ -290,14 +291,18 @@
   )
 }
 
-# The normalizations a type gets when it declares none: the slicing values of its fit profiles, in
-# the order of the profiles, each id once, with its id as label, no requirement and no unit. `profiles` are
-# the fit profiles (get_fit_profile()) by name. A profile with no slicing values (all values found
-# in the data) declares nothing.
+# The normalizations a type gets when it declares none: the slicing values of its fit profiles that
+# slice by normalization_type, in the order of the profiles, each id once, with its id as label, no
+# requirement and no unit. `profiles` are the fit profiles (get_fit_profile()) by name. A profile with
+# no slicing values (all values found in the data), or one that slices by another column, declares
+# nothing.
 #' @noRd
 .derive_normalizations <- function(profiles) {
   out <- list()
   for (p in names(profiles)) {
+    if (!"normalization_type" %in% profiles[[p]][["slicing_cols"]]) {
+      next
+    }
     for (id in profiles[[p]][["slicing_values"]]) {
       if (!id %in% names(out)) {
         out[[id]] <- list(
@@ -467,14 +472,18 @@
   invisible(metrics)
 }
 
-# Every slicing value of every fit profile of the record is a declared normalization: the fit
-# helpers slice the assays by these values, so a value that is not declared would be a normalization
-# nobody described. The slicing values come from the bodies of the profiles that a record carries (a
-# registered type and a stored record always carry them).
+# Every slicing value of a fit profile that slices by normalization_type is a declared normalization:
+# the fit helpers slice the assays by these values, so a value that is not declared would be a
+# normalization nobody described. A profile that slices by another column (for example assay_type)
+# is not held to the rule: its values are not normalizations. The slicing values come from the bodies
+# of the profiles that a record carries (a registered type and a stored record always carry them).
 #' @noRd
 .assert_slicing_values_declared <- function(rec) {
   declared <- vapply(rec[["normalizations"]], function(n) n[["id"]], character(1))
   for (p in rec[["fit_profiles"]]) {
+    if (!"normalization_type" %in% rec[["profiles"]][[p]][["slicing_cols"]]) {
+      next
+    }
     values <- rec[["profiles"]][[p]][["slicing_values"]]
     missing <- setdiff(values, declared)
     if (length(missing)) {
@@ -523,7 +532,7 @@
 #   - required_assays is a subset of assays; no invariant is broken on purpose (an exception is for
 #     the built-in records);
 #   - the bodies of the fit profiles are there, so that apply_fit() needs nothing from the session;
-#   - every slicing value of a fit profile is a declared normalization.
+#   - every slicing value of a fit profile that slices by normalization_type is a declared normalization.
 #' @noRd
 .assert_registrable_experiment_record <- function(rec) {
   .assert_experiment_record(rec)
@@ -612,10 +621,10 @@ get_experiment_types <- function(status = NULL) {
 #'   \item{\code{assays}}{The assays the type has, by stage: \code{raw}, \code{controls},
 #'     \code{normalized}, \code{averaged}, \code{metrics} and \code{other}.}
 #'   \item{\code{required_assays}}{The assays the validators demand. A subset of
-#'     \code{assays}, with one intended exception: the built-in \code{time-course} record
-#'     requires \code{Normalized} and \code{Averaged}, the rule that \code{\link{validate_MAE}}
-#'     applies to every type but single-agent, and declares \code{LogFoldChange}. The exception
-#'     is named in \code{invariant_exceptions}; a registered type must keep the subset rule.}
+#'     \code{assays}; a registered type must keep the subset rule (an exception can be named in
+#'     \code{invariant_exceptions}, which no built-in record uses). The built-in \code{time-course}
+#'     record requires \code{RawTreated}, \code{Controls} and \code{LogFoldChange}: the pipeline
+#'     stops there, and these are the assays \code{\link{validate_SE}} demands of a time-course SE.}
 #'   \item{\code{required_metadata}}{The metadata the validators demand.}
 #'   \item{\code{partner_drug_allowed}}{May the rows carry a partner drug?}
 #'   \item{\code{fit_profiles}}{Names of the fit profiles of the type, see
@@ -640,7 +649,7 @@ get_experiment_types <- function(status = NULL) {
 #'     description states: RV and GR are ratios or indices), \code{"percent"} (the same ratio
 #'     times 100) or \code{""} (not declared, the default of a registered type; a unit is
 #'     never assumed). Every slicing value of a fit
-#'     profile of the type is declared here. Use \code{\link{get_experiment_normalizations}} for
+#'     profile of the type that slices by \code{normalization_type} is declared here. Use \code{\link{get_experiment_normalizations}} for
 #'     the ids alone. A normalization that can be computed from alternative data lists in
 #'     \code{requires} the data of the fallback and says in its \code{description} what the
 #'     alternative is: \code{GR} uses the day 0 readouts when every well has one, and otherwise needs
@@ -662,7 +671,7 @@ get_experiment_types <- function(status = NULL) {
 #'     on purpose, from \code{"required_assays_subset_of_assays"} (a required assay that is not a
 #'     declared assay) and \code{"fit_profile_input_assays_declared"} (a fit profile that reads an
 #'     assay that is not declared). Empty for every record but the built-in \code{time-course}
-#'     record, which lists both. A consistency test reads this field to tell an intended
+#'     record, which lists the second only. A consistency test reads this field to tell an intended
 #'     disagreement from a mistake. Only a built-in record may list an exception.}
 #'   \item{\code{steps}}{\code{NULL}; reserved for the step functions of a type.}
 #' }
@@ -785,9 +794,10 @@ get_experiment_normalizations <- function(name) {
 #' the \code{slicing_values} of the fit profiles named in \code{fit_profiles}, with the id as
 #' label, no requirement and the direction \code{"none"}, and \code{metrics} stays empty. An
 #' explicit list overrides: it must declare every slicing value of every fit profile of the type,
-#' and a missing one is reported by name. The slicing values are read as normalization ids, as the
-#' built-in fit profiles slice by \code{normalization_type}; a fit profile that slices by another
-#' column has to have its values declared as well. An entry without an \code{id} or without a
+#' and a missing one is reported by name. The slicing values of a fit profile that slices by
+#' \code{normalization_type} are read as normalization ids, as the built-in fit profiles do; a fit
+#' profile that slices by another column (for example \code{assay_type}) is not held to this, and
+#' its values are not derived as normalizations. An entry without an \code{id} or without a
 #' \code{label} is refused, and the ids are unique. Nothing in the package reads the two fields
 #' yet; the fit helpers, the plots and the report will.
 #'
@@ -800,7 +810,8 @@ get_experiment_normalizations <- function(name) {
 #' A record that is registered, and a record that an object carries, meet the same rules: the
 #' name and the key collide with no other type (the built-in names and keys included),
 #' \code{required_assays} is a subset of \code{assays}, the bodies of the fit profiles are
-#' there, every slicing value of a fit profile is a declared normalization, the ids of the
+#' there, every slicing value of a fit profile that slices by \code{normalization_type} is a declared
+#' normalization, the ids of the
 #' normalizations and the names of the metrics are unique, and no invariant is broken on purpose
 #' (see \code{invariant_exceptions} in \code{\link{get_experiment_type}}).
 #'

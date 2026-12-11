@@ -30,10 +30,10 @@ label that tells apart layouts inside one experiment (for combination, the label
 \item{\code{assays}}{The assays the type has, by stage: \code{raw}, \code{controls},
 \code{normalized}, \code{averaged}, \code{metrics} and \code{other}.}
 \item{\code{required_assays}}{The assays the validators demand. A subset of
-\code{assays}, with one intended exception: the built-in \code{time-course} record
-requires \code{Normalized} and \code{Averaged}, the rule that \code{\link{validate_MAE}}
-applies to every type but single-agent, and declares \code{LogFoldChange}. The exception
-is named in \code{invariant_exceptions}; a registered type must keep the subset rule.}
+\code{assays}; a registered type must keep the subset rule (an exception can be named in
+\code{invariant_exceptions}, which no built-in record uses). The built-in \code{time-course}
+record requires \code{RawTreated}, \code{Controls} and \code{LogFoldChange}: the pipeline
+stops there, and these are the assays \code{\link{validate_SE}} demands of a time-course SE.}
 \item{\code{required_metadata}}{The metadata the validators demand.}
 \item{\code{partner_drug_allowed}}{May the rows carry a partner drug?}
 \item{\code{fit_profiles}}{Names of the fit profiles of the type, see
@@ -58,7 +58,7 @@ normalized value: \code{"dimensionless"} (a plain number, whatever its anchors, 
 description states: RV and GR are ratios or indices), \code{"percent"} (the same ratio
 times 100) or \code{""} (not declared, the default of a registered type; a unit is
 never assumed). Every slicing value of a fit
-profile of the type is declared here. Use \code{\link{get_experiment_normalizations}} for
+profile of the type that slices by \code{normalization_type} is declared here. Use \code{\link{get_experiment_normalizations}} for
 the ids alone. A normalization that can be computed from alternative data lists in
 \code{requires} the data of the fallback and says in its \code{description} what the
 alternative is: \code{GR} uses the day 0 readouts when every well has one, and otherwise needs
@@ -80,7 +80,7 @@ identifier roles and cannot be customized.}
 on purpose, from \code{"required_assays_subset_of_assays"} (a required assay that is not a
 declared assay) and \code{"fit_profile_input_assays_declared"} (a fit profile that reads an
 assay that is not declared). Empty for every record but the built-in \code{time-course}
-record, which lists both. A consistency test reads this field to tell an intended
+record, which lists the second only. A consistency test reads this field to tell an intended
 disagreement from a mistake. Only a built-in record may list an exception.}
 \item{\code{steps}}{\code{NULL}; reserved for the step functions of a type.}
 }

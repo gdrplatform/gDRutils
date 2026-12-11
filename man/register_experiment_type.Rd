@@ -114,9 +114,10 @@ as in the last example. With \code{normalizations = NULL} (the default) they are
 the \code{slicing_values} of the fit profiles named in \code{fit_profiles}, with the id as
 label, no requirement and the direction \code{"none"}, and \code{metrics} stays empty. An
 explicit list overrides: it must declare every slicing value of every fit profile of the type,
-and a missing one is reported by name. The slicing values are read as normalization ids, as the
-built-in fit profiles slice by \code{normalization_type}; a fit profile that slices by another
-column has to have its values declared as well. An entry without an \code{id} or without a
+and a missing one is reported by name. The slicing values of a fit profile that slices by
+\code{normalization_type} are read as normalization ids, as the built-in fit profiles do; a fit
+profile that slices by another column (for example \code{assay_type}) is not held to this, and
+its values are not derived as normalizations. An entry without an \code{id} or without a
 \code{label} is refused, and the ids are unique. Nothing in the package reads the two fields
 yet; the fit helpers, the plots and the report will.
 
@@ -129,7 +130,8 @@ has no unit field: the concentration-derived metrics (\code{xc50}, \code{ec50},
 A record that is registered, and a record that an object carries, meet the same rules: the
 name and the key collide with no other type (the built-in names and keys included),
 \code{required_assays} is a subset of \code{assays}, the bodies of the fit profiles are
-there, every slicing value of a fit profile is a declared normalization, the ids of the
+there, every slicing value of a fit profile that slices by \code{normalization_type} is a declared
+normalization, the ids of the
 normalizations and the names of the metrics are unique, and no invariant is broken on purpose
 (see \code{invariant_exceptions} in \code{\link{get_experiment_type}}).
 }
