@@ -1,6 +1,9 @@
+## gDRutils 1.13.20 - 2026-12-11
+* add the fit profile `time-course-standard`, slicing `Averaged` by `normalization_type` and `period`; declare RV and GR
+* support `Normalized`, `Averaged` and `Metrics` of a time-course SE in `validate_SE()`; the window is the key `period`
+
 ## gDRutils 1.13.19 - 2026-12-11
-* add the fit profile `time-course-standard`; the time-course record declares RV and GR and the standard assays
-* support `Normalized`, `Averaged` and `Metrics` of a time-course SE in `validate_SE()`, validated when present
+* fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
 
 ## gDRutils 1.13.18 - 2026-12-11
 * add the experiment-type registry: `get_experiment_types()`, `register_experiment_type()`, `with_experiment_types()`
@@ -9,7 +12,6 @@
 
 ## gDRutils 1.13.17 - 2026-12-11
 * support time-course experiments in `validate_SE()` and `validate_MAE()` via the new `data_type` argument
-* fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
 
 ## gDRutils 1.13.16 - 2026-12-10
 * add `get_drug_units()` and `set_drug_units()` to store and read the concentration unit of each drug
