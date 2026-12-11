@@ -1,3 +1,7 @@
+## gDRutils 1.13.19 - 2026-12-11
+* add a test that checks each built-in experiment type against its fit profile, roles, assays, schema and golden objects
+* add a regression-gate fixture of the golden objects with the script that re-pins it
+
 ## gDRutils 1.13.18 - 2026-12-11
 * add the experiment-type registry: `get_experiment_types()`, `register_experiment_type()`, `with_experiment_types()`
 * use the registry in `get_supported_experiments()` (name or key), `get_experiment_groups()`, `validate_mae_with_schema()`
