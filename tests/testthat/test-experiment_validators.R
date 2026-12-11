@@ -125,5 +125,191 @@ test_that("validate_MAE and validate_SE accept a time-course experiment", {
   SummarizedExperiment::assay(no_lfc, "LogFoldChange") <- NULL
   expect_error(validate_SE(no_lfc, data_type = tc_name), "LogFoldChange")
 
-  expect_error(validate_SE(tc_se, data_type = tc_name, expect_single_agent = TRUE))
+  # the deprecated flag adds the single-agent rules, which a time-course SE does not meet
+  expect_error(suppressWarnings(validate_SE(tc_se, data_type = tc_name, expect_single_agent = TRUE)),
+               "Normalized")
+})
+
+
+####
+# The rules come from the record of the experiment type
+####
+
+# A toy type that holds what the single-agent golden object holds. Every toy type uses the fit
+# profile "biochemical" (a built-in fit profile must never be touched); the fit-profile registry has
+# no scoped form, so the profile is removed on exit.
+register_toy_type <- function(name = "biochemical", key = "bio", ...) {
+  register_fit_profile("biochemical", slicing_cols = "normalization_type", slicing_values = c("GR", "RV"),
+                       input_assay = "Averaged")
+  args <- list(name = name, key = key, nested_roles = "concentration",
+               assays = list(normalized = "Normalized", averaged = "Averaged", metrics = "Metrics"),
+               fit_profiles = "biochemical")
+  args[names(list(...))] <- list(...)
+  do.call(register_experiment_type, args)
+}
+
+with_toy_types <- function(code) {
+  on.exit({
+    if (exists("biochemical", envir = gDRutils:::.fit_profile_env, inherits = FALSE)) {
+      rm(list = "biochemical", envir = gDRutils:::.fit_profile_env)
+    }
+  }, add = TRUE)
+  with_experiment_types(code)
+}
+
+one_experiment_mae <- function(name, se) {
+  MultiAssayExperiment::MultiAssayExperiment(
+    experiments = MultiAssayExperiment::ExperimentList(stats::setNames(list(se), name))
+  )
+}
+
+with_assay_removed <- function(se, assay_name) {
+  SummarizedExperiment::assay(se, assay_name) <- NULL
+  se
+}
+
+test_that("a missing assay is named, with the type that requires it", {
+  se_sa <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  se_combo <- get_synthetic_data("finalMAE_combo_matrix_small")[["combination"]]
+
+  expect_error(validate_SE(with_assay_removed(se_sa, "Metrics"), data_type = "single-agent"),
+               "lacks the assay(s) 'Metrics' that the experiment type 'single-agent' requires", fixed = TRUE)
+  expect_error(validate_SE(with_assay_removed(se_combo, "Averaged"), data_type = "combination"),
+               "lacks the assay(s) 'Averaged' that the experiment type 'combination' requires", fixed = TRUE)
+  # all that is missing, and what the SE has
+  bare <- se_sa
+  SummarizedExperiment::assays(bare) <- SummarizedExperiment::assays(bare)["RawTreated"]
+  expect_error(validate_SE(bare, data_type = "single-agent"),
+               "'Normalized', 'Averaged', 'Metrics'.*Its assays: 'RawTreated'")
+  # without a type, the end-point assays are asked for
+  expect_error(validate_SE(with_assay_removed(se_sa, "Normalized")),
+               "lacks the assay(s) 'Normalized' that an SE without a data_type requires", fixed = TRUE)
+  # a missing piece of metadata is named too
+  no_keys <- se_sa
+  S4Vectors::metadata(no_keys)[["Keys"]] <- NULL
+  expect_error(validate_SE(no_keys, data_type = "single-agent"),
+               "lacks the metadata 'Keys' that the experiment type 'single-agent' requires", fixed = TRUE)
+  # a Metrics table that is not a fit table is named too
+  not_fit <- se_sa
+  SummarizedExperiment::assay(not_fit, "Metrics") <- SummarizedExperiment::assay(not_fit, "RawTreated")
+  expect_error(validate_SE(not_fit, data_type = "single-agent"),
+               "The assay 'Metrics' lacks the column(s) 'normalization_type', 'fit_source' that", fixed = TRUE)
+  expect_no_error(validate_SE(not_fit, data_type = "combination"))
+})
+
+test_that("the golden objects validate against the record of each of their experiments", {
+  for (nm in c("finalMAE_small", "finalMAE_combo_matrix_small")) {
+    mae <- get_synthetic_data(nm)
+    expect_null(validate_MAE(mae))
+    for (e in names(mae)) {
+      expect_null(validate_SE(mae[[e]], data_type = e))
+    }
+  }
+  # the single-agent rules belong to the single-agent record: a type the record allows a partner drug in
+  # does not get them, and the single-agent one refuses a combination SE
+  se_combo <- get_synthetic_data("finalMAE_combo_matrix_small")[["combination"]]
+  expect_null(validate_SE(se_combo, data_type = "combination"))
+  expect_null(validate_SE(se_combo, data_type = "co-dilution"))
+  expect_error(validate_SE(se_combo, data_type = "single-agent"))
+})
+
+test_that("validate_SE and validate_MAE accept a registered type with the assays it declares", {
+  se <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  expect_error(validate_MAE(one_experiment_mae("biochemical", se)), "biochemical")
+  with_toy_types({
+    register_toy_type()
+    expect_null(validate_MAE(one_experiment_mae("biochemical", se)))
+    expect_null(validate_SE(se, data_type = "biochemical"))
+    expect_error(validate_SE(with_assay_removed(se, "Metrics"), data_type = "biochemical"),
+                 "lacks the assay(s) 'Metrics' that the experiment type 'biochemical' requires", fixed = TRUE)
+  })
+  # and nothing is left behind: the name is refused again
+  expect_error(validate_MAE(one_experiment_mae("biochemical", se)), "biochemical")
+  expect_error(validate_SE(se, data_type = "biochemical"), "biochemical")
+})
+
+test_that("a registered type is validated against the assays and the metadata it requires, no others", {
+  se <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  with_toy_types({
+    # fewer than the end-point assays: only what is required is asked for
+    register_toy_type(required_assays = "Normalized")
+    only_normalized <- se
+    SummarizedExperiment::assays(only_normalized) <- SummarizedExperiment::assays(only_normalized)["Normalized"]
+    expect_null(validate_SE(only_normalized, data_type = "biochemical"))
+    expect_error(validate_SE(only_normalized), "Averaged")
+
+    # an assay of its own, declared and required
+    register_toy_type(assays = list(normalized = "Normalized", averaged = "Averaged", other = "Counts"),
+                      required_assays = c("Normalized", "Averaged", "Counts"))
+    expect_error(validate_SE(se, data_type = "biochemical"),
+                 "lacks the assay(s) 'Counts' that the experiment type 'biochemical' requires", fixed = TRUE)
+    with_counts <- se
+    SummarizedExperiment::assay(with_counts, "Counts") <- SummarizedExperiment::assay(with_counts, "Normalized")
+    expect_null(validate_SE(with_counts, data_type = "biochemical"))
+    expect_null(validate_MAE(one_experiment_mae("biochemical", with_counts)))
+
+    # metadata of its own
+    register_toy_type(required_metadata = c("experiment_metadata", "Keys", "plate_design"))
+    expect_error(validate_SE(se, data_type = "biochemical"),
+                 "lacks the metadata 'plate_design' that the experiment type 'biochemical' requires", fixed = TRUE)
+    S4Vectors::metadata(se)[["plate_design"]] <- list()
+    expect_null(validate_SE(se, data_type = "biochemical"))
+  })
+})
+
+test_that("a registered type has the partner-drug check of its record", {
+  se_combo <- get_synthetic_data("finalMAE_combo_matrix_small")[["combination"]]
+  with_toy_types({
+    register_toy_type()
+    # the default of a registered type is that rows carry no partner drug
+    expect_error(validate_SE(se_combo, data_type = "biochemical"))
+    register_toy_type(partner_drug_allowed = TRUE)
+    expect_null(validate_SE(se_combo, data_type = "biochemical"))
+  })
+})
+
+test_that("the record that the SE carries governs a registered type", {
+  se <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  with_toy_types({
+    register_toy_type(required_assays = c("Normalized", "Averaged", "Metrics"))
+    entry <- gDRutils:::.experiment_type_entry("biochemical")
+    register_toy_type(required_assays = "Normalized")
+    only_normalized <- se
+    SummarizedExperiment::assays(only_normalized) <- SummarizedExperiment::assays(only_normalized)["Normalized"]
+    expect_null(validate_SE(only_normalized, data_type = "biochemical"))
+    S4Vectors::metadata(only_normalized)[["experiment_type"]] <- entry
+    expect_error(validate_SE(only_normalized, data_type = "biochemical"),
+                 "'Averaged', 'Metrics'", fixed = TRUE)
+  })
+})
+
+test_that("expect_single_agent is deprecated and means the single-agent record", {
+  se_sa <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  se_combo <- get_synthetic_data("finalMAE_combo_matrix_small")[["combination"]]
+
+  expect_warning(validate_SE(se_sa, expect_single_agent = TRUE), "'expect_single_agent'.*deprecated")
+  expect_warning(validate_SE(se_sa, expect_single_agent = FALSE), "deprecated")
+  # the same verdict as the record, with and without a data_type
+  expect_null(suppressWarnings(validate_SE(se_sa, expect_single_agent = TRUE)))
+  expect_error(suppressWarnings(validate_SE(with_assay_removed(se_sa, "Metrics"), expect_single_agent = TRUE)),
+               "'Metrics'")
+  expect_error(suppressWarnings(validate_SE(se_combo, expect_single_agent = TRUE)))
+  expect_null(suppressWarnings(validate_SE(se_sa, expect_single_agent = TRUE, data_type = "single-agent")))
+  # on top of the type given, as it always did
+  expect_error(suppressWarnings(validate_SE(se_combo, expect_single_agent = TRUE, data_type = "combination")))
+  expect_null(suppressWarnings(validate_SE(se_combo, expect_single_agent = FALSE, data_type = "combination")))
+
+  # nothing in the package passes it, and the other calls are silent
+  expect_no_warning(validate_SE(se_sa))
+  expect_no_warning(validate_SE(se_sa, data_type = "single-agent"))
+  expect_no_warning(validate_MAE(get_synthetic_data("finalMAE_small")))
+})
+
+test_that("an SE of one type is not valid as another", {
+  se_sa <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  # the single-agent SE has no LogFoldChange: it is not a time-course SE
+  expect_error(validate_MAE(one_experiment_mae("time-course", se_sa)), "LogFoldChange")
+  expect_error(validate_SE(se_sa, data_type = "time-course"), "'LogFoldChange'")
+  # the legacy type keeps old objects valid with the end-point assays
+  expect_null(validate_MAE(one_experiment_mae("co-dilution", se_sa)))
 })

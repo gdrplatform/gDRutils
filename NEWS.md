@@ -1,3 +1,8 @@
+## gDRutils 1.13.19 - 2026-12-11
+* use the registry for the required assays of `validate_SE()` and `validate_MAE()`, and name the missing assay
+* deprecate `expect_single_agent` in `validate_SE()`; use `data_type = "single-agent"`
+* fix the raw assay name of `get_assay_names()`, now built from the registry, to `RawTreated` (was `rawTreated`)
+
 ## gDRutils 1.13.18 - 2026-12-11
 * add the experiment-type registry: `get_experiment_types()`, `register_experiment_type()`, `with_experiment_types()`
 * use the registry in `get_supported_experiments()` (name or key), `get_experiment_groups()`, `validate_mae_with_schema()`
