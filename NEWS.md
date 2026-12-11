@@ -1,3 +1,6 @@
+## gDRutils 1.13.17 - 2026-12-11
+* add tests that pin how objects without a concentration-unit record (the golden objects) are read
+
 ## gDRutils 1.13.16 - 2026-12-10
 * add `get_drug_units()` and `set_drug_units()` to store and read the concentration unit of each drug
 * add `normalize_unit()`, `unit_family()`, `unit_to_uM_factor()` and `convert_concentration()` for the unit table
