@@ -7,7 +7,8 @@
 get_supported_experiments(type = NULL)
 }
 \arguments{
-\item{type}{String indicating the type of experiment}
+\item{type}{String indicating the type of experiment: its key (for instance \code{"sa"})
+or its name (\code{"single-agent"}).}
 }
 \value{
 charvec with supported experiment name(s)
@@ -15,8 +16,15 @@ charvec with supported experiment name(s)
 \description{
 get supported experiments
 }
+\details{
+The experiments are the types of the experiment-type registry (see
+\code{\link{get_experiment_types}}): the four built-in names and the types registered
+with \code{\link{register_experiment_type}}.
+}
 \examples{
 get_supported_experiments()
+get_supported_experiments("sa")
+get_supported_experiments("single-agent")
 
 }
 \author{

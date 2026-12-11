@@ -105,3 +105,25 @@ test_that("validate_mae works as expected", {
                                                                             "combination" = maeReal[[1]]))
   validate_MAE(maeReal2)
 })
+
+# fixtures/time_course_mae.rds: two Palbociclib rows of the public MCF10A time-course example
+# (HMS LINCS, Niepel et al. 2019) as the gDR pipeline builds it - assays RawTreated, Controls
+# and LogFoldChange, no Normalized or Averaged - with the provenance dropped to keep it small.
+test_that("validate_MAE and validate_SE accept a time-course experiment", {
+  tc_mae <- readRDS(test_path("fixtures", "time_course_mae.rds"))
+  tc_name <- get_supported_experiments("time-course")
+  tc_se <- tc_mae[[tc_name]]
+
+  expect_null(validate_MAE(tc_mae))
+  expect_null(validate_SE(tc_se, data_type = tc_name))
+
+  # without the type the end-point assays are still required
+  expect_error(validate_SE(tc_se), "Normalized")
+
+  # a time-course SE must keep its own assays
+  no_lfc <- tc_se
+  SummarizedExperiment::assay(no_lfc, "LogFoldChange") <- NULL
+  expect_error(validate_SE(no_lfc, data_type = tc_name), "LogFoldChange")
+
+  expect_error(validate_SE(tc_se, data_type = tc_name, expect_single_agent = TRUE))
+})
