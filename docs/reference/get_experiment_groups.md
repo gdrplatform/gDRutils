@@ -19,6 +19,12 @@ get_experiment_groups(type = NULL)
 
 list with experiment groups or string (if type not NULL)
 
+## Details
+
+The groups are derived from the `group` of each record of the
+experiment-type registry, see
+[`get_experiment_types`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_types.md).
+
 ## Author
 
 Arkadiusz Gladki <arkadiusz.gladki@contractors.roche.com>

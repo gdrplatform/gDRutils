@@ -73,6 +73,6 @@ check_reproducibility(se)
 #> 2: custom_hill       hill 74e28759241a         TRUE    200
 #>                                                                                                                                                                      detail
 #>                                                                                                                                                                      <char>
-#> 1: Column 'ec50': Mean relative difference: 2.314282e-07; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.17 is installed; results may differ
+#> 1: Column 'ec50': Mean relative difference: 2.688453e-07; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.18 is installed; results may differ
 #> 2:                                                                                                                                                            results match
 ```

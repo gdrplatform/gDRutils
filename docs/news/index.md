@@ -1,5 +1,20 @@
 # Changelog
 
+## gDRutils 1.13.18 - 2026-12-11
+
+- add the experiment-type registry:
+  [`get_experiment_types()`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_types.md),
+  [`register_experiment_type()`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md),
+  [`with_experiment_types()`](https://gdrplatform.github.io/gDRstyle/reference/local_experiment_types.md)
+- use the registry in
+  [`get_supported_experiments()`](https://gdrplatform.github.io/gDRstyle/reference/get_supported_experiments.md)
+  (name or key),
+  [`get_experiment_groups()`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_groups.md),
+  [`validate_mae_with_schema()`](https://gdrplatform.github.io/gDRstyle/reference/validate_mae_with_schema.md)
+- add `normalizations` (with units) and `metrics` to the experiment-type
+  record, and
+  [`get_experiment_normalizations()`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_normalizations.md)
+
 ## gDRutils 1.13.17 - 2026-12-11
 
 - support time-course experiments in

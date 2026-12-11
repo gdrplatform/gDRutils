@@ -570,7 +570,7 @@ sessionInfo()
 #>  [5] Seqinfo_1.5.0               IRanges_2.49.0             
 #>  [7] S4Vectors_0.53.1            BiocGenerics_0.61.1        
 #>  [9] generics_0.1.4              MatrixGenerics_1.27.0      
-#> [11] matrixStats_1.5.0           gDRutils_1.13.17           
+#> [11] matrixStats_1.5.0           gDRutils_1.13.18           
 #> [13] BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):

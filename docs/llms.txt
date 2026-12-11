@@ -293,6 +293,25 @@ of a SummarizedExperiment.
 - [`set_fit_fn_info()`](https://gdrplatform.github.io/gDRstyle/reference/set_fit_fn_info.md)
   : Describe a fit function
 
+## Experiment type registry
+
+Declare an experiment type once, as a record, and read it back; the
+supported experiments and the experiment groups are derived from it.
+
+- [`get_experiment_types()`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_types.md)
+  : Get the registered experiment types
+- [`get_experiment_type()`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_type.md)
+  : Get the record of one experiment type
+- [`get_experiment_normalizations()`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_normalizations.md)
+  : Get the normalizations of an experiment type
+- [`register_experiment_type()`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md)
+  : Register an experiment type
+- [`unregister_experiment_type()`](https://gdrplatform.github.io/gDRstyle/reference/unregister_experiment_type.md)
+  : Remove a registered experiment type
+- [`local_experiment_types()`](https://gdrplatform.github.io/gDRstyle/reference/local_experiment_types.md)
+  [`with_experiment_types()`](https://gdrplatform.github.io/gDRstyle/reference/local_experiment_types.md)
+  : Use a set of experiment types for the duration of a call
+
 ## Fit profile registry
 
 Register and retrieve fit profiles that define slicing behaviour for
