@@ -269,7 +269,7 @@ test_that("one slicing column on a time-course-like cell still pools the other k
 
 # ---- several columns ----------------------------------------------------------------------
 
-test_that("two slicing columns (normalization_type, Duration): one Metrics row per slice, equal to a direct fit", {
+test_that("two slicing columns (normalization_type, Duration): one Metrics row per slice, as a direct fit", {
   input <- .tc_table()
   se <- .tc_se(data.table::copy(input))
   cols <- c("normalization_type", "Duration")
@@ -288,7 +288,7 @@ test_that("two slicing columns (normalization_type, Duration): one Metrics row p
   .expect_rows_equal_direct(m, input, cols)
 })
 
-test_that("three slicing columns (normalization_type, Duration, period with NA): one row per slice, equal to a direct fit", {
+test_that("three slicing columns (period with NA): one Metrics row per slice, equal to a direct fit", {
   input <- .tc_table()
   se <- .tc_se(data.table::copy(input))
   cols <- c("normalization_type", "Duration", "period")

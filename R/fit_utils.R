@@ -1138,7 +1138,7 @@ fit_drug_response_metrics_4p <- set_fit_fn_info(
       slices[[length(slices) + 1L]] <- list(
         data = grp_dt,
         values = grp_values,
-        label = if (length(grp_label) > 0L) paste(grp_label, collapse = ", ") else "all"
+        label = if (length(grp_label) > 0L) toString(grp_label) else "all"
       )
     }
   }
