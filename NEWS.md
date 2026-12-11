@@ -1,3 +1,6 @@
+## gDRutils 1.13.16 - 2026-12-11
+* fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
+
 ## gDRutils 1.13.15 - 2026-12-09
 * export `local_SE_identifiers()` to make the identifiers of an SE the active ones until the calling function returns
 * add tests of which functions leave the session identifiers alone; `standardize_se()` and `standardize_mae()` still leak
