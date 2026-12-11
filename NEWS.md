@@ -1,3 +1,8 @@
+## gDRutils 1.13.17 - 2026-12-11
+* add a `units` table to `merge_compatibility()`; a drug with different units in two inputs stops `merge_SE()`
+* set the unit record of a merged object per drug in `merge_metadata()`; keep each input's in the provenance
+* add `allow_mismatch` to `merge_assay()`, which stops for different units as a second layer behind `merge_SE()`
+
 ## gDRutils 1.13.16 - 2026-12-10
 * add `get_drug_units()` and `set_drug_units()` to store and read the concentration unit of each drug
 * add `normalize_unit()`, `unit_family()`, `unit_to_uM_factor()` and `convert_concentration()` for the unit table

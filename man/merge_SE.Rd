@@ -25,7 +25,8 @@ during creating BumpyMatrix object}
 
 \item{allow_mismatch}{logical; merge even when the inputs contradict each other,
 i.e. the same \code{fit_source} was produced by different fits in different
-inputs. A warning then lists the contradictions. See \code{\link{merge_compatibility}}.}
+inputs, or the same drug has different concentration units. A warning then lists the
+contradictions. See \code{\link{merge_compatibility}}.}
 }
 \value{
 merged SummarizedExperiment object
@@ -35,13 +36,23 @@ Merge multiple Summarized Experiments
 }
 \details{
 The inputs are first compared with \code{\link{merge_compatibility}}; the report
-is kept in \code{metadata(se)$merge_report}. The identifiers of the first input are
+is kept in \code{metadata(se)$merge_report}. Two inputs that give the same drug different
+concentration units are not merged: the values are not rescaled, so re-import one of them
+with \code{convert_units = "uM"}. The identifiers of the first input are
 the identifiers of the result: a column another input names differently (e.g. its
 \code{drug} column) is renamed to the first input's before the inputs are stacked.
 The session identifiers are not changed. The provenance of every input, with its
 identifiers, fit parameters and package versions, is kept under
 \code{metadata(se)$provenance$sources}, named as in \code{SElist}; an input without
 provenance is listed there with \code{recorded = FALSE}.
+
+The concentration unit of each drug (\code{\link{get_drug_units}}) is derived over all
+inputs: the unit the inputs share, with the source \code{assumed} if any input only assumed
+it, otherwise the strongest of \code{declared}, \code{read} and \code{converted} (in this
+order); a drug that is in one input keeps its entry; a drug of an input without a record is
+\code{uM}, assumed. A drug whose units differ (merged with \code{allow_mismatch = TRUE})
+has no entry: it reads as \code{uM}, assumed. The record of each input is kept under
+\code{provenance$sources}.
 }
 \examples{
 se1 <- get_synthetic_data("finalMAE_small.qs2")[[1]]

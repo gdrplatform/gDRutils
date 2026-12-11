@@ -27,8 +27,9 @@ that can arise from multiple projects.}
 during creating BumpyMatrix object.}
 
 \item{allow_mismatch}{Logical; merge even when the inputs contradict each other,
-i.e. the same \code{fit_source} was produced by different fits (see
-\code{\link{merge_compatibility}}). A warning then lists the contradictions.}
+i.e. the same \code{fit_source} was produced by different fits, or the same drug has
+different concentration units (see \code{\link{merge_compatibility}}). A warning then
+lists the contradictions.}
 
 \item{title}{String specifying the final DataSetDB title. If NULL, auto-generates.}
 

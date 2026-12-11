@@ -37,6 +37,11 @@ other inputs to the first input's.}
 assay.}
 \item{\code{fit_recipes}}{the fits recorded in each input's provenance: assay,
 \code{fit_source}, \code{fit_id}, function and solver.}
+\item{\code{units}}{the concentration unit of each drug in each input, one row per
+input and drug: \code{unit} and \code{unit_source} (see \code{\link{get_drug_units}}).
+The drug is the drug as \code{merge_SE()} stacks it, with the batch part of the id
+removed (\code{\link{remove_drug_batch}}), in whichever drug slot it stands. An input
+without a unit record, or a drug the record does not list, reads as \code{uM}, assumed.}
 \item{\code{fit_parameters}, \code{versions}}{the fit parameters and the package
 versions each input was processed with.}
 \item{\code{issues}}{what the others add up to, with a \code{severity}.}
@@ -52,6 +57,18 @@ with different settings or in different releases is often merged on purpose.
 Everything else (other identifiers, missing assays, other normalization types,
 other fit parameters or versions, an input without provenance) is a
 \code{"difference"} too and does not stop the merge.
+
+The units are compared for each drug that is in two or more inputs; a drug that is in
+one input never conflicts. Two different units for the same drug, whether declared, read
+or converted, are a \code{"contradiction"}, and so is a unit that is assumed in one input
+against a declared unit other than \code{uM} in another (the stacked concentrations would
+be in two units under one label). Mass concentrations count as units of their own: they
+agree only when they are equal. The same unit, of which some inputs only assume that it is
+\code{uM} (an input without a unit record, or a drug the record does not list), is a
+\code{"difference"}: the merge goes on and the report says that the unit is assumed.
+Values are not rescaled at merge: a correct rescale changes the concentrations, the
+\code{xc50} and \code{ec50}, \code{maxlog10Concentration} and the fit window together, so
+the remedy is to re-import the input with \code{convert_units = "uM"}.
 }
 \examples{
 se <- get_synthetic_data("finalMAE_small.qs2")[[1]]

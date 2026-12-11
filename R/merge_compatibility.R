@@ -16,6 +16,11 @@
 #'     assay.}
 #'   \item{\code{fit_recipes}}{the fits recorded in each input's provenance: assay,
 #'     \code{fit_source}, \code{fit_id}, function and solver.}
+#'   \item{\code{units}}{the concentration unit of each drug in each input, one row per
+#'     input and drug: \code{unit} and \code{unit_source} (see \code{\link{get_drug_units}}).
+#'     The drug is the drug as \code{merge_SE()} stacks it, with the batch part of the id
+#'     removed (\code{\link{remove_drug_batch}}), in whichever drug slot it stands. An input
+#'     without a unit record, or a drug the record does not list, reads as \code{uM}, assumed.}
 #'   \item{\code{fit_parameters}, \code{versions}}{the fit parameters and the package
 #'     versions each input was processed with.}
 #'   \item{\code{issues}}{what the others add up to, with a \code{severity}.}
@@ -31,6 +36,18 @@
 #' Everything else (other identifiers, missing assays, other normalization types,
 #' other fit parameters or versions, an input without provenance) is a
 #' \code{"difference"} too and does not stop the merge.
+#'
+#' The units are compared for each drug that is in two or more inputs; a drug that is in
+#' one input never conflicts. Two different units for the same drug, whether declared, read
+#' or converted, are a \code{"contradiction"}, and so is a unit that is assumed in one input
+#' against a declared unit other than \code{uM} in another (the stacked concentrations would
+#' be in two units under one label). Mass concentrations count as units of their own: they
+#' agree only when they are equal. The same unit, of which some inputs only assume that it is
+#' \code{uM} (an input without a unit record, or a drug the record does not list), is a
+#' \code{"difference"}: the merge goes on and the report says that the unit is assumed.
+#' Values are not rescaled at merge: a correct rescale changes the concentrations, the
+#' \code{xc50} and \code{ec50}, \code{maxlog10Concentration} and the fit window together, so
+#' the remedy is to re-import the input with \code{convert_units = "uM"}.
 #'
 #' @param SElist named list of \code{SummarizedExperiment}s, as for \code{merge_SE()}.
 #'
@@ -121,13 +138,17 @@ merge_compatibility <- function(SElist) {
   fit_parameters <- as_table(get_SE_fit_parameters, "parameter")
   versions <- as_table(function(se) get_SE_processing_metadata(se)$versions, "package")
 
+  input_units <- .input_drug_units(SElist)
+  units <- unique(input_units[, c("data_source", "drug", "unit", "unit_source")])
+
   issues <- .compatibility_issues(
     nms, ids, assays, norm, recipes, fit_parameters, versions,
-    recorded = vapply(SElist, function(se) !is.null(get_SE_provenance(se)), logical(1))
+    recorded = vapply(SElist, function(se) !is.null(get_SE_provenance(se)), logical(1)),
+    units = input_units
   )
 
   structure(
-    list(identifiers = ids, assays = assays, normalization_types = norm,
+    list(identifiers = ids, assays = assays, normalization_types = norm, units = units,
          fit_recipes = recipes, fit_parameters = fit_parameters, versions = versions,
          issues = issues),
     class = "merge_compatibility"
@@ -147,6 +168,15 @@ print.merge_compatibility <- function(x, ...) {
   } else {
     for (i in seq_len(NROW(x$issues))) {
       cat(sprintf("  [%s] %s: %s\n", x$issues$severity[[i]], x$issues$topic[[i]], x$issues$detail[[i]]))
+    }
+  }
+  if (NROW(x$units) > 0L) {
+    cat("  units per input (number of drugs):\n")
+    for (src in unique(x$units$data_source)) {
+      u <- x$units[x$units$data_source == src, ]
+      counts <- table(factor(sprintf("%s (%s)", u$unit, u$unit_source),
+                             levels = unique(sprintf("%s (%s)", u$unit, u$unit_source))))
+      cat(sprintf("    %s: %s\n", src, toString(sprintf("%s x %d", names(counts), counts))))
     }
   }
   invisible(x)
@@ -176,7 +206,7 @@ print.merge_compatibility <- function(x, ...) {
 
 #' @keywords internal
 .compatibility_issues <- function(nms, ids, assays, norm, recipes, fit_parameters, versions,
-                                  recorded) {
+                                  recorded, units = NULL) {
   found <- new.env(parent = emptyenv())
   found$rows <- list()
   add <- function(severity, topic, detail) {
@@ -232,6 +262,13 @@ print.merge_compatibility <- function(x, ...) {
   }
   for (n in nms[!recorded]) {
     add("difference", "provenance", sprintf("'%s' has no provenance: its fits cannot be compared", n))
+  }
+
+  if (NROW(units) > 0L) {
+    unit_issues <- .unit_issues(units)
+    for (i in seq_len(NROW(unit_issues))) {
+      add(unit_issues$severity[[i]], "units", unit_issues$detail[[i]])
+    }
   }
 
   differing_keys <- unique(ids$identifier[ids$differs])
@@ -313,4 +350,109 @@ print.merge_compatibility <- function(x, ...) {
     if (from %in% names(dt) && !to %in% names(dt)) data.table::setnames(dt, from, to)
   }
   dt
+}
+
+
+###############
+# Units
+###############
+
+# The unit of each drug of each input, as the merge stacks it: one row per input and drug.
+# `drug` is the id with its batch part removed, as merge_assay() does it, in whichever drug
+# slot (drug, drug2, drug3) it stands, so that the rows of the same drug meet in one group.
+# An input without a record, and a drug the record does not list, is uM, assumed; the
+# fallback is made here, not by get_drug_units(), so that a merge does not spend the
+# once-per-session legacy warning: the report is where the assumption is made visible.
+# `input` is the position of the input, which stays unambiguous when two inputs share a name.
+#' @keywords internal
+#' @noRd
+.input_drug_units <- function(SElist) {
+  rows <- lapply(seq_along(SElist), function(i) {
+    se <- SElist[[i]]
+    record <- tryCatch(.read_drug_units_record(se), error = function(e) {
+      stop(sprintf("input '%s': %s", names(SElist)[[i]], conditionMessage(e)), call. = FALSE)
+    })
+    # an input without identifiers of its own reads the default ones; the identifier code says so
+    # when it is asked for the drug, and merge_compatibility() has said it already
+    ids <- withCallingHandlers(.se_drug_ids(se), warning = function(w) {
+      if (grepl("not found on se's identifiers", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    })
+    if (length(ids) == 0L) return(NULL)
+    out <- data.table::data.table(
+      input = i, data_source = names(SElist)[[i]], drug = remove_drug_batch(ids),
+      unit = "uM", unit_source = "assumed", converted_from = NA_character_
+    )
+    for (j in which(ids %in% names(record))) {
+      entry <- record[[ids[[j]]]]
+      data.table::set(out, j, "unit", entry$unit)
+      data.table::set(out, j, "unit_source", entry$source)
+      data.table::set(out, j, "converted_from", entry$converted_from)
+    }
+    out
+  })
+  out <- data.table::rbindlist(rows)
+  if (NROW(out) == 0L) {
+    return(data.table::data.table(
+      input = integer(0), data_source = character(0), drug = character(0), unit = character(0),
+      unit_source = character(0), converted_from = character(0)
+    ))
+  }
+  unique(out)
+}
+
+
+# The rule of the merge, per drug that is in two or more inputs: different units are a
+# contradiction (whatever their sources: a unit assumed in one input and declared as another
+# unit in the other is one), the same unit with some of it assumed is a difference. The drugs
+# whose inputs say the same are listed in one line (at most 10 named).
+# Returns a data.table with the columns severity and detail.
+#' @keywords internal
+#' @noRd
+.unit_issues <- function(units) {
+  none <- data.table::data.table(severity = character(0), detail = character(0))
+  per_drug <- split(units, factor(units$drug, levels = unique(units$drug)))
+  groups <- list()
+  for (u in per_drug) {
+    if (length(unique(u$input)) < 2L) next
+    contradiction <- length(unique(u$unit)) > 1L
+    if (!contradiction && !any(u$unit_source == "assumed")) next
+    severity <- if (contradiction) "contradiction" else "difference"
+    inputs <- toString(sprintf("%s = %s (%s)", u$data_source, u$unit, u$unit_source))
+    key <- paste(severity, inputs, sep = "\r")
+    if (is.null(groups[[key]])) {
+      groups[[key]] <- list(severity = severity, inputs = inputs, drugs = character(0),
+                            mass = FALSE)
+    }
+    groups[[key]]$drugs <- c(groups[[key]]$drugs, u$drug[[1L]])
+    groups[[key]]$mass <- groups[[key]]$mass || any(unit_family(u$unit) == "mass")
+  }
+  if (length(groups) == 0L) return(none)
+
+  data.table::rbindlist(lapply(unname(groups), function(g) {
+    many <- length(g$drugs) > 1L
+    detail <- if (g$severity == "contradiction") {
+      sprintf(
+        "the concentration unit%s of drug%s %s differ%s: %s; %s",
+        if (many) "s" else "", if (many) "s" else "", .format_drugs(g$drugs), if (many) "" else "s",
+        g$inputs,
+        if (g$mass) {
+          paste0("a mass concentration is never converted, so the inputs must share the unit ",
+                 "(convert_units converts molar units only)")
+        } else {
+          paste0("values are not rescaled at merge: re-import the input(s) not in uM with ",
+                 "convert_units = 'uM'")
+        }
+      )
+    } else {
+      sprintf(
+        "the concentration unit%s of drug%s %s %s assumed to be uM in some inputs: %s; %s",
+        if (many) "s" else "", if (many) "s" else "", .format_drugs(g$drugs), if (many) "are" else "is",
+        g$inputs,
+        "give the unit when importing (per well, per drug, per plate or by argument) to declare it"
+      )
+    }
+    data.table::data.table(severity = g$severity, detail = detail)
+  }))
 }

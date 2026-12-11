@@ -7,8 +7,9 @@
 #' @param discard_keys Character vector of strings that will be discarded
 #' during creating BumpyMatrix object.
 #' @param allow_mismatch Logical; merge even when the inputs contradict each other,
-#' i.e. the same \code{fit_source} was produced by different fits (see
-#' \code{\link{merge_compatibility}}). A warning then lists the contradictions.
+#' i.e. the same \code{fit_source} was produced by different fits, or the same drug has
+#' different concentration units (see \code{\link{merge_compatibility}}). A warning then
+#' lists the contradictions.
 #' @param title String specifying the final DataSetDB title. If NULL, auto-generates.
 #' @param description String specifying the final DataSetDB description. If NULL, auto-generates.
 #' @param source_name String specifying the standard DSDB source name. If NULL, auto-detects or uses "merged_analysis".
@@ -156,18 +157,29 @@ merge_MAE <- function(MAElist,
 #' during creating BumpyMatrix object
 #' @param allow_mismatch logical; merge even when the inputs contradict each other,
 #' i.e. the same \code{fit_source} was produced by different fits in different
-#' inputs. A warning then lists the contradictions. See \code{\link{merge_compatibility}}.
+#' inputs, or the same drug has different concentration units. A warning then lists the
+#' contradictions. See \code{\link{merge_compatibility}}.
 #' @keywords SE_operators
 #'
 #' @details
 #' The inputs are first compared with \code{\link{merge_compatibility}}; the report
-#' is kept in \code{metadata(se)$merge_report}. The identifiers of the first input are
+#' is kept in \code{metadata(se)$merge_report}. Two inputs that give the same drug different
+#' concentration units are not merged: the values are not rescaled, so re-import one of them
+#' with \code{convert_units = "uM"}. The identifiers of the first input are
 #' the identifiers of the result: a column another input names differently (e.g. its
 #' \code{drug} column) is renamed to the first input's before the inputs are stacked.
 #' The session identifiers are not changed. The provenance of every input, with its
 #' identifiers, fit parameters and package versions, is kept under
 #' \code{metadata(se)$provenance$sources}, named as in \code{SElist}; an input without
 #' provenance is listed there with \code{recorded = FALSE}.
+#'
+#' The concentration unit of each drug (\code{\link{get_drug_units}}) is derived over all
+#' inputs: the unit the inputs share, with the source \code{assumed} if any input only assumed
+#' it, otherwise the strongest of \code{declared}, \code{read} and \code{converted} (in this
+#' order); a drug that is in one input keeps its entry; a drug of an input without a record is
+#' \code{uM}, assumed. A drug whose units differ (merged with \code{allow_mismatch = TRUE})
+#' has no entry: it reads as \code{uM}, assumed. The record of each input is kept under
+#' \code{provenance$sources}.
 #'
 #' @examples
 #' se1 <- get_synthetic_data("finalMAE_small.qs2")[[1]]
@@ -202,6 +214,10 @@ merge_SE <- function(SElist,
     if (!allow_mismatch) {
       stop(msg, "\nmerge anyway with allow_mismatch = TRUE", call. = FALSE)
     }
+    if ("units" %in% contradictions$topic) {
+      msg <- paste0(msg, "\nthe merged result has no unit for the drugs whose units differ: ",
+                    "they read as uM, assumed")
+    }
     warning(msg, call. = FALSE)
   }
 
@@ -218,11 +234,11 @@ merge_SE <- function(SElist,
   se_assays <- unique(unlist(lapply(SElist,
                                     SummarizedExperiment::assayNames)))
   merged_assays <- lapply(se_assays, function(x) {
-    merge_assay(SElist = SElist,
-                assay_name = x,
-                additional_col_name = additional_col_name,
-                discard_keys = discard_keys,
-                target_identifiers = SE_identifiers)
+    .merge_assay(SElist = SElist,
+                 assay_name = x,
+                 additional_col_name = additional_col_name,
+                 discard_keys = discard_keys,
+                 target_identifiers = SE_identifiers)
   })
 
   names(merged_assays) <- se_assays
@@ -284,7 +300,16 @@ merge_SE <- function(SElist,
 #' @param target_identifiers named list of identifiers that name the columns of the
 #' result; the columns of an input that names them otherwise are renamed. \code{NULL}
 #' takes the identifiers of the first input.
+#' @param allow_mismatch logical; stack the assays even when the same drug has different
+#' concentration units in different inputs. A warning then lists the drugs.
 #' @keywords SE_operators
+#'
+#' @details
+#' \code{merge_assay()} is a second layer behind \code{\link{merge_SE}}, for the callers that
+#' stack the assays themselves: it stops, like \code{merge_SE()}, when the same drug has
+#' different concentration units in different inputs (see \code{\link{merge_compatibility}}),
+#' unless \code{allow_mismatch = TRUE}. It checks the units only: the other contradictions
+#' that \code{merge_SE()} stops on are not checked here.
 #'
 #' @return BumpyMatrix or list with data.table + BumpyMatrix
 #'
@@ -303,13 +328,40 @@ merge_assay <- function(SElist,
                         assay_name,
                         additional_col_name = "data_source",
                         discard_keys = NULL,
-                        target_identifiers = NULL) {
+                        target_identifiers = NULL,
+                        allow_mismatch = FALSE) {
 
   checkmate::assert_list(SElist, types = "SummarizedExperiment")
   checkmate::assert_string(assay_name)
   checkmate::assert_string(additional_col_name, null.ok = TRUE)
   checkmate::assert_character(discard_keys, null.ok = TRUE)
   checkmate::assert_list(target_identifiers, types = "character", names = "unique", null.ok = TRUE)
+  checkmate::assert_flag(allow_mismatch)
+  SElist <- .name_inputs(SElist)
+
+  contradictions <- .unit_issues(.input_drug_units(SElist))
+  contradictions <- contradictions[contradictions$severity == "contradiction", ]
+  if (NROW(contradictions) > 0L) {
+    msg <- paste0("the inputs contradict each other:\n  ",
+                  paste(contradictions$detail, collapse = "\n  "))
+    if (!allow_mismatch) {
+      stop(msg, "\nmerge anyway with allow_mismatch = TRUE", call. = FALSE)
+    }
+    warning(msg, call. = FALSE)
+  }
+
+  .merge_assay(SElist, assay_name, additional_col_name, discard_keys, target_identifiers)
+}
+
+# The stacking of one assay, without the check of the units: merge_SE() has made it, with the
+# whole of merge_compatibility(), and applies its allow_mismatch to it.
+#' @keywords internal
+#' @noRd
+.merge_assay <- function(SElist,
+                         assay_name,
+                         additional_col_name = "data_source",
+                         discard_keys = NULL,
+                         target_identifiers = NULL) {
   SElist <- .name_inputs(SElist)
 
   if (is.null(target_identifiers)) target_identifiers <- get_SE_identifiers(SElist[[1L]])
@@ -410,6 +462,9 @@ merge_metadata <- function(SElist,
     # the data_source column
     if (x == "provenance") return(.merge_provenance(SElist))
 
+    # the unit of each drug is one record over all inputs, not one per input
+    if (x == "drug_units") return(.merge_drug_units(SElist))
+
     if (x %in% c("experiment_metadata", ".internal")) {
 
       valid_metas <- lapply(SElist, function(se) S4Vectors::metadata(se)[[x]])
@@ -457,4 +512,41 @@ merge_metadata <- function(SElist,
 
   names(all_metadata) <- metadata_fields
   all_metadata
+}
+
+
+# The concentration unit of each drug of the merged object, from all inputs (see merge_SE()).
+# `list()` when no input has a record: then no input says anything about its units and the
+# merged object does not either (a legacy object stays a legacy object).
+# A drug that is in two or more inputs with different units has no entry. This is reachable
+# with allow_mismatch = TRUE only, and no unit is true for it: the getter reads it as uM,
+# assumed, which the reader of the object is told to check.
+#' @keywords internal
+#' @noRd
+.merge_drug_units <- function(SElist) {
+  SElist <- .name_inputs(SElist)
+  has_record <- vapply(SElist, function(se) {
+    !.is_empty_metadata(S4Vectors::metadata(se)[["drug_units"]])
+  }, logical(1))
+  if (!any(has_record)) return(list())
+
+  strength <- c("declared", "read", "converted")
+  units <- .input_drug_units(SElist)
+  merged <- list()
+  for (u in split(units, factor(units$drug, levels = unique(units$drug)))) {
+    drug <- u$drug[[1L]]
+    if (length(unique(u$unit)) > 1L) next
+    source <- if (any(u$unit_source == "assumed")) {
+      "assumed"
+    } else {
+      strength[strength %in% u$unit_source][[1L]]
+    }
+    from <- u$converted_from[u$unit_source == source & !is.na(u$converted_from)]
+    merged[[drug]] <- list(
+      unit = u$unit[[1L]],
+      source = source,
+      converted_from = if (identical(source, "converted") && length(from)) from[[1L]]
+    )
+  }
+  list(schema_version = .UNITS_SCHEMA_VERSION, units = merged)
 }

@@ -9,7 +9,8 @@ merge_assay(
   assay_name,
   additional_col_name = "data_source",
   discard_keys = NULL,
-  target_identifiers = NULL
+  target_identifiers = NULL,
+  allow_mismatch = FALSE
 )
 }
 \arguments{
@@ -28,12 +29,22 @@ during creating BumpyMatrix object}
 \item{target_identifiers}{named list of identifiers that name the columns of the
 result; the columns of an input that names them otherwise are renamed. \code{NULL}
 takes the identifiers of the first input.}
+
+\item{allow_mismatch}{logical; stack the assays even when the same drug has different
+concentration units in different inputs. A warning then lists the drugs.}
 }
 \value{
 BumpyMatrix or list with data.table + BumpyMatrix
 }
 \description{
 Merge assay data
+}
+\details{
+\code{merge_assay()} is a second layer behind \code{\link{merge_SE}}, for the callers that
+stack the assays themselves: it stops, like \code{merge_SE()}, when the same drug has
+different concentration units in different inputs (see \code{\link{merge_compatibility}}),
+unless \code{allow_mismatch = TRUE}. It checks the units only: the other contradictions
+that \code{merge_SE()} stops on are not checked here.
 }
 \examples{
 mae <- get_synthetic_data("finalMAE_combo_2dose_nonoise.qs2")
