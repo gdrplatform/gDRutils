@@ -71,7 +71,9 @@ normalization type's fit profile. A \code{lower} value below zero for
 with hard-coded priors. They are now thin wrappers over
 \code{\link{fit_drug_response_metrics}}, the single gDR Hill fit, whose priors and
 bounds come from \code{inst/extdata/fit_profiles.json} and whose optimiser is a
-parameter (\code{\link{solver_drc}} by default). They are deprecated and will be
+parameter (\code{\link{solver_drc}} by default). As before, responses at duplicated
+concentrations are capped at \code{x_0 + cap} and averaged, with a warning, before
+the fit. They are deprecated and will be
 defunct in the next release: call \code{fit_drug_response_metrics(avg_dt, x_0 = )}
 once per normalization type instead.
 }

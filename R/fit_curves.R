@@ -14,7 +14,9 @@
 #' with hard-coded priors. They are now thin wrappers over
 #' \code{\link{fit_drug_response_metrics}}, the single gDR Hill fit, whose priors and
 #' bounds come from \code{inst/extdata/fit_profiles.json} and whose optimiser is a
-#' parameter (\code{\link{solver_drc}} by default). They are deprecated and will be
+#' parameter (\code{\link{solver_drc}} by default). As before, responses at duplicated
+#' concentrations are capped at \code{x_0 + cap} and averaged, with a warning, before
+#' the fit. They are deprecated and will be
 #' defunct in the next release: call \code{fit_drug_response_metrics(avg_dt, x_0 = )}
 #' once per normalization type instead.
 #'
@@ -86,8 +88,10 @@ fit_curves <- function(df_,
       normalization_type = nt
     )
     data.table::setnames(avg, "conc", conc_id)
+    x_0 <- if (nt == "RV") e_0 else GR_0
+    avg <- .average_dup_concs(avg, x_0, cap)
     data.table::as.data.table(fit_drug_response_metrics(
-      avg, x_0 = if (nt == "RV") e_0 else GR_0, n_point_cutoff = n_point_cutoff,
+      avg, x_0 = x_0, n_point_cutoff = n_point_cutoff,
       range_conc = range_conc, force_fit = force_fit, pcutoff = pcutoff, cap = cap
     ))
   })
@@ -122,10 +126,34 @@ logisticFit <- function(concs,
   avg <- data.table::data.table(conc = concs, x = norm_values,
                                 x_std = std_norm_values, normalization_type = nt)
   data.table::setnames(avg, "conc", get_env_identifiers("concentration"))
+  avg <- .average_dup_concs(avg, x_0, cap)
   data.table::as.data.table(fit_drug_response_metrics(
     avg, x_0 = x_0, capping_fold = capping_fold, range_conc = range_conc,
     pcutoff = pcutoff, n_point_cutoff = n_point_cutoff, force_fit = force_fit, cap = cap
   ))
+}
+
+# The old logisticFit() capped the responses at x_0 + cap, then averaged the responses
+# at duplicated concentrations with a warning. fit_drug_response_metrics() takes one row
+# per concentration, so the deprecated wrappers still do this before calling it.
+#' @keywords internal
+.average_dup_concs <- function(avg, x_0, cap) {
+  conc_id <- get_env_identifiers("concentration")
+  if (anyDuplicated(avg[[conc_id]]) == 0L) {
+    return(avg)
+  }
+  warning("duplicates were found, averaging values")
+  checkmate::assert_number(cap, lower = 0)
+  if (is.na(x_0)) {
+    limit <- 1 + cap
+  } else {
+    limit <- x_0 + cap
+  }
+  nt <- avg$normalization_type[1]
+  avg$x <- pmin(avg$x, limit)
+  avg <- avg[, lapply(.SD, mean, na.rm = TRUE), by = conc_id, .SDcols = c("x", "x_std")]
+  avg$normalization_type <- nt
+  avg
 }
 
 #' Predict efficacy values given fit parameters and a concentration.
