@@ -67,9 +67,17 @@ validate_se_assay_name <- function(se, name) {
 #' should check whether the SummarizedExperiment is single-agent data
 #' @param data_type string or \code{NULL}; the experiment type of \code{se}, one of
 #' \code{\link{get_supported_experiments}()}. It sets the assays the SE must carry:
-#' time-course data stops at \code{LogFoldChange}, so a time-course SE needs
-#' \code{RawTreated}, \code{Controls} and \code{LogFoldChange}; every other type, and
-#' \code{NULL}, needs \code{Normalized} and \code{Averaged}.
+#' a time-course SE needs \code{RawTreated}, \code{Controls} and \code{LogFoldChange};
+#' every other type, and \code{NULL}, needs \code{Normalized} and \code{Averaged}.
+#' A time-course SE made by the standard pipeline also holds \code{Normalized},
+#' \code{Averaged} and \code{Metrics}. They are \emph{not} required yet, because stored
+#' time-course objects hold only the three assays above (none is known to have been
+#' regenerated); they become required once objects are regenerated. When one of them is
+#' present it is validated: its dimnames are those of the SE, its \code{normalization_type}
+#' values are among the normalizations of the \code{time-course} record
+#' (\code{\link{get_experiment_normalizations}}: \code{RV} and \code{GR}), it has the key of the
+#' time of each value (the \code{duration} identifier, \code{Duration} by default), and
+#' \code{Metrics} also has \code{fit_source}.
 #' @keywords experiment
 #'
 #' @return \code{NULL} invisibly if the SummarizedExperiment is valid.
@@ -101,6 +109,9 @@ validate_SE <- function(se,
     validate_dimnames(se, assay(se, assay_name))
   }
   .check_SE_identifier_columns(se, exp_assay_names)
+  if (is_time_course) {
+    .validate_time_course_standard_assays(se)
+  }
   if (expect_single_agent) {
     checkmate::assert_subset("Metrics", assayNames(se))
     validate_dimnames(se, assay(se, "Metrics"))
@@ -138,8 +149,10 @@ validate_SE <- function(se,
   invisible(NULL)
 }
 
-# The assays every SE of a type carries. Time-course data stops at LogFoldChange: the
-# pipeline neither averages nor fits it, so it has no Normalized or Averaged assay.
+# The assays every SE of a type carries. A time-course SE is required to hold what stored
+# objects hold, RawTreated, Controls and LogFoldChange; the Normalized, Averaged and Metrics
+# of the standard pipeline are validated when present (.validate_time_course_standard_assays())
+# and required later.
 #' @keywords internal
 .expected_SE_assays <- function(is_time_course) {
   if (is_time_course) {
@@ -147,6 +160,45 @@ validate_SE <- function(se,
   } else {
     c("Normalized", "Averaged")
   }
+}
+
+# The assays that the standard pipeline adds to a time-course SE, and that are not required
+# yet: stored objects do not have them, and none is known to have been regenerated. They
+# agree with the 'time-course' record, whose assays minus its required assays they are.
+#' @keywords internal
+.TIME_COURSE_STANDARD_ASSAYS <- c("Normalized", "Averaged", "Metrics")
+
+# What validate_SE() checks of the standard assays of a time-course SE when they are present,
+# the way it checks Metrics of a single-agent SE (dimnames, normalization_type, fit_source), and
+# in addition that the values of normalization_type are the normalizations of the record and
+# that every row carries the key of its time (the duration identifier: the frame for RV, the end
+# of the window for GR).
+#' @keywords internal
+.validate_time_course_standard_assays <- function(se) {
+  declared <- get_experiment_normalizations(get_supported_experiments("time-course"))
+  duration <- get_env_identifiers("duration")
+  for (assay_name in intersect(.TIME_COURSE_STANDARD_ASSAYS, assayNames(se))) {
+    asy <- assay(se, assay_name)
+    validate_dimnames(se, asy)
+    if (!methods::is(asy, "BumpyDataFrameMatrix")) {
+      stop(sprintf("the time-course assay '%s' must hold a data frame in every cell", assay_name), call. = FALSE)
+    }
+    # the columns of the cells themselves, not of the metadata merged in by convert_se_assay_to_dt()
+    required_cols <- c("normalization_type", duration, if (assay_name == "Metrics") "fit_source")
+    absent <- setdiff(required_cols, BumpyMatrix::commonColnames(asy))
+    if (length(absent) > 0L) {
+      stop(sprintf("the time-course assay '%s' has no column %s", assay_name, toString(sQuote(absent, FALSE))),
+           call. = FALSE)
+    }
+    # (a row without a normalization_type is dropped by convert_se_assay_to_dt(), as everywhere)
+    types <- unique(as.character(convert_se_assay_to_dt(se, assay_name, include_metadata = FALSE)$normalization_type))
+    if (!all(types %in% declared)) {
+      stop(sprintf("the time-course assay '%s' has normalization_type %s, but the experiment type declares %s",
+                   assay_name, toString(sQuote(setdiff(types, declared), FALSE)), toString(sQuote(declared, FALSE))),
+           call. = FALSE)
+    }
+  }
+  invisible(NULL)
 }
 
 # The identifiers an SE stores are now what reads it (see local_identifiers()), so one

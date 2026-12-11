@@ -72,6 +72,24 @@
       ],
       "nested_cols_note": "Stage 2 of fit_SE.timecourse(): apply_fit() reads GrowthRates (produced by Stage 1) and fits a logistic curve on NormalizedGrowthRate ~ log10(Concentration). normalization_type='NGR' (NormalizedGrowthRate) \u2014 distinct from single-agent 'GR' (GR value) and 'RV' (Relative Viability): time-course has no RV/GR split, only a single rate-based metric. BumpyMatrix row key = DrugName|partner drug slots|partner concentration slots|CellLineName \u2014 every slot present in the data is used (DrugName_2/Concentration_2 for doublets, DrugName_3/Concentration_3 for triplets), so SA and each combo arm (same DrugA at different partner concentrations) are fitted as separate curves. The partner concentrations are present in GrowthRates cells alongside Concentration. identifier keys resolved at runtime via gDRutils::get_env_identifiers()",
       "description": "Time-course Stage 2: dose-response logistic fit on NormalizedGrowthRate ~ log10(Concentration) per (Drug, CellLine, [DrugName_2, Concentration_2], period) combination. fit_fn receives one data.table per normalization_type='NGR' slice, rows indexed by concentration (x axis) with Concentration_2 as additional context."
+    },
+    "time-course-standard": {
+      "slicing_cols": [
+        "normalization_type",
+        "Duration",
+        "period"
+      ],
+      "slicing_values": [
+        "GR",
+        "RV"
+      ],
+      "input_assay": "Averaged",
+      "nested_cols": [
+        "concentration",
+        "duration"
+      ],
+      "nested_cols_note": "Standard fit of a time-course SE, through the same assays as single-agent and combination: apply_fit() reads Averaged, whose cells hold one row per concentration, Duration and period, and fits one curve per (normalization_type, Duration, period) slice, so the rows fit_fn receives are indexed by concentration. normalization_type, Duration and period are slicing columns (several, see apply_fit()); slicing_values filters the first of them (GR and RV), the other two iterate over the values present: RV has one slice per frame (Duration = the frame, period empty) and GR one per window (Duration = the end of the window, period = its name). nested_cols follow the nested_roles of the time-course record: the cells of every assay of a time-course SE nest the concentration and the duration. The fit consumes Duration as a slicing column, so fit_fn itself sees rows indexed by concentration only. slicing_cols are column names, not roles: Duration is the default column of the duration role. Not read by fit_SE.timecourse(), which keeps the profiles 'time-course' and 'time-course-metrics'. identifier keys resolved at runtime via gDRutils::get_env_identifiers()",
+      "description": "Time-course through the standard assays: dose-response fit of the Averaged assay, one curve per normalization_type (GR, RV), Duration and period; fit_fn receives one data.table per slice, rows indexed by concentration. The profile of the time-course record; the profiles 'time-course' and 'time-course-metrics' belong to the legacy fit_SE.timecourse()."
     }
   },
   "fit_config": {

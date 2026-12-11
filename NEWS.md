@@ -1,6 +1,6 @@
 ## gDRutils 1.13.19 - 2026-12-11
-* add the profile `time-course-standard` and the standard assays to the time-course experiment type
-* validate `Normalized`, `Averaged` and `Metrics` of a time-course SE when present
+* add the fit profile `time-course-standard`; the time-course record declares RV and GR and the standard assays
+* support `Normalized`, `Averaged` and `Metrics` of a time-course SE in `validate_SE()`, validated when present
 
 ## gDRutils 1.13.18 - 2026-12-11
 * add the experiment-type registry: `get_experiment_types()`, `register_experiment_type()`, `with_experiment_types()`
