@@ -13,7 +13,7 @@ the results into a named output assay."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.18</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.19</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,13 +88,15 @@ single-row data.frame.  Receives data already filtered to one
 <dt id="arg-slicing-cols">slicing_cols<a class="anchor" aria-label="anchor" href="#arg-slicing-cols"></a></dt>
 <dd><p>character vector of column name(s) used to split each
 BumpyMatrix cell into sub-experiments.  <code>NULL</code> uses the profile
-default.</p></dd>
+default.  With several columns, each combination of their values is one
+slice (see Details).</p></dd>
 
 
 <dt id="arg-slicing-values">slicing_values<a class="anchor" aria-label="anchor" href="#arg-slicing-values"></a></dt>
-<dd><p>character vector of values to iterate over in
-<code>slicing_cols</code>.  <code>NULL</code> iterates all unique values found in
-each cell.</p></dd>
+<dd><p>character vector of values to iterate over in the
+<em>first</em> of <code>slicing_cols</code>.  <code>NULL</code> iterates all unique
+values found in each cell.  The other slicing columns always iterate over
+the values present in the data.</p></dd>
 
 
 <dt id="arg-input-assay">input_assay<a class="anchor" aria-label="anchor" href="#arg-input-assay"></a></dt>
@@ -156,6 +158,22 @@ fit in <code>metadata(se)$provenance</code>.</p>
 built-in slicing profile (default <code>slicing_cols</code>, <code>slicing_values</code>,
 and <code>input_assay</code>).  Any profile field can be overridden with the
 corresponding argument.</p>
+<div class="section">
+<h3 id="slicing-on-several-columns">Slicing on several columns<a class="anchor" aria-label="anchor" href="#slicing-on-several-columns"></a></h3>
+<p>Each (row x column) cell is split into slices and <code>fit_fn</code> is called once
+per slice.  <code>slicing_values</code> selects the values of the first column of
+<code>slicing_cols</code> (all values found when <code>NULL</code>).  Every other
+slicing column present in the cell iterates over the values it holds within
+that subset, <code>NA</code> included, so a time-course cell that nests several
+<code>Duration</code>s (and <code>period</code>s) gives one fit per
+(<code>normalization_type</code>, <code>Duration</code>, <code>period</code>).  Slicing
+columns the data lack drop out, and the value of each slicing column is
+written to the output rows unless <code>fit_fn</code> returns that column itself.
+With one slicing column the behaviour is that of earlier versions.
+Earlier versions sliced on the first column only and silently pooled the
+data of the other columns into one fit.</p>
+</div>
+
 <p>An optional <code>summary_fn</code> may be provided.  It is called once per
 (row x column) cell and receives all rows that <code>fit_fn</code> produced for
 that cell, returning a single summary row written to <code>summary_assay</code>.

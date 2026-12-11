@@ -39,11 +39,15 @@ apply_fits(
 
 - slicing_cols:
 
-  character vector; `NULL` uses profile default.
+  character vector; `NULL` uses profile default. With several columns
+  each combination of their values is one slice, as in
+  [`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md).
 
 - slicing_values:
 
-  character vector; `NULL` uses profile default.
+  character vector of values of the first slicing column; `NULL` uses
+  profile default. The other slicing columns iterate over the values
+  present in the data.
 
 - input_assay:
 
@@ -106,6 +110,16 @@ Names of `fit_fns` become the output assay names:
         data_type  = "combination",
         fit_source = "synergy"
       )
+
+### Slicing on several columns
+
+The functions are called once per slice of each cell. `slicing_values`
+selects the values of the first column of `slicing_cols`; every other
+slicing column present iterates over the values found in the data, `NA`
+included. See
+[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md).
+Earlier versions sliced on the first column only and silently pooled the
+other columns.
 
 ### Shared pre-computation (advanced)
 

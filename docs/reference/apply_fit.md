@@ -45,12 +45,15 @@ apply_fit(
 - slicing_cols:
 
   character vector of column name(s) used to split each BumpyMatrix cell
-  into sub-experiments. `NULL` uses the profile default.
+  into sub-experiments. `NULL` uses the profile default. With several
+  columns, each combination of their values is one slice (see Details).
 
 - slicing_values:
 
-  character vector of values to iterate over in `slicing_cols`. `NULL`
-  iterates all unique values found in each cell.
+  character vector of values to iterate over in the *first* of
+  `slicing_cols`. `NULL` iterates all unique values found in each cell.
+  The other slicing columns always iterate over the values present in
+  the data.
 
 - input_assay:
 
@@ -111,6 +114,21 @@ The experiment type is declared via `data_type`, which resolves a
 built-in slicing profile (default `slicing_cols`, `slicing_values`, and
 `input_assay`). Any profile field can be overridden with the
 corresponding argument.
+
+### Slicing on several columns
+
+Each (row x column) cell is split into slices and `fit_fn` is called
+once per slice. `slicing_values` selects the values of the first column
+of `slicing_cols` (all values found when `NULL`). Every other slicing
+column present in the cell iterates over the values it holds within that
+subset, `NA` included, so a time-course cell that nests several
+`Duration`s (and `period`s) gives one fit per (`normalization_type`,
+`Duration`, `period`). Slicing columns the data lack drop out, and the
+value of each slicing column is written to the output rows unless
+`fit_fn` returns that column itself. With one slicing column the
+behaviour is that of earlier versions. Earlier versions sliced on the
+first column only and silently pooled the data of the other columns into
+one fit.
 
 An optional `summary_fn` may be provided. It is called once per (row x
 column) cell and receives all rows that `fit_fn` produced for that cell,

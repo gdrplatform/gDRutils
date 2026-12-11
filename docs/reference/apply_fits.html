@@ -9,7 +9,7 @@ cell, writing each function's results into its own named output assay."></head><
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.18</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.19</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,11 +77,15 @@ list of named lists for the shared pre-computation pattern).</p></dd>
 
 
 <dt id="arg-slicing-cols">slicing_cols<a class="anchor" aria-label="anchor" href="#arg-slicing-cols"></a></dt>
-<dd><p>character vector; <code>NULL</code> uses profile default.</p></dd>
+<dd><p>character vector; <code>NULL</code> uses profile default.
+With several columns each combination of their values is one slice, as in
+<code><a href="apply_fit.html">apply_fit</a></code>.</p></dd>
 
 
 <dt id="arg-slicing-values">slicing_values<a class="anchor" aria-label="anchor" href="#arg-slicing-values"></a></dt>
-<dd><p>character vector; <code>NULL</code> uses profile default.</p></dd>
+<dd><p>character vector of values of the first slicing
+column; <code>NULL</code> uses profile default.  The other slicing columns
+iterate over the values present in the data.</p></dd>
 
 
 <dt id="arg-input-assay">input_assay<a class="anchor" aria-label="anchor" href="#arg-input-assay"></a></dt>
@@ -137,6 +141,15 @@ applies all functions in that single pass.</p>
 <span>    fit_source <span class="op">=</span> <span class="st">"synergy"</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 
+</div>
+
+<div class="section">
+<h3 id="slicing-on-several-columns">Slicing on several columns<a class="anchor" aria-label="anchor" href="#slicing-on-several-columns"></a></h3>
+<p>The functions are called once per slice of each cell.  <code>slicing_values</code>
+selects the values of the first column of <code>slicing_cols</code>; every other
+slicing column present iterates over the values found in the data,
+<code>NA</code> included.  See <code><a href="apply_fit.html">apply_fit</a></code>.  Earlier versions sliced
+on the first column only and silently pooled the other columns.</p>
 </div>
 
 <div class="section">

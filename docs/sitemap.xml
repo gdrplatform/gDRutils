@@ -40,6 +40,7 @@
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/demote_fields.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/df_to_bm_assay.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-apply_summary_fn.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-cell_slices.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-convert_mae_summary_to_json.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-convert_norm_specific_metrics.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-hill_model.html</loc></url>
@@ -47,7 +48,9 @@
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-metric_output_template.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-prep_cd_conc_cap_dict.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-set_invalid_fit_params.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-slicing_cols_as_character.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-snap_conc_to_model.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-stamp_slice.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/dot-standardize_conc.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/drug_units.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRstyle/reference/extend_normalization_type_name.html</loc></url>
