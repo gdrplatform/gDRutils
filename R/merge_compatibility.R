@@ -303,14 +303,33 @@ print.merge_compatibility <- function(x, ...) {
 
 # Rename the identifier columns of one input to the target's, so inputs that name the
 # same thing differently stack into one column. Only identifiers that name one column
-# in both are renamed.
+# in both are mapped, and a column the input already has is never overwritten.
+# One column behind several target names (e.g. cellline and cellline_name both "Clid")
+# is renamed to one of them and copied to the others, and kept when one of them is its
+# own name. Several columns behind one target name: the first identifier in the
+# target's order wins, the others keep their names.
 #' @keywords internal
 .to_target_identifiers <- function(dt, own, target) {
-  for (k in setdiff(intersect(names(own), names(target)), "data_source")) {
-    from <- own[[k]]
-    to <- target[[k]]
-    if (length(from) != 1L || length(to) != 1L || identical(from, to)) next
-    if (from %in% names(dt) && !to %in% names(dt)) data.table::setnames(dt, from, to)
+  keys <- setdiff(intersect(names(target), names(own)), "data_source")
+  from <- to <- character(0)
+  for (k in keys) {
+    src <- own[[k]]
+    dst <- target[[k]]
+    if (length(src) != 1L || length(dst) != 1L || !src %in% names(dt)) next
+    if (!identical(src, dst) && dst %in% names(dt)) next
+    if (dst %in% to) next
+    from <- c(from, src)
+    to <- c(to, dst)
+  }
+  for (src in unique(from)) {
+    dsts <- setdiff(to[from == src], src)
+    if (length(dsts) == 0L) next
+    if (!src %in% to[from == src]) {
+      data.table::setnames(dt, src, dsts[[1L]])
+      src <- dsts[[1L]]
+      dsts <- dsts[-1L]
+    }
+    for (dst in dsts) data.table::set(dt, j = dst, value = data.table::copy(dt[[src]]))
   }
   dt
 }
