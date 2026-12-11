@@ -1,5 +1,13 @@
 # Changelog
 
+## gDRutils 1.13.17 - 2026-12-11
+
+- support time-course experiments in
+  [`validate_SE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md)
+  and
+  [`validate_MAE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_MAE.md)
+  via the new `data_type` argument
+
 ## gDRutils 1.13.16 - 2026-12-10
 
 - add

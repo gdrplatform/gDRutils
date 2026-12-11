@@ -1,7 +1,8 @@
 # Validate MultiAssayExperiment object
 
 Function validates correctness of SE included in MAE by checking
-multiple cases:
+multiple cases (each experiment against the assays of its type, see
+[`validate_SE`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md)):
 
 - detection of duplicated rowData/colData,
 

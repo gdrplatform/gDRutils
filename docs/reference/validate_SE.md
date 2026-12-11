@@ -16,7 +16,7 @@ Function validates correctness of SE by checking multiple cases:
 ## Usage
 
 ``` r
-validate_SE(se, expect_single_agent = FALSE)
+validate_SE(se, expect_single_agent = FALSE, data_type = NULL)
 ```
 
 ## Arguments
@@ -29,6 +29,15 @@ validate_SE(se, expect_single_agent = FALSE)
 
   a logical indicating if the function should check whether the
   SummarizedExperiment is single-agent data
+
+- data_type:
+
+  string or `NULL`; the experiment type of `se`, one of
+  [`get_supported_experiments()`](https://gdrplatform.github.io/gDRstyle/reference/get_supported_experiments.md).
+  It sets the assays the SE must carry: time-course data stops at
+  `LogFoldChange`, so a time-course SE needs `RawTreated`, `Controls`
+  and `LogFoldChange`; every other type, and `NULL`, needs `Normalized`
+  and `Averaged`.
 
 ## Value
 
