@@ -1,3 +1,6 @@
+## gDRutils 1.13.19 - 2026-12-11
+* fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
+
 ## gDRutils 1.13.18 - 2026-12-11
 * add the experiment-type registry: `get_experiment_types()`, `register_experiment_type()`, `with_experiment_types()`
 * use the registry in `get_supported_experiments()` (name or key), `get_experiment_groups()`, `validate_mae_with_schema()`
