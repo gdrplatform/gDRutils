@@ -78,7 +78,8 @@ validate_se_assay_name <- function(se, name) {
 #' (\code{\link{get_experiment_normalizations}}: \code{RV} and \code{GR}), it has the column
 #' \code{period}, the name of the time window each value belongs to (they have no
 #' \code{Duration}: RV and GR are values of a window), and \code{Metrics} also has
-#' \code{fit_source}.
+#' \code{fit_source}. A \code{Duration} column, or a row whose \code{period} is \code{NA},
+#' is refused: the rows of several frames would be pooled into one curve by the fit.
 #' @keywords experiment
 #'
 #' @return \code{NULL} invisibly if the SummarizedExperiment is valid.
@@ -177,9 +178,10 @@ validate_SE <- function(se,
 # What validate_SE() checks of the standard assays of a time-course SE when they are present,
 # the way it checks Metrics of a single-agent SE (dimnames, normalization_type, fit_source), and
 # in addition that the values of normalization_type are the normalizations of the record and
-# that every row is labelled by its window (the column period). RV and GR are values of a window,
-# so the cells hold no Duration: Duration is the nested time key of RawTreated, Controls and
-# LogFoldChange only.
+# that every row is labelled by its window (the column period, never NA). RV and GR are values of a
+# window, so the cells hold no Duration, and a Duration column is refused: Duration is the nested time
+# key of RawTreated, Controls and LogFoldChange only. Rows of several frames would be pooled into one
+# curve by the fit of the profile time-course-standard, which slices on normalization_type and period.
 #' @keywords internal
 .validate_time_course_standard_assays <- function(se) {
   declared <- get_experiment_normalizations(get_supported_experiments("time-course"))
@@ -196,8 +198,20 @@ validate_SE <- function(se,
       stop(sprintf("the time-course assay '%s' has no column %s", assay_name, toString(sQuote(absent, FALSE))),
            call. = FALSE)
     }
+    dt <- convert_se_assay_to_dt(se, assay_name, include_metadata = FALSE)
+    # a row is the value of a window, not of a frame: with a Duration (the time of a frame) or a row without
+    # a window, the rows of several frames would form one slice of the fit and be pooled into one curve
+    duration_col <- get_env_identifiers("duration", simplify = TRUE)
+    if (duration_col %in% names(dt)) {
+      stop(sprintf("the time-course assay '%s' has a column '%s': its rows are values of a window, not of a frame",
+                   assay_name, duration_col), call. = FALSE)
+    }
+    if (anyNA(dt[[.TIME_COURSE_PERIOD_COL]])) {
+      stop(sprintf("the time-course assay '%s' has rows without a value in the column '%s'",
+                   assay_name, .TIME_COURSE_PERIOD_COL), call. = FALSE)
+    }
     # (a row without a normalization_type is dropped by convert_se_assay_to_dt(), as everywhere)
-    types <- unique(as.character(convert_se_assay_to_dt(se, assay_name, include_metadata = FALSE)$normalization_type))
+    types <- unique(as.character(dt$normalization_type))
     if (!all(types %in% declared)) {
       stop(sprintf("the time-course assay '%s' has normalization_type %s, but the experiment type declares %s",
                    assay_name, toString(sQuote(setdiff(types, declared), FALSE)), toString(sQuote(declared, FALSE))),

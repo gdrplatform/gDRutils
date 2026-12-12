@@ -26,7 +26,8 @@ values are among the normalizations of the \code{time-course} record
 (\code{\link{get_experiment_normalizations}}: \code{RV} and \code{GR}), it has the column
 \code{period}, the name of the time window each value belongs to (they have no
 \code{Duration}: RV and GR are values of a window), and \code{Metrics} also has
-\code{fit_source}.}
+\code{fit_source}. A \code{Duration} column, or a row whose \code{period} is \code{NA},
+is refused: the rows of several frames would be pooled into one curve by the fit.}
 }
 \value{
 \code{NULL} invisibly if the SummarizedExperiment is valid.

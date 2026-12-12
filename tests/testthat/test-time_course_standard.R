@@ -2,7 +2,7 @@
 # The standard assays of a time-course SE: the fit profile, the record and the validators
 ####
 #
-# The hand-computed plate of the design note: an exponential plate, vehicle wells that double every 24 h,
+# The hand-computed plate: an exponential plate, vehicle wells that double every 24 h,
 # a drug that reduces the growth rate by the fraction E(c) = c / (c + potency), so that
 #   RV per frame   = 2^(-E(c) t / 24)    (treated readout over the vehicle readout of the same frame)
 #   RV of a window = the mean of the RV of the frames in the window [start, end), well by well
@@ -33,16 +33,16 @@
 .tcs_GR <- function(conc) 2^(1 - .tcs_E(conc)) - 1
 
 # the slices of the standard assays: RV and GR of each window, labelled by the window
-.tcs_slices <- function() {
-  data.table::CJ(normalization_type = c("RV", "GR"), period = names(.tcs_windows), sorted = FALSE)
+.tcs_slices <- function(windows = .tcs_windows) {
+  data.table::CJ(normalization_type = c("RV", "GR"), period = names(windows), sorted = FALSE)
 }
 
 # the cells of Normalized (as the standard pipeline would write them, one row per well) and Averaged
-.tcs_values <- function(se, std = FALSE) {
-  slices <- .tcs_slices()
+.tcs_values <- function(se, std = FALSE, windows = .tcs_windows) {
+  slices <- .tcs_slices(windows)
   dt <- slices[, list(Concentration = .tcs_conc), by = names(slices)]
   dt[, x := if (normalization_type[1] == "RV") {
-    .tcs_RV(Concentration, .tcs_windows[[period[1]]])
+    .tcs_RV(Concentration, windows[[period[1]]])
   } else {
     .tcs_GR(Concentration)
   }, by = list(normalization_type, period)]
@@ -65,13 +65,14 @@
 }
 
 # the same SE with the standard assays: Normalized, Averaged and the Metrics that apply_fit() writes
-.tcs_standard_se <- function(se = .tcs_legacy_se(), assays = c("Normalized", "Averaged", "Metrics")) {
+.tcs_standard_se <- function(se = .tcs_legacy_se(), assays = c("Normalized", "Averaged", "Metrics"),
+                             windows = .tcs_windows) {
   if ("Normalized" %in% assays) {
-    SummarizedExperiment::assay(se, "Normalized") <- .tcs_bumpy(.tcs_values(se), se)
+    SummarizedExperiment::assay(se, "Normalized") <- .tcs_bumpy(.tcs_values(se, windows = windows), se)
   }
   if (any(c("Averaged", "Metrics") %in% assays)) {
     se_avg <- se
-    SummarizedExperiment::assay(se_avg, "Averaged") <- .tcs_bumpy(.tcs_values(se, std = TRUE), se)
+    SummarizedExperiment::assay(se_avg, "Averaged") <- .tcs_bumpy(.tcs_values(se, std = TRUE, windows = windows), se)
     if ("Metrics" %in% assays) {
       se_avg <- suppressWarnings(apply_fit(
         se_avg, fit_drug_response_metrics, data_type = "time-course-standard",
@@ -222,7 +223,7 @@ test_that("fit_fn receives one data.table per normalization_type and window, ind
 
 
 test_that("the hand-computed values of the plate", {
-  # E = 0.5 at the potency: per frame RV(48 h) = 0.5, as the design note computes
+  # E = 0.5 at the potency: per frame RV(48 h) = 0.5 (RV = 2^(-E t / 24))
   expect_equal(.tcs_E(.tcs_potency), 0.5)
   expect_equal(.tcs_RV_frame(.tcs_potency, 48), 0.5)
   # the frames of a window [start, end): the frame at the start is in, the frame at the end is out
@@ -394,15 +395,51 @@ test_that("a standard assay without the period key, normalization_type or fit_so
   # Averaged and Normalized do not carry a fit_source, and are not asked for one
   expect_false("fit_source" %in% names(convert_se_assay_to_dt(se, "Averaged", include_metadata = FALSE)))
   expect_null(validate_SE(se, data_type = "time-course"))
-  # a Duration column is not asked for, and not refused either: the assays validate with or without it
+  # a Duration column is refused, in every standard assay: its rows would be values of frames, and the fit of
+  # time-course-standard, which slices on normalization_type and period, would pool the frames into one curve
+  # (a real window label on each row does not prevent it)
   for (a in c("Normalized", "Averaged", "Metrics")) {
     with_duration <- .tcs_edit(se, a, function(dt) dt[, Duration := 48])
-    expect_null(validate_SE(with_duration, data_type = "time-course"), info = a)
+    expect_error(validate_SE(with_duration, data_type = "time-course"), "'Duration'", info = a)
+    expect_error(validate_SE(with_duration, data_type = "time-course"), a, info = a)
+    # a row without a window is refused as well: NA would be a slice of its own that pools the frames
+    na_period <- .tcs_edit(se, a, function(dt) dt[1L, period := NA_character_])
+    expect_error(validate_SE(na_period, data_type = "time-course"), "without a value in the column 'period'",
+                 info = a)
+    expect_error(validate_SE(na_period, data_type = "time-course"), a, info = a)
   }
+  # only the assay that has the fault is named, and the other two are not asked: one faulty assay is enough
+  expect_error(validate_SE(.tcs_edit(se, "Averaged", function(dt) dt[, Duration := 48]), data_type = "time-course"),
+               "'Averaged'")
   # the same through a MultiAssayExperiment: validate_MAE() applies the validator per experiment
   mae <- readRDS(test_path("fixtures", "time_course_mae.rds"))
   mae[["time-course"]] <- .tcs_edit(se, "Normalized", function(dt) dt[, period := NULL])
   expect_error(validate_MAE(mae), "period")
+})
+
+
+test_that("a window object validates with the default window all and with two windows", {
+  # the two windows of the fixture, and the single window named all that covers the whole series (the default
+  # of a pipeline that is given no window)
+  windows <- list(two = .tcs_windows, all = list(all = c(0, Inf)))
+  mae <- readRDS(test_path("fixtures", "time_course_mae.rds"))
+  for (nm in names(windows)) {
+    se <- .tcs_standard_se(windows = windows[[nm]])
+    for (a in c("Normalized", "Averaged", "Metrics")) {
+      dt <- convert_se_assay_to_dt(se, a, include_metadata = FALSE)
+      expect_setequal(unique(dt$period), names(windows[[nm]]))
+      expect_false(anyNA(dt$period))
+      expect_false("Duration" %in% names(dt))
+    }
+    expect_null(validate_SE(se, data_type = "time-course"), info = nm)
+    mae[["time-course"]] <- se
+    expect_null(validate_MAE(mae), info = nm)
+  }
+  # RawTreated and LogFoldChange keep their Duration, their nested time key: it is never refused there
+  for (a in c("RawTreated", "LogFoldChange")) {
+    expect_true("Duration" %in% names(convert_se_assay_to_dt(.tcs_standard_se(), a, include_metadata = FALSE)),
+                info = a)
+  }
 })
 
 
