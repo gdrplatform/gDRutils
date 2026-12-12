@@ -30,7 +30,7 @@ test_that("validate works as expected", {
   schema_path <- file.path(system.file("schemas", package = "gDRutils"), "se.json")
   expect_true(validate_json(sejson, schema_path = schema_path))
 
-  # original MAE not converted to DSDB MAE
+  # original MAE lacks the experiment metadata required by the schema
   # errors expected
   tmae1 <-
     get_synthetic_data("finalMAE_small")

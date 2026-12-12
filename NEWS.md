@@ -1,3 +1,6 @@
+## gDRutils 1.13.20 - 2026-12-12
+* remove references to internal components from the documentation
+
 ## gDRutils 1.13.19 - 2026-12-11
 * fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
 
