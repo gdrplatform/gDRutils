@@ -71,9 +71,11 @@
 
 # ---- helpers ----------------------------------------------------------------------------
 
-# Averaged assay of a time-course-like cell: RV at three frames (period NA), GR at three
-# windows, two of which end at 96 h. The potency changes with the time, so a fit that pools
-# the slices gives another curve than each slice alone.
+# A cell of an assay with three slicing columns, to exercise the generic multi-column slicing (it is not
+# the layout of the time-course standard assays, which are sliced on normalization_type and period): RV rows
+# at three values of a numeric column named Duration (period NA), GR rows at three windows, two of which
+# end at 96 h. The potency changes with Duration, so a fit that pools the slices gives another curve than
+# each slice alone.
 .tc_conc <- c(0.003, 0.01, 0.03, 0.1, 0.3, 1, 3, 10)
 .tc_slices <- function() {
   data.table::rbindlist(list(

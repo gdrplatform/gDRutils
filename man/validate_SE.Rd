@@ -15,9 +15,19 @@ should check whether the SummarizedExperiment is single-agent data}
 
 \item{data_type}{string or \code{NULL}; the experiment type of \code{se}, one of
 \code{\link{get_supported_experiments}()}. It sets the assays the SE must carry:
-time-course data stops at \code{LogFoldChange}, so a time-course SE needs
-\code{RawTreated}, \code{Controls} and \code{LogFoldChange}; every other type, and
-\code{NULL}, needs \code{Normalized} and \code{Averaged}.}
+a time-course SE needs \code{RawTreated}, \code{Controls} and \code{LogFoldChange};
+every other type, and \code{NULL}, needs \code{Normalized} and \code{Averaged}.
+A time-course SE made by the standard pipeline also holds \code{Normalized},
+\code{Averaged} and \code{Metrics}. They are \emph{not} required yet, because stored
+time-course objects hold only the three assays above (none is known to have been
+regenerated); they become required once objects are regenerated. When one of them is
+present it is validated: its dimnames are those of the SE, its \code{normalization_type}
+values are among the normalizations of the \code{time-course} record
+(\code{\link{get_experiment_normalizations}}: \code{RV} and \code{GR}), it has the column
+\code{period}, the name of the time window each value belongs to (they have no
+\code{Duration}: RV and GR are values of a window), and \code{Metrics} also has
+\code{fit_source}. A \code{Duration} column, or a row whose \code{period} is \code{NA},
+is refused: the rows of several frames would be pooled into one curve by the fit.}
 }
 \value{
 \code{NULL} invisibly if the SummarizedExperiment is valid.

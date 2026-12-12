@@ -15,7 +15,11 @@
 #   group              string; the experiment group (derived list of get_experiment_groups())
 #   description        string
 #   nested_roles       character; identifier ROLES (keys of IDENTIFIERS_LIST) that index the rows
-#                      inside each BumpyMatrix cell; never column names
+#                      inside each BumpyMatrix cell; never column names. For a built-in record they
+#                      are the nested_cols of the first fit profile, except for time-course: its
+#                      record lists the concentration and the duration, which RawTreated, Controls
+#                      and LogFoldChange nest, while its first profile (time-course-standard) nests
+#                      the concentration only, as Normalized, Averaged and Metrics have no duration
 #   layouts            NULL or list(attribute, values, per): a property of the rows of one
 #                      experiment (the label of get_combo_layout()), not a second type
 #   assays             list by stage (raw, controls, normalized, averaged, metrics, other)
@@ -44,8 +48,8 @@
 #   fixed_headers      character; headers of pipeline-created tables that are not roles and are not
 #                      customizable
 #   invariant_exceptions  character; the invariants of a record that this record breaks on purpose
-#                      (a subset of .EXPERIMENT_INVARIANTS). Only a built-in record may list any: the
-#                      built-in time-course record does. A registered type, and a record stored with an
+#                      (a subset of .EXPERIMENT_INVARIANTS). Only a built-in record may list any; no
+#                      built-in record does now. A registered type, and a record stored with an
 #                      object, must keep every invariant.
 #   steps              NULL until the step contract exists
 #
@@ -498,7 +502,7 @@
 }
 
 # Every required assay is a declared assay, unless the record says on purpose that it is not
-# (the built-in time-course record).
+# (no built-in record does).
 #' @noRd
 .assert_required_assays_declared <- function(rec) {
   if (!"required_assays_subset_of_assays" %in% rec[["invariant_exceptions"]]) {
@@ -614,7 +618,12 @@ get_experiment_types <- function(status = NULL) {
 #'   \item{\code{nested_roles}}{Identifier \emph{roles} (keys of
 #'     \code{names(get_default_identifiers())}) that index the rows inside each assay cell.
 #'     A role is mapped to a column name by \code{\link{get_env_identifiers}}, so a record
-#'     never holds a column name.}
+#'     never holds a column name. For a built-in record the roles are the \code{nested_cols} of
+#'     the first fit profile, with one exception: \code{time-course} lists the concentration and
+#'     the duration, the roles of the cells of \code{RawTreated}, \code{Controls} and
+#'     \code{LogFoldChange}, while its first fit profile (\code{time-course-standard}) nests the
+#'     concentration only, because \code{Normalized}, \code{Averaged} and \code{Metrics} hold one
+#'     value per time window (the column \code{period}) and have no duration.}
 #'   \item{\code{layouts}}{\code{NULL}, or \code{attribute}, \code{values} and \code{per}: a
 #'     label that tells apart layouts inside one experiment (for combination, the label of
 #'     \code{\link{get_combo_layout}}).}
@@ -623,16 +632,22 @@ get_experiment_types <- function(status = NULL) {
 #'   \item{\code{required_assays}}{The assays the validators demand. A subset of
 #'     \code{assays}; a registered type must keep the subset rule (an exception can be named in
 #'     \code{invariant_exceptions}, which no built-in record uses). The built-in \code{time-course}
-#'     record requires \code{RawTreated}, \code{Controls} and \code{LogFoldChange}: the pipeline
-#'     stops there, and these are the assays \code{\link{validate_SE}} demands of a time-course SE.}
+#'     record requires \code{RawTreated}, \code{Controls} and \code{LogFoldChange}, the assays
+#'     \code{\link{validate_SE}} demands of a time-course SE. It also declares \code{Normalized},
+#'     \code{Averaged} and \code{Metrics}, which the standard pipeline makes; they are not required
+#'     yet, because the stored time-course objects hold only the first three, and
+#'     \code{validate_SE} validates them when they are present. They become required once objects
+#'     are regenerated.}
 #'   \item{\code{required_metadata}}{The metadata the validators demand.}
 #'   \item{\code{partner_drug_allowed}}{May the rows carry a partner drug?}
 #'   \item{\code{fit_profiles}}{Names of the fit profiles of the type, see
-#'     \code{\link{get_fit_profile}}. The \code{input_assay} of a profile is normally one of the
-#'     declared \code{assays}; the second profile of \code{time-course},
-#'     \code{time-course-metrics}, reads \code{GrowthRates}, which is not declared: that assay
-#'     lives in the separate SE that \code{fit_SE.timecourse()} builds, outside the
-#'     \code{MultiAssayExperiment}.}
+#'     \code{\link{get_fit_profile}}. The \code{input_assay} of a profile is one of the declared
+#'     \code{assays}. The first profile is the one the standard fit of the type uses (the record of
+#'     \code{time-course} lists \code{time-course-standard}, which reads \code{Averaged} and slices on
+#'     \code{normalization_type} and \code{period}, the window). The profiles
+#'     \code{time-course} and \code{time-course-metrics} belong to the legacy
+#'     \code{fit_SE.timecourse()}, whose \code{GrowthRates} is no assay of the
+#'     \code{MultiAssayExperiment}; no record lists them.}
 #'   \item{\code{profiles}}{\code{NULL} for a built-in type. For a registered type the bodies
 #'     of its fit profiles as they were when the type was registered, so that a stored record
 #'     is complete.}
@@ -671,9 +686,9 @@ get_experiment_types <- function(status = NULL) {
 #'   \item{\code{invariant_exceptions}}{The invariants of a record that this record breaks
 #'     on purpose, from \code{"required_assays_subset_of_assays"} (a required assay that is not a
 #'     declared assay) and \code{"fit_profile_input_assays_declared"} (a fit profile that reads an
-#'     assay that is not declared). Empty for every record but the built-in \code{time-course}
-#'     record, which lists the second only. A consistency test reads this field to tell an intended
-#'     disagreement from a mistake. Only a built-in record may list an exception.}
+#'     assay that is not declared). Empty for every built-in record. A consistency test reads this
+#'     field to tell an intended disagreement from a mistake. Only a built-in record may list an
+#'     exception.}
 #'   \item{\code{steps}}{\code{NULL}; reserved for the step functions of a type.}
 #' }
 #' Stops, and lists the valid names, if the type does not exist.
@@ -723,9 +738,10 @@ get_experiment_type <- function(name) {
 #' (the \code{normalizations} field, see \code{\link{get_experiment_type}}): the values that
 #' \code{normalization_type} takes in the assays of the type. The built-in cell-growth types
 #' (single-agent, combination and co-dilution) declare \code{"RV"} (relative viability) and
-#' \code{"GR"} (growth-rate inhibition value); time-course declares \code{"NGR"} (normalized
-#' growth rate). A type registered with \code{\link{register_experiment_type}} declares its own,
-#' or the slicing values of its fit profiles when it declares none.
+#' \code{"GR"} (growth-rate inhibition value); time-course declares the same two, each computed
+#' for the time windows (periods) of the experiment. A type registered with
+#' \code{\link{register_experiment_type}} declares its own, or the slicing values of its fit
+#' profiles when it declares none.
 #'
 #' The function reads the declaration only: nothing else in the package uses it yet.
 #'

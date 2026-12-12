@@ -547,7 +547,7 @@
       "key": "time-course",
       "status": "live",
       "group": "time-course",
-      "description": "Live-cell imaging; cell counts over time. An intentional exception to one invariant of the other records (see invariant_exceptions): the fit profile time-course-metrics reads the assay GrowthRates, which is not declared, because it lives in the separate SE built by fit_SE.timecourse(), outside the MultiAssayExperiment until the time-course data enter it. The pipeline stops at LogFoldChange, so the assays and the required assays are RawTreated, Controls and LogFoldChange (the assays validate_SE() demands of a time-course SE); there is no Normalized or Averaged assay",
+      "description": "Live-cell imaging; cell counts over time. The pipeline makes LogFoldChange and, through the same steps as the other types, Normalized, Averaged and Metrics, with RV and GR as rows of normalization_type. Both are computed for the defined time windows (periods; one window, named all, when none is defined) and labelled by the window in the column period; no value per frame is stored. Metrics are fitted on the first profile of fit_profiles (time-course-standard), one curve per normalization_type and period. Duration is the nested time key of RawTreated, Controls and LogFoldChange, whose cells nest the concentration and the duration, the two roles of nested_roles; the cells of Normalized, Averaged and Metrics have no Duration and nest the concentration only, the nested_cols of the first fit profile. RawTreated, Controls and LogFoldChange are the required assays: stored objects hold only those, and validate_SE() validates Normalized, Averaged and Metrics when they are present; they will be required once objects are regenerated. The legacy fit_SE.timecourse(), with its own profiles (time-course, time-course-metrics) and the GrowthRates SE, is not declared here",
       "nested_roles": [
         "concentration",
         "duration"
@@ -561,10 +561,15 @@
           "Controls"
         ],
         "normalized": [
-          "LogFoldChange"
+          "LogFoldChange",
+          "Normalized"
         ],
-        "averaged": [],
-        "metrics": [],
+        "averaged": [
+          "Averaged"
+        ],
+        "metrics": [
+          "Metrics"
+        ],
         "other": []
       },
       "required_assays": [
@@ -578,20 +583,29 @@
       ],
       "partner_drug_allowed": true,
       "fit_profiles": [
-        "time-course",
-        "time-course-metrics"
+        "time-course-standard"
       ],
       "profiles": null,
       "normalizations": [
         {
-          "id": "NGR",
-          "label": "Normalized growth rate",
-          "description": "Growth rate of the treated wells in a time window (doublings per day, the slope of LogFoldChange against Duration) divided by the mean growth rate of the control wells of a reference period; the raw rate for a period mapped to None; NA when the control rate is not positive. No unit is declared: the value is a ratio (1 means the control rate) except for a period mapped to None, where it is a rate in doublings per day",
+          "id": "RV",
+          "label": "Relative Viability",
+          "description": "Mean over the frames of a time window [start, end) of the relative viability of each frame, per well first and then over the replicate wells. The relative viability of a frame is the readout of the treated well divided by the 25 percent trimmed mean of the vehicle readouts of the same plate, cell line and frame; 1 means no change from the vehicle. A frame without a vehicle readout has no value: it is left out of the mean, with a warning that gives the number of frames dropped, and the window has no value (NA) when no frame has one. One value per window: period is its name; the values of single frames are not stored",
           "requires": [
             "duration"
           ],
           "direction": "lower_is_stronger",
-          "unit": ""
+          "unit": "dimensionless"
+        },
+        {
+          "id": "GR",
+          "label": "GR value",
+          "description": "Growth-rate inhibition over a time window [start, end): 2^(rate / control rate) - 1 per well, where rate is the slope of LogFoldChange against Duration over all the frames of the window (per day) and control rate is the mean of the slopes of the vehicle wells of the same plate, cell line and window; the value is the mean over the replicate wells. 1 means no effect on growth, 0 cytostatic, -1 complete killing. One value per window: period is its name",
+          "requires": [
+            "duration"
+          ],
+          "direction": "lower_is_stronger",
+          "unit": "dimensionless"
         }
       ],
       "metrics": [
@@ -704,9 +718,7 @@
         "fit_source",
         "ReadoutValue"
       ],
-      "invariant_exceptions": [
-        "fit_profile_input_assays_declared"
-      ],
+      "invariant_exceptions": [],
       "steps": null
     }
   }

@@ -93,26 +93,58 @@ test_that("the built-in records declare the live types and a legacy co-dilution"
   expect_identical(layouts$values, c("matrix", "cotreatment", "codilution"))
   expect_null(get_experiment_type("single-agent")$layouts)
 
-  # a time-course type has two fit profiles
-  expect_identical(get_experiment_type("time-course")$fit_profiles, c("time-course", "time-course-metrics"))
+  # the time-course type is fitted with the standard profile only; the first profile of a record is
+  # the one the standard fit uses. The profiles 'time-course' and 'time-course-metrics' of the legacy
+  # fit_SE.timecourse() stay registered, but no record lists them
+  expect_identical(get_experiment_type("time-course")$fit_profiles, "time-course-standard")
+  expect_true(all(c("time-course", "time-course-metrics") %in% names(get_fit_profiles())))
 })
 
 
 test_that("the built-in records hold roles, never column names, and agree with the fit profiles", {
   roles <- names(get_default_identifiers())
+  # The rows inside each cell are indexed by the roles of the (first) fit profile, with ONE documented
+  # exception: the time-course record lists the duration as well. The cells of RawTreated, Controls and
+  # LogFoldChange nest the concentration and the duration (the time of each frame), and the nested
+  # identifiers of the pipeline are built from this field; the cells of the assays of the window design
+  # (Normalized, Averaged, Metrics), which the first profile (time-course-standard) reads, nest the
+  # concentration only. No other record may list a role that its profile does not nest.
+  extra_roles <- list("time-course" = "duration")
   for (rec in get_experiment_types()) {
     expect_true(all(rec$nested_roles %in% roles), info = rec$name)
     expect_true(all(rec$fit_profiles %in% names(get_fit_profiles())), info = rec$name)
-    # the rows inside each cell are indexed by the roles of the (first) fit profile
-    expect_identical(rec$nested_roles, get_fit_profile(rec$fit_profiles[[1]])$nested_cols, info = rec$name)
+    expect_identical(rec$nested_roles,
+                     c(get_fit_profile(rec$fit_profiles[[1]])$nested_cols, extra_roles[[rec$name]]),
+                     info = rec$name)
     expect_null(rec$profiles)
     expect_true(all(c("normalization_type", "fit_source", "ReadoutValue") %in% rec$fixed_headers))
-    expect_true(all(rec$invariant_exceptions %in% c("required_assays_subset_of_assays",
-                                                    "fit_profile_input_assays_declared")), info = rec$name)
+    expect_identical(rec$invariant_exceptions, character(0), info = rec$name)
     expect_identical(rec$schema_version, 1L)
   }
   # every group of a record is a group of get_experiment_groups()
   expect_true(all(vapply(get_experiment_types(), function(r) r$group, "") %in% names(get_experiment_groups())))
+})
+
+
+test_that("only time-course nests more roles than its first fit profile, and the extra role is the duration", {
+  recs <- get_experiment_types()
+  first_cols <- lapply(recs, function(r) get_fit_profile(r$fit_profiles[[1]])$nested_cols)
+  differs <- vapply(names(recs), function(nm) !identical(recs[[nm]]$nested_roles, first_cols[[nm]]), logical(1))
+  expect_identical(names(recs)[differs], "time-course")
+
+  tc <- recs[["time-course"]]
+  # RawTreated, Controls and LogFoldChange nest the concentration and the duration ...
+  expect_identical(tc$nested_roles, c("concentration", "duration"))
+  # ... the first profile, which reads Averaged (no duration), the concentration only ...
+  expect_identical(first_cols[["time-course"]], "concentration")
+  expect_identical(setdiff(tc$nested_roles, first_cols[["time-course"]]), "duration")
+  # ... and the legacy profile that reads LogFoldChange nests what the record lists
+  expect_identical(tc$nested_roles, get_fit_profile("time-course")$nested_cols)
+  expect_identical(get_fit_profile("time-course")$input_assay, "LogFoldChange")
+  # the description of the record says so
+  expect_match(tc$description, "whose cells nest the concentration and the duration, the two roles of nested_roles",
+               fixed = TRUE)
+  expect_match(tc$description, "nest the concentration only", fixed = TRUE)
 })
 
 
@@ -696,8 +728,15 @@ test_that("the declared assays of the built-in records are the assays of the gol
   expect_identical(stage("single-agent", "metrics", "other"), "Metrics")
   expect_setequal(stage("combination", "metrics", "other"),
                   c("Metrics", "excess", "all_iso_points", "isobolograms", "scores"))
+  # time-course: the standard assays next to RawTreated, Controls and LogFoldChange, as the end-point types
   expect_identical(stage("time-course", "raw", "controls", "normalized"),
-                   c("RawTreated", "Controls", "LogFoldChange"))
+                   c("RawTreated", "Controls", "LogFoldChange", "Normalized"))
+  expect_identical(stage("time-course", "averaged"), "Averaged")
+  expect_identical(stage("time-course", "metrics", "other"), "Metrics")
+  # what is declared and not required yet is what validate_SE() validates when present
+  tc <- get_experiment_type("time-course")
+  expect_setequal(setdiff(unlist(tc$assays, use.names = FALSE), tc$required_assays),
+                  gDRutils:::.TIME_COURSE_STANDARD_ASSAYS)
 })
 
 
@@ -711,15 +750,19 @@ test_that("the built-in records keep the invariants, except the ones they name",
     expect_identical(all(inputs %in% declared),
                      !"fit_profile_input_assays_declared" %in% rec$invariant_exceptions, info = rec$name)
   }
-  # only the time-course record breaks them, on purpose, and says so
+  # no built-in record breaks one: the time-course record read the undeclared GrowthRates through
+  # the profile time-course-metrics until it was given the standard profile, which reads Averaged
   tc <- recs[["time-course"]]
-  expect_identical(names(Filter(length, lapply(recs, function(r) r$invariant_exceptions))), "time-course")
-  expect_identical(tc$invariant_exceptions, "fit_profile_input_assays_declared")
+  expect_length(Filter(length, lapply(recs, function(r) r$invariant_exceptions)), 0L)
+  expect_identical(tc$invariant_exceptions, character(0))
   expect_identical(setdiff(tc$required_assays, unlist(tc$assays)), character(0))
+  expect_identical(get_fit_profile(tc$fit_profiles[[1]])$input_assay, "Averaged")
+  expect_true("Averaged" %in% tc$assays$averaged)
+  # the legacy profile that reads GrowthRates is not in the record any more
   expect_identical(get_fit_profile("time-course-metrics")$input_assay, "GrowthRates")
-  expect_false(grepl("required_assays is not a subset", tc$description, fixed = TRUE))
-  expect_match(tc$description, "GrowthRates", fixed = TRUE)
-  expect_match(tc$description, "fit_SE.timecourse()", fixed = TRUE)
+  expect_false("time-course-metrics" %in% tc$fit_profiles)
+  expect_false(grepl("An intentional exception", tc$description, fixed = TRUE))
+  expect_match(tc$description, "time-course-standard", fixed = TRUE)
 })
 
 
@@ -1404,7 +1447,7 @@ test_that("get_experiment_normalizations returns the ids as a plain character ve
   expect_identical(get_experiment_normalizations("combo"), c("RV", "GR"))
   expect_identical(get_experiment_normalizations("co-dilution"), c("RV", "GR"))
   expect_identical(get_experiment_normalizations("cd"), c("RV", "GR"))
-  expect_identical(get_experiment_normalizations("time-course"), "NGR")
+  expect_identical(get_experiment_normalizations("time-course"), c("RV", "GR"))
   for (nm in names(get_experiment_types())) {
     ids <- get_experiment_normalizations(nm)
     expect_type(ids, "character")
@@ -1644,14 +1687,16 @@ test_that("a stored record meets the rules of normalizations and metrics, not we
 # Pins of the normalizations and metrics of the built-in records
 ####
 
-test_that("the built-in records declare RV and GR for the cell-growth types and NGR for time-course", {
+test_that("the built-in records declare RV and GR, the time-course record with its own descriptions", {
   # the ids, in the order of the declaration
   recs <- get_experiment_types()
   expect_identical(lapply(recs, norm_ids),
                    list("single-agent" = c("RV", "GR"), combination = c("RV", "GR"),
-                        "co-dilution" = c("RV", "GR"), "time-course" = "NGR"))
-  # LogFoldChange, the assay of the time-course record, is not a normalization of its own
+                        "co-dilution" = c("RV", "GR"), "time-course" = c("RV", "GR")))
+  # LogFoldChange, the assay of the time-course record, is not a normalization of its own, and neither
+  # NGR nor RATE is declared by any record
   expect_false("LogFoldChange" %in% norm_ids(recs[["time-course"]]))
+  expect_false(any(c("NGR", "RATE") %in% unlist(lapply(recs, norm_ids))))
 
   rv <- list(id = "RV", label = "Relative Viability",
              description = paste("Corrected readout of the treated wells divided by the untreated readout of the",
@@ -1664,18 +1709,37 @@ test_that("the built-in records declare RV and GR for the cell-growth types and 
                                  "available or the division time is longer than 1.5 times the duration"),
              requires = c("cellline_ref_div_time", "duration"), direction = "lower_is_stronger",
              unit = "dimensionless")
-  ngr <- list(id = "NGR", label = "Normalized growth rate",
-              description = paste("Growth rate of the treated wells in a time window (doublings per day, the slope",
-                                  "of LogFoldChange against Duration) divided by the mean growth rate of the control",
-                                  "wells of a reference period; the raw rate for a period mapped to None; NA when the",
-                                  "control rate is not positive. No unit is declared: the value is a ratio (1 means",
-                                  "the control rate) except for a period mapped to None, where it is a rate in",
-                                  "doublings per day"),
-              requires = "duration", direction = "lower_is_stronger", unit = "")
+  tc_rv <- list(id = "RV", label = "Relative Viability",
+                description = paste("Mean over the frames of a time window [start, end) of the relative viability",
+                                    "of each frame, per well first and then over the replicate wells. The relative",
+                                    "viability of a frame is the readout of the treated well divided by the 25",
+                                    "percent trimmed mean of the vehicle readouts of the same plate, cell line and",
+                                    "frame; 1 means no change from the vehicle. A frame without a vehicle readout",
+                                    "has no value: it is left out of the mean, with a warning that gives the number",
+                                    "of frames dropped, and the window has no value (NA) when no frame has one. One",
+                                    "value per window: period is its name; the values of single frames are not",
+                                    "stored"),
+                requires = "duration", direction = "lower_is_stronger", unit = "dimensionless")
+  tc_gr <- list(id = "GR", label = "GR value",
+                description = paste("Growth-rate inhibition over a time window [start, end): 2^(rate / control rate)",
+                                    "- 1 per well, where rate is the slope of LogFoldChange against Duration over",
+                                    "all the frames of the window (per day) and control rate is the mean of the",
+                                    "slopes of the vehicle wells of the same plate, cell line and window; the value",
+                                    "is the mean over the replicate wells. 1 means no effect on growth, 0",
+                                    "cytostatic, -1 complete killing. One value per window: period is its name"),
+                requires = "duration", direction = "lower_is_stronger", unit = "dimensionless")
   for (nm in c("single-agent", "combination", "co-dilution")) {
     expect_identical(recs[[nm]]$normalizations, list(rv, gr), info = nm)
   }
-  expect_identical(recs[["time-course"]]$normalizations, list(ngr))
+  expect_identical(recs[["time-course"]]$normalizations, list(tc_rv, tc_gr))
+  # RV and GR are treated alike: a value of a window, named by period, over the frames [start, end)
+  for (d in c(tc_rv$description, tc_gr$description)) {
+    expect_match(d, "time window [start, end)", fixed = TRUE)
+    expect_match(d, "period is its name", fixed = TRUE)
+  }
+  # the frames without a value (no vehicle) are left out of the mean, and none left means NA
+  expect_match(tc_rv$description, "left out of the mean", fixed = TRUE)
+  expect_match(tc_rv$description, "(NA) when no frame has one", fixed = TRUE)
 })
 
 
@@ -1686,15 +1750,23 @@ test_that("the normalizations of the built-in records agree with the fit profile
   for (rec in get_experiment_types()) {
     values <- unique(unlist(lapply(rec$fit_profiles, slicing)))
     # every slicing value is declared, and nothing else is: for the built-in records the declaration is
-    # exactly the slicing values (time-course: the 'time-course' profile has none, 'time-course-metrics' has NGR)
+    # exactly the slicing values of the profiles of the record (time-course: GR and RV of the standard profile)
     expect_setequal(norm_ids(rec), values)
   }
+  expect_identical(slicing("time-course-standard"), c("GR", "RV"))
+  # the legacy profiles of fit_SE.timecourse() are in no record
   expect_identical(slicing("time-course"), character(0))
   expect_identical(slicing("time-course-metrics"), "NGR")
-  # the fit configuration has bounds and a threshold for every declared normalization
+  expect_false(any(c("time-course", "time-course-metrics") %in%
+                     unlist(lapply(get_experiment_types(), function(r) r$fit_profiles))))
+  # the fit configuration has bounds and a threshold for every declared normalization; NGR, the one key
+  # that no record declares, is the configuration of the legacy profile 'time-course-metrics'
   fit_config <- names(profiles$fit_config)
   fit_config <- fit_config[!startsWith(fit_config, "_")]
-  expect_setequal(fit_config, unique(unlist(lapply(get_experiment_types(), norm_ids))))
+  legacy_fit_config <- "NGR"
+  expect_setequal(setdiff(fit_config, legacy_fit_config), unique(unlist(lapply(get_experiment_types(), norm_ids))))
+  expect_true(all(legacy_fit_config %in% fit_config))
+  expect_true(all(legacy_fit_config %in% slicing("time-course-metrics")))
   expect_identical(profiles$fit_config[["_default"]], "RV")
 
   # the labels of RV and GR are those that gDRutils itself gives them when it prettifies a column
@@ -1717,9 +1789,13 @@ test_that("the normalizations of the built-in records agree with the fit profile
   desc <- get_identifiers_dt(get_description = TRUE)
   expect_match(desc[["cellline_ref_div_time"]], "reference division time")
   expect_match(desc[["duration"]], "Duration of treatment")
-  # NGR needs the duration (the time of the measurements), a role as well
-  expect_true(all(get_experiment_type("time-course")$normalizations[[1]]$requires %in% roles))
-  # RV needs nothing more
+  # time-course: RV and GR are values of a time window, so both need the duration (the time of the frames,
+  # which places them in a window and over which the GR slope is taken), a role as well; and not the
+  # reference division time that the two-point GR of the end-point types may use
+  tc_norms <- get_experiment_type("time-course")$normalizations
+  expect_identical(lapply(tc_norms, function(n) n$requires), list("duration", "duration"))
+  expect_true(all(unlist(lapply(tc_norms, function(n) n$requires)) %in% roles))
+  # RV of an end-point type needs nothing more
   expect_identical(get_experiment_type("single-agent")$normalizations[[1]]$requires, character(0))
   # the direction of every built-in normalization is a lower value for a stronger effect
   expect_true(all(vapply(unlist(lapply(get_experiment_types(), function(r) r$normalizations), recursive = FALSE),
@@ -1835,8 +1911,9 @@ test_that("the metrics of the built-in records are the columns that the referenc
 # Pins of the units of the built-in records, against the code that computes the values
 ####
 #
-# The units are decided from the code (gDRcore normalize_SE() and calculate_GR_value() for RV and GR,
-# gDRcore fit_SE.timecourse() for NGR, the fit of gDRutils for the metrics), and the tests below check
+# The units are decided from the code (gDRcore normalize_SE() and calculate_GR_value() for RV and GR of the
+# end-point types; for the time-course RV and GR per time window, a ratio of readouts and 2^(rate / control
+# rate) - 1, both dimensionless numbers; the fit of gDRutils for the metrics), and the tests below check
 # what gDRutils can check of it: the fit and the golden objects that the gDRcore pipeline wrote.
 
 # the units of the normalizations of a record, by id
@@ -1867,18 +1944,14 @@ test_that("the JSON file of the built-in records declares a unit for every norma
 })
 
 
-test_that("the built-in normalizations RV and GR are dimensionless, except NGR, which declares no unit", {
+test_that("the built-in normalizations RV and GR are dimensionless, in every record", {
+  both <- c(RV = "dimensionless", GR = "dimensionless")
   expect_identical(lapply(get_experiment_types(), norm_units),
-                   list("single-agent" = c(RV = "dimensionless", GR = "dimensionless"),
-                        combination = c(RV = "dimensionless", GR = "dimensionless"),
-                        "co-dilution" = c(RV = "dimensionless", GR = "dimensionless"),
-                        "time-course" = c(NGR = "")))
-  # NGR is a ratio of rates for a period that is normalized and a raw rate (doublings per day) for a period
-  # mapped to None, both under normalization_type "NGR" (gDRcore fit_SE.timecourse()): the code does not give
-  # one scale, so none is declared, and the description of the record says why
-  ngr <- get_experiment_type("time-course")$normalizations[[1]]
-  expect_match(ngr$description, "No unit is declared", fixed = TRUE)
-  expect_match(ngr$description, "period mapped to None", fixed = TRUE)
+                   list("single-agent" = both, combination = both, "co-dilution" = both, "time-course" = both))
+  # time-course: RV is a ratio of readouts and GR is 2^(rate / control rate) - 1, both plain numbers whose
+  # anchors the description states (1 no effect on growth, 0 cytostatic, -1 complete killing for GR)
+  gr <- get_experiment_type("time-course")$normalizations[[2]]
+  expect_match(gr$description, "1 means no effect on growth, 0 cytostatic, -1 complete killing", fixed = TRUE)
 })
 
 
