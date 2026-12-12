@@ -1,7 +1,18 @@
-## gDRutils 1.13.17 - 2026-12-11
+## gDRutils 1.13.20 - 2026-12-12
 * add a `units` table to `merge_compatibility()`; a drug with different units in two inputs stops `merge_SE()`
 * set the unit record of a merged object per drug in `merge_metadata()`; keep each input's in the provenance
 * add `allow_mismatch` to `merge_assay()`, which stops for different units as a second layer behind `merge_SE()`
+
+## gDRutils 1.13.19 - 2026-12-11
+* fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
+
+## gDRutils 1.13.18 - 2026-12-11
+* add the experiment-type registry: `get_experiment_types()`, `register_experiment_type()`, `with_experiment_types()`
+* use the registry in `get_supported_experiments()` (name or key), `get_experiment_groups()`, `validate_mae_with_schema()`
+* add `normalizations` (with units) and `metrics` to the experiment-type record, and `get_experiment_normalizations()`
+
+## gDRutils 1.13.17 - 2026-12-11
+* support time-course experiments in `validate_SE()` and `validate_MAE()` via the new `data_type` argument
 
 ## gDRutils 1.13.16 - 2026-12-10
 * add `get_drug_units()` and `set_drug_units()` to store and read the concentration unit of each drug

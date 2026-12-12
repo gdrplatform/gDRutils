@@ -15,7 +15,8 @@ produced by the gDR pipeline}
 Throws an error if the MultiAssayExperiment is not valid.
 }
 \description{
-Function validates correctness of SE included in MAE by checking multiple cases:
+Function validates correctness of SE included in MAE by checking multiple cases
+(each experiment against the assays of its type, see \code{\link{validate_SE}}):
 \itemize{
 \item detection of duplicated rowData/colData,
 \item incompatibility of rownames/colnames,
