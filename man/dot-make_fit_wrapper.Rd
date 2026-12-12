@@ -18,7 +18,8 @@
 
 \item{slicing_cols}{character vector of column names to slice by}
 
-\item{slicing_values}{character vector of values to iterate, or NULL for all}
+\item{slicing_values}{character vector of values of the first slicing column
+to iterate, or NULL for all}
 
 \item{on_error}{\code{"warn"} or \code{"stop"}}
 
@@ -30,8 +31,9 @@
 function(DFrame) -> data.table
 }
 \description{
-Iterates over each unique combination of slicing_col values, filters the
-cell data.table, calls fit_fn, stamps fit_source and slicing column values,
-and rbinds all results.  Respects on_error semantics.
+Iterates over each slice of the cell (see \code{.cell_slices()}: the values
+of the first slicing column, times the values present of the others), calls
+fit_fn on the rows of the slice, stamps fit_source and the slicing column
+values, and rbinds all results.  Respects on_error semantics.
 }
 \keyword{internal}
