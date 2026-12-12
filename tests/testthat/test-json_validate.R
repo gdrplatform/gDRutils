@@ -58,9 +58,15 @@ test_that("validate works as expected", {
         sources = list(list(id = "testId", name = "dummyName"))
       )
     )
-  # everything is valid now: the answer is TRUE, as the help says
-  expect_true(validate_mae_with_schema(tmae1))
-
+  # everything is valid now, and the answer is still the list of verdicts that callers read
+  v_st <- validate_mae_with_schema(tmae1)
+  expect_type(v_st, "list")
+  expect_identical(names(v_st), exp_names_v)
+  expect_true(v_st[["mae"]])
+  expect_true(v_st[[exp_names_v[2]]])
+  expect_true(isTRUE(v_st$mae))
+  expect_true(all(vapply(v_st, isTRUE, logical(1))))
+  expect_identical(attributes(v_st[[exp_names_v[2]]])$exit_code, 0)
 })
 
 test_that("validate accepts an unknown duration", {

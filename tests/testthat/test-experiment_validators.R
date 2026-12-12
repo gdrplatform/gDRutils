@@ -411,13 +411,63 @@ test_that("validate_MAE() and the whole schema give the same verdict on the gold
   for (nm in c("finalMAE_small", "finalMAE_combo_matrix_small")) {
     mae <- with_schema_metadata(get_synthetic_data(nm))
     expect_true(mae_verdict_by_validator(mae), info = nm)
-    # TRUE for the MAE and every experiment, not only the "mae" entry
-    expect_true(isTRUE(validate_mae_with_schema(mae)), info = nm)
+    # every entry is TRUE: the MAE and every experiment, not only the "mae" entry
+    expect_true(all(vapply(validate_mae_with_schema(mae), isTRUE, logical(1))), info = nm)
     # without the metadata the experiment entries refuse it: the schema asks more than validate_MAE()
     res <- validate_mae_with_schema(get_synthetic_data(nm))
     expect_true(res[["mae"]], info = nm)
     expect_false(all(vapply(res[grepl("^experiment:", names(res))], isTRUE, logical(1))), info = nm)
   }
+})
+
+# What the callers read from the result: res$mae and the entry of each experiment, on a valid object
+# as well as on an invalid one. A bare TRUE for a valid object would fail both accessors.
+test_that("validate_mae_with_schema() returns the list of verdicts whatever the verdict is", {
+  verdicts <- function(res) vapply(res, isTRUE, logical(1))
+  for (nm in c("finalMAE_small", "finalMAE_combo_matrix_small")) {
+    golden <- get_synthetic_data(nm)
+    entries <- c("mae", paste0("experiment:", names(golden)))
+
+    # valid: the MAE level and every experiment
+    res <- validate_mae_with_schema(with_schema_metadata(golden))
+    expect_type(res, "list")
+    expect_identical(names(res), entries)
+    expect_true(isTRUE(res$mae), info = nm)
+    for (entry in entries[-1]) {
+      expect_true(isTRUE(res[[entry]]), info = paste(nm, entry))
+    }
+    expect_true(all(verdicts(res)), info = nm)
+
+    # invalid at the SE level: the golden SEs lack the metadata that se.json requires
+    res <- validate_mae_with_schema(golden)
+    expect_type(res, "list")
+    expect_identical(names(res), entries)
+    expect_true(isTRUE(res$mae), info = nm)
+    expect_false(any(verdicts(res)[-1]), info = nm)
+  }
+
+  valid <- with_schema_metadata(get_synthetic_data("finalMAE_small"))
+
+  # invalid at the MAE level only: a name that is not an experiment type
+  res <- validate_mae_with_schema(one_experiment_mae("bogus", valid[["single-agent"]]))
+  expect_identical(names(res), c("mae", "experiment:bogus"))
+  expect_false(isTRUE(res$mae))
+  expect_true(isTRUE(res[["experiment:bogus"]]))
+
+  # invalid in one experiment of two: only that entry is FALSE
+  combo <- with_schema_metadata(get_synthetic_data("finalMAE_combo_matrix_small"))
+  md <- S4Vectors::metadata(combo[["single-agent"]])
+  md$experiment_metadata <- NULL
+  S4Vectors::metadata(combo[["single-agent"]]) <- md
+  res <- validate_mae_with_schema(combo)
+  expect_identical(
+    verdicts(res),
+    c(mae = TRUE, `experiment:combination` = TRUE, `experiment:single-agent` = FALSE)
+  )
+
+  # not a MAE, or a schema that cannot be read: an error, not a verdict
+  expect_error(validate_mae_with_schema(list()), "MultiAssayExperiment")
+  expect_error(validate_mae_with_schema(valid, schema = c(se = "no_such_se.json", mae = "mae.json")))
 })
 
 test_that("validate_MAE() and the MAE-level schema give the same verdict on a registered type", {
