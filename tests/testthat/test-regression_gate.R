@@ -1,37 +1,71 @@
 # The regression gate of the pipeline outputs, run offline: the Normalized, Averaged and Metrics
 # assays of the golden objects of gDRtestData, as gDRutils converts them to tables, against the
-# fixture that was pinned on the base (see helper-regression_gate.R for what is compared and how to
-# re-pin). A failure lists the units that moved. If the move is intended, it lands as it is and the
-# next commit re-pins the fixture; the fixture is never changed in the pull request that moves the
+# fixture that was pinned on the base (see helper-regression_gate.R for what is compared, how to re-pin
+# and how to switch the gate on). The gate is OPT-IN: every test that reads the fixture or the golden
+# objects starts with require_gate_data(), which skips unless GDR_REGRESSION_GATE=true. With the gate on a
+# fixture pinned on other golden objects, or data that are missing, is a failure that says what to do.
+# A failure of the comparison lists the units that moved. If the move is intended, it lands as it is and
+# the next commit re-pins the fixture; the fixture is never changed in the pull request that moves the
 # outputs.
 
 fixture_path <- function() test_path("fixtures", "regression_gate_stored.json")
 
-# The fixture was pinned on one set of golden objects. If the installed gDRtestData holds others,
-# the units say nothing about the code under test, and the gate stands down (skips) until the fixture
-# is re-pinned on them. GDR_REGRESSION_GATE_STRICT=true makes that an error instead, for a run that
-# must not stand down quietly.
-skip_unless_inputs_pinned <- function(fixture) {
-  now <- gate_inputs()
-  pinned <- fixture$inputs
-  moved <- c(setdiff(names(now$golden_objects), names(pinned$golden_objects)),
-             setdiff(names(pinned$golden_objects), names(now$golden_objects)),
-             Filter(function(nm) !identical(now$golden_objects[[nm]], pinned$golden_objects[[nm]]),
-                    intersect(names(now$golden_objects), names(pinned$golden_objects))))
-  if (length(moved)) {
-    msg <- sprintf(paste("the golden objects of gDRtestData %s differ from those the fixture was pinned on (%s): %s.",
-                         "Re-pin the fixture in its own commit (tests/testthat/fixtures/pin_regression_gate.R)"),
-                   now$gDRtestData, pinned$gDRtestData, toString(moved))
-    if (identical(tolower(Sys.getenv("GDR_REGRESSION_GATE_STRICT")), "true")) stop(msg, call. = FALSE)
-    skip(msg)
+# with the gate on, missing data is a failure, not a skip
+require_gate_data <- function() {
+  require_gate_package("gDRtestData")
+  if (!length(gate_golden_files())) {
+    stop("the regression gate is on but gDRtestData holds no golden objects, so there is nothing to compare",
+         call. = FALSE)
   }
 }
 
+# The fixture was pinned on one set of golden objects. If the installed gDRtestData holds others, the units
+# say nothing about the code under test: that is a failure that names the objects that changed.
+stop_unless_inputs_pinned <- function(fixture, now = gate_inputs()) {
+  changed <- gate_changed(now$golden_objects, fixture$inputs$golden_objects)
+  if (length(changed)) {
+    gate_stop_unpinned(paste0("the golden object ", changed), paste("gDRtestData", now$gDRtestData),
+                       paste("gDRtestData", fixture$inputs$gDRtestData))
+  }
+}
+
+####
+# The switch and the failure on other inputs (no data needed)
+####
+
+test_that("the gate is off unless GDR_REGRESSION_GATE is true", {
+  withr::with_envvar(c(GDR_REGRESSION_GATE = ""), {
+    expect_false(gate_enabled())
+    expect_condition(skip_unless_gate(), class = "skip")
+  })
+  for (value in c("true", "TRUE")) {
+    withr::with_envvar(c(GDR_REGRESSION_GATE = value), expect_true(gate_enabled()))
+  }
+  for (value in c("false", "1", "yes")) {
+    withr::with_envvar(c(GDR_REGRESSION_GATE = value), expect_false(gate_enabled()))
+  }
+})
+
+test_that("a fixture pinned on other golden objects fails and names the objects that changed", {
+  pinned <- list(gDRtestData = "1.0.0", golden_objects = list(a = "1", b = "2", c = "3"))
+  now <- list(gDRtestData = "2.0.0", golden_objects = list(a = "1", b = "9", d = "4"))
+  expect_identical(sort(gate_changed(now$golden_objects, pinned$golden_objects)), c("b", "c", "d"))
+  expect_identical(gate_changed(pinned$golden_objects, pinned$golden_objects), character(0))
+  expect_error(stop_unless_inputs_pinned(list(inputs = pinned), now),
+               "other inputs than the installed ones: the golden object b, the golden object c, .*d changed.*Re-pin")
+  expect_error(stop_unless_inputs_pinned(list(inputs = pinned), now),
+               "installed gDRtestData 2.0.0, pinned on gDRtestData 1.0.0")
+  expect_null(stop_unless_inputs_pinned(list(inputs = pinned), pinned))
+})
+
+####
+# The gate (opt-in)
+####
+
 test_that("the golden objects convert to the pinned tables, within the tolerance of the fixture", {
-  skip_if_not_installed("gDRtestData")
-  skip_if(length(gate_golden_files()) == 0L, "no golden objects in gDRtestData")
+  require_gate_data()
   fixture <- gate_read_fixture(fixture_path())
-  skip_unless_inputs_pinned(fixture)
+  stop_unless_inputs_pinned(fixture)
 
   now <- gate_units()
   # the same units on both sides: a unit that appeared or vanished is a difference
@@ -54,7 +88,7 @@ test_that("the golden objects convert to the pinned tables, within the tolerance
 
 # a unit of the golden objects, its summary, and a way to change the table before it is summarized
 test_unit <- function() {
-  skip_if_not_installed("gDRtestData")
+  require_gate_data()
   se <- get_synthetic_data("finalMAE_small")[["single-agent"]]
   list(se = se, fixture = gate_read_fixture(fixture_path()))
 }
@@ -72,6 +106,7 @@ moved_by <- function(change, assay = "Metrics", label = paste("stored::obj::sing
 scale_by <- function(col, factor) function(dt) data.table::set(dt, j = col, value = dt[[col]] * (1 + factor))
 
 test_that("the gate notices a change of a number beyond the tolerance, and not one within it", {
+  require_gate_data()
   tol <- gate_read_fixture(fixture_path())$tolerance
   expect_identical(moved_by(function(dt) dt, "Normalized"), character(0))
   # arithmetic (1e-8): 1e-6 is beyond the tolerance, 1e-10 within it
@@ -97,6 +132,7 @@ test_that("the gate notices a change of a number beyond the tolerance, and not o
 })
 
 test_that("the gate notices a change of the shape, the keys, the text, the counts and the order", {
+  require_gate_data()
   expect_match(moved_by(function(dt) dt[-1L, ], "Averaged"), "row count differs", all = FALSE)
   expect_match(moved_by(function(dt) data.table::set(dt, j = "extra", value = 1), "Averaged"),
                "columns differ", all = FALSE)
@@ -149,22 +185,8 @@ test_that("a column that is listed as unreproducible is not compared, the others
   expect_match(gate_compare_unit(base, gate_summarize_unit(changed), tol), "column 'h' differs", all = FALSE)
 })
 
-test_that("a fixture computed on other golden objects makes the gate stand down, or stop when strict", {
-  fixture <- gate_read_fixture(fixture_path())
-  fixture$inputs$golden_objects[[1]] <- "0000"
-  withr::with_envvar(c(GDR_REGRESSION_GATE_STRICT = ""), {
-    expect_condition(skip_unless_inputs_pinned(fixture), class = "skip")
-  })
-  withr::with_envvar(c(GDR_REGRESSION_GATE_STRICT = "true"), {
-    expect_error(skip_unless_inputs_pinned(fixture), "differ from those the fixture was pinned on")
-  })
-  fixture$inputs$golden_objects[[1]] <- NULL
-  withr::with_envvar(c(GDR_REGRESSION_GATE_STRICT = ""), {
-    expect_condition(skip_unless_inputs_pinned(fixture), class = "skip")
-  })
-})
-
 test_that("the fixture states its tolerance, its inputs and the rule for re-pinning", {
+  require_gate_data()
   fixture <- gate_read_fixture(fixture_path())
   expect_true(all(c("comment", "note", "pinned", "numeric_fields", "tolerance", "inputs", "units") %in% names(fixture)))
   expect_match(fixture$comment, "Re-pin only")

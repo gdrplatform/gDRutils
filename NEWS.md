@@ -1,6 +1,6 @@
 ## gDRutils 1.13.20 - 2026-12-11
-* add a test that checks each built-in experiment type against its fit profile, roles, assays, schema and golden objects
-* add a regression-gate fixture of the golden objects with the script that re-pins it
+* add a test that checks each built-in experiment type against its fit profiles, roles, assays and schema
+* add an opt-in regression gate (`GDR_REGRESSION_GATE=true`) of the golden objects, with its fixture and re-pin script
 
 ## gDRutils 1.13.19 - 2026-12-11
 * fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice

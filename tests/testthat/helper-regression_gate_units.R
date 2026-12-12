@@ -4,7 +4,7 @@
 # Normalized, Averaged and Metrics assays of every experiment of the golden objects of gDRtestData
 # (finalMAE_*.qs2): the objects are read as they are, and only the code of gDRutils runs on them. The
 # units that run the gDRcore pipeline (regenerated datasets, the time-course plate) are gDRcore's.
-# The same split as the scripts/regression_gate/baseline_digests.R of gdrgenesis: its "stored::" units.
+# The same split as in the digest script that the CI pipeline runs outside this package: its "stored::" units.
 
 .GATE_ASSAYS <- c("Normalized", "Averaged", "Metrics")
 
