@@ -27,9 +27,10 @@ that can arise from multiple projects.}
 during creating BumpyMatrix object.}
 
 \item{allow_mismatch}{Logical; merge even when the inputs contradict each other,
-i.e. the same \code{fit_source} was produced by different fits, or the same drug has
-different concentration units (see \code{\link{merge_compatibility}}). A warning then
-lists the contradictions.}
+i.e. the same \code{fit_source} was produced by different fits (see
+\code{\link{merge_compatibility}}). A warning then lists the contradictions. It does not
+apply to concentration units: a drug that has different units in the experiments of the
+inputs always stops the merge.}
 
 \item{title}{String specifying the final DataSetDB title. If NULL, auto-generates.}
 
@@ -44,6 +45,14 @@ Merged MultiAssayExperiment object.
 }
 \description{
 Merge multiple MultiAssayExperiment objects
+}
+\details{
+Each experiment is merged with \code{\link{merge_SE}}; a message from it names the
+experiment. Before that, the concentration unit of every drug is compared over all the
+experiments of all inputs, because \code{convert_mae_assay_to_dt()} binds the experiments
+into one table: a drug that has different units in the experiments of the inputs (see
+\code{\link{merge_compatibility}}) stops the merge, and the message names the input and the
+experiment of each unit.
 }
 \examples{
 mae1 <- get_synthetic_data("finalMAE_combo_2dose_nonoise.qs2")

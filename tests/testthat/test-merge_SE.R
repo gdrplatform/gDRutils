@@ -212,8 +212,11 @@ test_that("merge_SE stops when the same drug has different units", {
   expect_error(merge_SE(list(a = uM, b = nM)), "contradict each other")
   expect_error(merge_SE(list(a = uM, b = nM)), sprintf("drug '%s'", sa_drugs[[1L]]), fixed = TRUE)
   expect_error(merge_SE(list(a = uM, b = nM)), "a = uM (declared), b = nM (declared)", fixed = TRUE)
-  expect_error(merge_SE(list(a = uM, b = nM)), "re-import.*convert_units = 'uM'")
-  expect_error(merge_SE(list(a = uM, b = nM)), "allow_mismatch = TRUE")
+  expect_error(merge_SE(list(a = uM, b = nM)), "set_drug_units()", fixed = TRUE)
+  expect_error(merge_SE(list(a = uM, b = nM)), "convert_concentration()", fixed = TRUE)
+  expect_error(merge_SE(list(a = uM, b = nM)), "not even with allow_mismatch = TRUE", fixed = TRUE)
+  msg <- tryCatch(merge_SE(list(a = uM, b = nM)), error = conditionMessage)
+  expect_false(grepl("convert_units|merge anyway", msg))
   # the other way round, and with three inputs
   expect_error(merge_SE(list(a = nM, b = uM)), "b = uM")
   expect_error(merge_SE(list(a = uM, b = uM, c = nM)), "c = nM")
@@ -251,33 +254,36 @@ test_that("merge_SE stops for a legacy first input against a declared non-uM uni
   expect_identical(unique(report$issues[report$issues$topic == "units", ]$severity), "difference")
 })
 
-test_that("merge_SE with allow_mismatch merges, warns once and leaves the differing drugs out of the record", {
+test_that("allow_mismatch does not merge units that contradict each other", {
   uM <- .mu(se_sa)
   nM <- .mu(.mu(se_sa), "nM", drugs = sa_drugs[1:2])
-  warned <- .mu_warnings(merged <- merge_SE(list(a = uM, b = nM), allow_mismatch = TRUE))
-  expect_length(warned, 1L)
-  expect_match(warned, "contradict each other")
-  expect_match(warned, sa_drugs[[1L]], fixed = TRUE)
-  expect_match(warned, "no unit for the drugs whose units differ")
+  # it stops with or without the argument, with the message that says so, and warns of nothing
+  for (allow in c(FALSE, TRUE)) {
+    warned <- .mu_warnings(err <- tryCatch(merge_SE(list(a = uM, b = nM), allow_mismatch = allow),
+                                           error = conditionMessage))
+    expect_length(warned, 0L)
+    expect_match(err, "contradict each other", info = allow)
+    expect_match(err, sprintf("drugs '%s', '%s'", sa_drugs[[1L]], sa_drugs[[2L]]), fixed = TRUE, info = allow)
+    expect_match(err, "not even with allow_mismatch = TRUE", fixed = TRUE, info = allow)
+  }
+  # also against an input that only assumes its unit
+  expect_error(merge_SE(list(a = se_sa, b = nM), allow_mismatch = TRUE), "a = uM (assumed)", fixed = TRUE)
 
-  report <- S4Vectors::metadata(merged)$merge_report
-  expect_true(report$allow_mismatch)
-  expect_true("contradiction" %in% report$issues[report$issues$topic == "units", ]$severity)
-  expect_s3_class(report$units, "data.frame")
-
-  # the record has the drugs that agree; the two that do not read as uM, assumed
-  record <- S4Vectors::metadata(merged)$drug_units
-  expect_setequal(names(record$units), sa_drugs[-(1:2)])
-  expect_true(all(vapply(record$units, function(e) identical(e$source, "declared"), logical(1))))
-  got <- suppressWarnings(get_drug_units(merged))
-  expect_identical(got[got$drug %in% sa_drugs[1:2], ]$unit_source, c("assumed", "assumed"))
-  expect_warning(
-    {
-      .reset_units_warning()
-      get_drug_units(merged)
-    },
-    class = "gDR_units_assumed"
-  )
+  # a contradiction of the fits is what allow_mismatch is for: it still merges, with a warning
+  fit_with <- function(se, fn) {
+    suppressWarnings(apply_fit(se, fn, "single-agent", output_assay = "hill", fit_source = "gDR"))
+  }
+  other_fn <- function(dt) list(x_mean = mean(dt$x, na.rm = TRUE))
+  environment(other_fn) <- list2env(list(), parent = globalenv())
+  fa <- fit_with(uM, fit_drug_response_metrics)
+  fb <- fit_with(uM, other_fn)
+  expect_error(merge_SE(list(a = fa, b = fb)), "fitted differently.*allow_mismatch = TRUE")
+  expect_warning(merge_SE(list(a = fa, b = fb), allow_mismatch = TRUE), "fitted differently")
+  # with both kinds of contradiction, the units are what stops it, and the message names them only
+  fb_nM <- .mu(fb, "nM", drugs = sa_drugs[[1L]])
+  err <- tryCatch(merge_SE(list(a = fa, b = fb_nM), allow_mismatch = TRUE), error = conditionMessage)
+  expect_match(err, sprintf("drug '%s'", sa_drugs[[1L]]), fixed = TRUE)
+  expect_false(grepl("fitted differently", err, fixed = TRUE))
 })
 
 test_that("the merged record is derived per drug", {
@@ -412,20 +418,26 @@ test_that("merge_metadata derives the record of the drugs and nests nothing else
   expect_identical(merge_metadata(list(se_sa, se_sa), "drug_units")$drug_units, list())
 })
 
+test_that("merge_metadata gives no record for a drug that has different units", {
+  # merge_SE() stops before; a direct call has no single unit to record, and says so
+  uM <- .mu(se_sa)
+  nM <- .mu(se_sa, "nM", drugs = sa_drugs[1:2])
+  expect_error(merge_metadata(list(a = uM, b = nM), "drug_units"),
+               sprintf("units of the drugs '%s', '%s' differ", sa_drugs[[1L]], sa_drugs[[2L]]), fixed = TRUE)
+  expect_no_error(merge_metadata(list(a = uM, b = uM), "drug_units"))
+})
+
 test_that("merge_assay stops for different units, as a second layer", {
   uM <- .mu(se_sa)
   nM <- .mu(se_sa, "nM", drugs = sa_drugs[[1L]])
   expect_error(merge_assay(list(a = uM, b = nM), "Metrics"), "contradict each other")
   expect_error(merge_assay(list(a = uM, b = nM), "Normalized"), sprintf("drug '%s'", sa_drugs[[1L]]), fixed = TRUE)
-  expect_error(merge_assay(list(a = uM, b = nM), "Metrics"), "allow_mismatch = TRUE")
+  expect_error(merge_assay(list(a = uM, b = nM), "Metrics"), "set_drug_units()", fixed = TRUE)
   expect_error(merge_assay(list(se_sa, .mu(se_sa, "nM")), "Metrics"),
                "1 = uM (assumed), 2 = nM (declared)", fixed = TRUE)
-  expect_error(merge_assay(list(a = uM, b = nM), "Metrics", allow_mismatch = "yes"), "flag")
-
-  # the escape stacks the numbers as they are, with a warning
-  expect_warning(out <- merge_assay(list(a = uM, b = nM), "Metrics", allow_mismatch = TRUE),
-                 "contradict each other")
-  expect_named(out, c("DT", "BM"))
+  # there is no way around it: the argument of merge_SE() does not exist here
+  expect_false("allow_mismatch" %in% names(formals(merge_assay)))
+  expect_error(merge_assay(list(a = uM, b = nM), "Metrics", allow_mismatch = TRUE), "unused argument")
 
   # equal units, and differences, do not stop it
   expect_no_warning(merge_assay(list(a = uM, b = uM), "Metrics"))
@@ -441,18 +453,23 @@ test_that("merge_assay stops for different units, as a second layer", {
   expect_no_error(merge_assay(list(a = a, b = b), "Metrics"))
 })
 
-test_that("merge_SE checks the units once, whatever the number of assays", {
+test_that("merge_SE reports a unit contradiction once, whatever the number of assays", {
   uM <- .mu(se_sa)
   nM <- .mu(se_sa, "nM", drugs = sa_drugs[[1L]])
   expect_gt(length(SummarizedExperiment::assayNames(uM)), 1L)
-  expect_length(.mu_warnings(merge_SE(list(a = uM, b = nM), allow_mismatch = TRUE)), 1L)
+  msg <- tryCatch(merge_SE(list(a = uM, b = nM), allow_mismatch = TRUE), error = conditionMessage)
+  expect_length(gregexpr("contradict each other", msg, fixed = TRUE)[[1L]], 1L)
+  expect_length(gregexpr(sprintf("drug '%s'", sa_drugs[[1L]]), msg, fixed = TRUE)[[1L]], 1L)
   expect_length(.mu_warnings(merge_SE(list(a = uM, b = uM))), 0L)
 })
 
-test_that("merge_MAE checks the units of every experiment", {
+test_that("merge_MAE checks the units of every drug over all experiments of all inputs", {
   mae <- get_synthetic_data("finalMAE_combo_matrix_small")
   experiments <- names(MultiAssayExperiment::experiments(mae))
   expect_gt(length(experiments), 1L)
+  # the drugs of the experiments are the same ones: the experiments are bound into one table
+  shared <- Reduce(intersect, lapply(experiments, function(e) .se_drug_ids(mae[[e]])))
+  expect_gt(length(shared), 0L)
 
   with_units <- function(mae, unit, which = experiments, source = "declared") {
     for (e in which) {
@@ -463,34 +480,69 @@ test_that("merge_MAE checks the units of every experiment", {
   uM <- with_units(mae, "uM")
   drug_of <- function(e) .se_drug_ids(mae[[e]])[[1L]]
 
-  # one experiment in another unit stops the merge, and the message names its drug
+  # one experiment in another unit stops the merge; the message names the drug, the input and the
+  # experiment of each unit, and allow_mismatch does not help
   for (e in experiments) {
     nM <- with_units(uM, "nM", e)
     expect_error(merge_MAE(list(a = uM, b = nM)), "contradict each other", info = e)
     expect_error(merge_MAE(list(a = uM, b = nM)), sprintf("'%s'", drug_of(e)), fixed = TRUE, info = e)
-    expect_error(merge_MAE(list(a = uM, b = nM)), "b = nM (declared)", fixed = TRUE, info = e)
-    # and the escape reaches every experiment
-    expect_warning(merged <- merge_MAE(list(a = uM, b = nM), allow_mismatch = TRUE), "contradict each other")
-    expect_identical(names(MultiAssayExperiment::experiments(merged)), experiments)
+    expect_error(merge_MAE(list(a = uM, b = nM)), sprintf("b/%s = nM (declared)", e), fixed = TRUE, info = e)
+    expect_error(merge_MAE(list(a = uM, b = nM), allow_mismatch = TRUE),
+                 "not even with allow_mismatch = TRUE", fixed = TRUE, info = e)
   }
 
-  # the same drug can have another unit in another experiment: the records are one per experiment
+  # the same drug in another unit in another experiment of the inputs: the experiments are bound
+  # into one table, so this stops too, also when the experiments are in one input
   mixed <- with_units(with_units(mae, "nM", experiments[[1L]]), "uM", experiments[[2L]])
-  merged <- merge_MAE(list(a = mixed, b = mixed))
-  units_of <- function(e) unique(unlist(lapply(S4Vectors::metadata(merged[[e]])$drug_units$units, `[[`, "unit")))
-  expect_identical(units_of(experiments[[1L]]), "nM")
-  expect_identical(units_of(experiments[[2L]]), "uM")
-
-  # an input that does not have the experiment does not take part in its comparison
-  only_second <- uM
-  MultiAssayExperiment::experiments(only_second) <- MultiAssayExperiment::experiments(only_second)[2L]
-  nM_first <- with_units(uM, "nM", experiments[[1L]])
-  expect_no_error(merge_MAE(list(a = nM_first, b = only_second)))
-  # a legacy experiment against a declared nM one
-  expect_error(merge_MAE(list(a = mae, b = with_units(uM, "nM"))), "a = uM (assumed)", fixed = TRUE)
-  # three inputs
-  expect_error(merge_MAE(list(a = uM, b = uM, c = with_units(uM, "nM", experiments[[2L]]))), "c = nM")
-  # unnamed inputs
-  expect_error(merge_MAE(list(uM, with_units(uM, "nM", experiments[[1L]]))), "1 = uM (declared), 2 = nM (declared)",
+  expect_error(merge_MAE(list(a = mixed, b = mixed)), "contradict each other")
+  expect_error(merge_MAE(list(a = mixed)),
+               sprintf("a/%s = nM (declared), a/%s = uM (declared)", experiments[[1L]], experiments[[2L]]),
                fixed = TRUE)
+  # or in different inputs, one of which does not have the experiment the other has
+  first_only <- uM
+  MultiAssayExperiment::experiments(first_only) <- MultiAssayExperiment::experiments(first_only)[1L]
+  second_only <- with_units(uM, "nM")
+  MultiAssayExperiment::experiments(second_only) <- MultiAssayExperiment::experiments(second_only)[2L]
+  expect_error(merge_MAE(list(a = first_only, b = second_only)),
+               sprintf("a/%s = uM (declared), b/%s = nM (declared)", experiments[[1L]], experiments[[2L]]),
+               fixed = TRUE)
+  # an input that does not have an experiment takes no part in its comparison, when the units agree
+  second_uM <- uM
+  MultiAssayExperiment::experiments(second_uM) <- MultiAssayExperiment::experiments(second_uM)[2L]
+  expect_no_error(merge_MAE(list(a = uM, b = second_uM)))
+  expect_no_error(merge_MAE(list(a = with_units(mae, "nM"), b = with_units(mae, "nM"))))
+  # a legacy experiment against a declared nM one
+  expect_error(merge_MAE(list(a = mae, b = with_units(uM, "nM"))),
+               sprintf("a/%s = uM (assumed)", experiments[[1L]]), fixed = TRUE)
+  # three inputs
+  expect_error(merge_MAE(list(a = uM, b = uM, c = with_units(uM, "nM", experiments[[2L]]))),
+               sprintf("c/%s = nM", experiments[[2L]]), fixed = TRUE)
+  # unnamed inputs are named by their position
+  expect_error(merge_MAE(list(uM, with_units(uM, "nM", experiments[[1L]]))),
+               sprintf("2/%s = nM (declared)", experiments[[1L]]), fixed = TRUE)
+  # inputs that agree merge, and the merged objects keep one record per experiment
+  merged <- merge_MAE(list(a = uM, b = uM))
+  expect_identical(names(MultiAssayExperiment::experiments(merged)), experiments)
+})
+
+test_that("a message of merge_SE() under merge_MAE() names the experiment", {
+  mae <- get_synthetic_data("finalMAE_combo_matrix_small")
+  experiments <- names(MultiAssayExperiment::experiments(mae))
+  other_fn <- function(dt) list(x_mean = mean(dt$x, na.rm = TRUE))
+  environment(other_fn) <- list2env(list(), parent = globalenv())
+  e <- "single-agent"
+  fit_with <- function(fn) {
+    out <- mae
+    se <- suppressWarnings(apply_fit(mae[[e]], fn, e, output_assay = "hill", fit_source = "gDR"))
+    MultiAssayExperiment::experiments(out)[[e]] <- se
+    out
+  }
+  a <- fit_with(fit_drug_response_metrics)
+  b <- fit_with(other_fn)
+  # the contradiction of the fits is one experiment's; the error and the warning say which
+  expect_error(merge_MAE(list(a = a, b = b)), sprintf("experiment '%s': the inputs contradict", e))
+  expect_warning(merge_MAE(list(a = a, b = b), allow_mismatch = TRUE),
+                 sprintf("experiment '%s': the inputs contradict", e))
+  # the condition keeps its class
+  expect_s3_class(tryCatch(merge_MAE(list(a = a, b = b)), error = identity), "simpleError")
 })

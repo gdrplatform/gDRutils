@@ -131,31 +131,41 @@ test_that("each rule of the unit comparison gives its severity", {
     if (length(case[[3L]])) {
       # the line names the drug and the unit of each input
       expect_match(issues$detail, drug, fixed = TRUE, info = label)
-      expect_match(issues$detail, sprintf("a = %s (%s)", case[[1L]][[1L]], case[[1L]][[2L]]),
-                   fixed = TRUE, info = label)
-      expect_match(issues$detail, sprintf("b = %s (%s)", case[[2L]][[1L]], case[[2L]][[2L]]),
-                   fixed = TRUE, info = label)
+      if (all(c(case[[1L]][[2L]], case[[2L]][[2L]]) == "assumed")) {
+        # a unit that no input declares is one summary line, which names the inputs
+        expect_match(issues$detail, "assumed to be uM in every input that has it (inputs: 'a', 'b')",
+                     fixed = TRUE, info = label)
+      } else {
+        expect_match(issues$detail, sprintf("a = %s (%s)", case[[1L]][[1L]], case[[1L]][[2L]]),
+                     fixed = TRUE, info = label)
+        expect_match(issues$detail, sprintf("b = %s (%s)", case[[2L]][[1L]], case[[2L]][[2L]]),
+                     fixed = TRUE, info = label)
+      }
     }
   }
 })
 
 
-test_that("a contradiction names the drug and both units, and the remedy is a re-import", {
+test_that("a contradiction names the drug and both units, and a remedy that exists today", {
   nM <- .mc_units(se_declared, "nM", "declared", mc_drugs[[1L]])
   issues <- .unit_issues_of(a = se_declared, b = nM)
   expect_identical(issues$severity, "contradiction")
   expect_match(issues$detail, sprintf("drug '%s'", mc_drugs[[1L]]), fixed = TRUE)
   expect_match(issues$detail, "a = uM (declared)", fixed = TRUE)
   expect_match(issues$detail, "b = nM (declared)", fixed = TRUE)
-  expect_match(issues$detail, "re-import")
-  expect_match(issues$detail, "convert_units = 'uM'", fixed = TRUE)
   expect_match(issues$detail, "not rescaled")
+  # the message names what can be done with the code that exists, and nothing that does not
+  expect_match(issues$detail, "set_drug_units()", fixed = TRUE)
+  expect_match(issues$detail, "convert_concentration()", fixed = TRUE)
+  expect_false(grepl("convert_units", issues$detail, fixed = TRUE))
+  expect_true(all(c("set_drug_units", "convert_concentration") %in% getNamespaceExports("gDRutils")))
 
-  # a mass concentration is never converted: convert_units is not the remedy
+  # a mass concentration is never converted: the inputs must share the unit
   mass <- .mc_units(se_declared, "ug/mL", "declared", mc_drugs[[1L]])
   detail <- .unit_issues_of(a = mass, b = nM)$detail
   expect_match(detail, "never converted")
-  expect_false(grepl("convert_units = 'uM'", detail, fixed = TRUE))
+  expect_match(detail, "set_drug_units()", fixed = TRUE)
+  expect_false(grepl("convert_units|convert_concentration", detail))
 
   # drugs with the same units in the same inputs share one line, with at most ten named
   all_nM <- .mc_units(se_declared, "nM", "declared")
@@ -313,6 +323,123 @@ test_that("the batch part of a drug id does not hide a conflict", {
   expect_match(issues$detail, "drugs 'G00000001', 'G00000002'", fixed = TRUE)
   expect_setequal(merge_compatibility(list(a = mk(".1-2", "uM"), b = mk(".1-3", "nM")))$units$drug,
                   sprintf("G%08d", 1:10))
+})
+
+
+# An input whose first five drugs are in a batch .1-2 and whose last five are the same five drugs in
+# a batch .1-3: after remove_drug_batch() it holds five drugs twice. The batches have the units given.
+.mc_two_batches <- function(unit_1, unit_2, source_1 = "declared", source_2 = "declared",
+                            from_1 = NULL, from_2 = NULL) {
+  se <- se_mc
+  rd <- SummarizedExperiment::rowData(se)
+  n <- NROW(rd)
+  base <- sprintf("G%08d", rep(seq_len(n / 2L), 2L))
+  ids <- paste0(base, rep(c(".1-2", ".1-3"), each = n / 2L))
+  rd$Gnumber <- ids
+  SummarizedExperiment::rowData(se) <- rd
+  se <- .mc_units(se, unit_1, source_1, ids[seq_len(n / 2L)], converted_from = from_1)
+  .mc_units(se, unit_2, source_2, ids[-seq_len(n / 2L)], converted_from = from_2)
+}
+
+test_that("batches of one drug in one input with different units are a contradiction", {
+  expected <- sprintf("G%08d", 1:5)
+  # one input is enough: the batches are stacked as one drug
+  one <- .mc_two_batches("uM", "nM")
+  issues <- .unit_issues_of(a = one)
+  expect_identical(issues$severity, "contradiction")
+  expect_match(issues$detail, "a = uM (declared), a = nM (declared)", fixed = TRUE)
+  expect_true(all(vapply(expected, grepl, logical(1), x = issues$detail, fixed = TRUE)))
+  expect_error(merge_SE(list(a = one)), "contradict each other.*a = uM \\(declared\\), a = nM \\(declared\\)")
+  # and against another input, which is named once for each unit it gives
+  issues <- .unit_issues_of(a = one, b = .mc_two_batches("uM", "uM"))
+  expect_identical(issues$severity, "contradiction")
+  expect_match(issues$detail, "a = uM (declared), a = nM (declared), b = uM (declared)", fixed = TRUE)
+  # one batch declared, the other left to the default (assumed uM) is the same as two units
+  half <- .mc_two_batches("nM", "uM", source_2 = "assumed")
+  expect_identical(.unit_issues_of(a = half)$severity, "contradiction")
+
+  # batches that agree are one drug with one unit: nothing in one input, and the input is named
+  # once in a line about another input
+  same <- .mc_two_batches("uM", "uM")
+  expect_identical(NROW(.unit_issues_of(a = same)), 0L)
+  expect_identical(NROW(.unit_issues_of(a = same, b = same)), 0L)
+  nM <- .mc_two_batches("nM", "nM")
+  issues <- .unit_issues_of(a = same, b = nM)
+  expect_identical(issues$severity, "contradiction")
+  expect_match(issues$detail, "a = uM (declared), b = nM (declared)", fixed = TRUE)
+  expect_false(grepl("a = uM (declared), a = uM", issues$detail, fixed = TRUE))
+  # batches converted from different units, to the same unit: still one unit, and the input is named once
+  converted <- .mc_two_batches("uM", "uM", "converted", "converted", "nM", "pM")
+  expect_identical(NROW(.unit_issues_of(a = converted)), 0L)
+  issues <- .unit_issues_of(a = converted, b = nM)
+  expect_match(issues$detail, "a = uM (converted), b = nM (declared)", fixed = TRUE)
+  expect_false(grepl("a = uM (converted), a = uM", issues$detail, fixed = TRUE))
+  # batches with the same unit, one declared and one assumed, in one input: still one drug, one unit
+  expect_identical(NROW(.unit_issues_of(a = .mc_two_batches("uM", "uM", source_2 = "assumed"))), 0L)
+})
+
+
+test_that("the drugs whose unit is assumed everywhere are one line, however the inputs overlap", {
+  by_drug <- function(se, drugs) {
+    se[SummarizedExperiment::rowData(se)$Gnumber %in% drugs, ]
+  }
+  # eight old objects of five drugs each, shifted by one: every combination of inputs is different
+  inputs <- lapply(1:8, function(i) by_drug(se_mc, mc_drugs[((i:(i + 4L)) - 1L) %% 10L + 1L]))
+  names(inputs) <- letters[1:8]
+  issues <- do.call(.unit_issues_of, inputs)
+  expect_identical(issues$severity, "difference")
+  expect_length(issues$detail, 1L)
+  expect_match(issues$detail, "10 drugs", fixed = TRUE)
+  expect_match(issues$detail, "assumed to be uM in every input that has them", fixed = TRUE)
+  expect_match(issues$detail, "inputs: 'a', 'b', 'c', 'd', 'e' and 3 more", fixed = TRUE)
+  expect_match(issues$detail, "set_drug_units()", fixed = TRUE)
+  expect_true(all(vapply(mc_drugs, grepl, logical(1), x = issues$detail, fixed = TRUE)))
+
+  # the line is a count and the first drugs, whatever the number of drugs
+  rows <- function(input, drugs, source = "assumed", unit = "uM") {
+    data.table::data.table(input = input, data_source = letters[[input]], drug = drugs, unit = unit,
+                           unit_source = source, converted_from = NA_character_)
+  }
+  drugs <- sprintf("G%08d", 1:25)
+  out <- .unit_issues(rbind(rows(1L, drugs), rows(2L, drugs[1:10]), rows(3L, drugs[6:25])))
+  expect_identical(NROW(out), 1L)
+  expect_identical(out$severity, "difference")
+  expect_match(out$detail, "25 drugs ('G00000001', 'G00000002'", fixed = TRUE)
+  expect_match(out$detail, "and 15 more)", fixed = TRUE)
+  expect_match(out$detail, "(inputs: 'a', 'b', 'c')", fixed = TRUE)
+  # a drug of one input only is not in the line; a single drug is named as one
+  out <- .unit_issues(rbind(rows(1L, drugs), rows(2L, drugs[[3L]])))
+  expect_match(out$detail, "unit of drug 'G00000003' is assumed to be uM in every input that has it", fixed = TRUE)
+
+  # a drug that some input declares keeps its own line, with the inputs that say what; the drugs
+  # assumed everywhere are the summary
+  mixed <- .unit_issues(rbind(rows(1L, drugs[1:6]), rows(2L, drugs[4:6], "declared"), rows(3L, drugs[1:3])))
+  expect_identical(NROW(mixed), 2L)
+  expect_match(mixed$detail[[1L]], "a = uM (assumed), b = uM (declared)", fixed = TRUE)
+  expect_match(mixed$detail[[2L]], "3 drugs ('G00000001', 'G00000002', 'G00000003')", fixed = TRUE)
+  expect_match(mixed$detail[[2L]], "inputs: 'a', 'c'", fixed = TRUE)
+  # a contradiction is never summarised away
+  clash <- .unit_issues(rbind(rows(1L, drugs[1:3]), rows(2L, drugs[1:3], "declared", "nM")))
+  expect_identical(clash$severity, "contradiction")
+})
+
+
+test_that("a per-input record left by an earlier merge is named, not just called malformed", {
+  .reset_units_warning()
+  nested <- list(a = S4Vectors::metadata(se_declared)$drug_units, b = NULL)
+  se <- se_mc
+  S4Vectors::metadata(se)$drug_units <- nested
+  expect_error(get_drug_units(se), "malformed.*one record per input.*set_drug_units")
+  expect_error(merge_compatibility(list(a = se, b = se_declared)), "input 'a'.*one record per input")
+  expect_error(set_drug_units(se, c(G00002 = "nM")), "one record per input")
+  # removing it, as the message says, gives an object that reads as before
+  S4Vectors::metadata(se)$drug_units <- NULL
+  expect_warning(get_drug_units(se), class = "gDR_units_legacy_assumed")
+  # a record that merely lacks the schema_version is not mistaken for it
+  bad <- se_mc
+  S4Vectors::metadata(bad)$drug_units <- list(units = list(G00002 = list(unit = "uM", source = "declared")))
+  expect_error(get_drug_units(bad), "malformed")
+  expect_false(grepl("one record per input", tryCatch(get_drug_units(bad), error = conditionMessage)))
 })
 
 

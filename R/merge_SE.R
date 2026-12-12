@@ -7,14 +7,23 @@
 #' @param discard_keys Character vector of strings that will be discarded
 #' during creating BumpyMatrix object.
 #' @param allow_mismatch Logical; merge even when the inputs contradict each other,
-#' i.e. the same \code{fit_source} was produced by different fits, or the same drug has
-#' different concentration units (see \code{\link{merge_compatibility}}). A warning then
-#' lists the contradictions.
+#' i.e. the same \code{fit_source} was produced by different fits (see
+#' \code{\link{merge_compatibility}}). A warning then lists the contradictions. It does not
+#' apply to concentration units: a drug that has different units in the experiments of the
+#' inputs always stops the merge.
 #' @param title String specifying the final DataSetDB title. If NULL, auto-generates.
 #' @param description String specifying the final DataSetDB description. If NULL, auto-generates.
 #' @param source_name String specifying the standard DSDB source name. If NULL, auto-detects or uses "merged_analysis".
 #' @param source_id String specifying the unique DSDB source ID. If NULL, uses "merged_dataset".
 #' @keywords SE_operators
+#'
+#' @details
+#' Each experiment is merged with \code{\link{merge_SE}}; a message from it names the
+#' experiment. Before that, the concentration unit of every drug is compared over all the
+#' experiments of all inputs, because \code{convert_mae_assay_to_dt()} binds the experiments
+#' into one table: a drug that has different units in the experiments of the inputs (see
+#' \code{\link{merge_compatibility}}) stops the merge, and the message names the input and the
+#' experiment of each unit.
 #'
 #' @examples
 #' mae1 <- get_synthetic_data("finalMAE_combo_2dose_nonoise.qs2")
@@ -46,6 +55,8 @@ merge_MAE <- function(MAElist,
   checkmate::assert_string(source_name, null.ok = TRUE)
   checkmate::assert_string(source_id, null.ok = TRUE)
 
+  .check_MAE_units(MAElist)
+
   experiments <- unique(unlist(lapply(MAElist, names)))
 
   merged_SE_assays <- lapply(experiments, function(exp_name) {
@@ -53,10 +64,10 @@ merge_MAE <- function(MAElist,
       if (exp_name %in% names(mae)) mae[[exp_name]] else NULL
     })
     exp_list <- exp_list[!vapply(exp_list, is.null, FUN.VALUE = logical(1))]
-    merge_SE(exp_list,
-             additional_col_name = additional_col_name,
-             discard_keys = discard_keys,
-             allow_mismatch = allow_mismatch)
+    .in_experiment(exp_name, merge_SE(exp_list,
+                                      additional_col_name = additional_col_name,
+                                      discard_keys = discard_keys,
+                                      allow_mismatch = allow_mismatch))
   })
   names(merged_SE_assays) <- experiments
 
@@ -157,17 +168,21 @@ merge_MAE <- function(MAElist,
 #' during creating BumpyMatrix object
 #' @param allow_mismatch logical; merge even when the inputs contradict each other,
 #' i.e. the same \code{fit_source} was produced by different fits in different
-#' inputs, or the same drug has different concentration units. A warning then lists the
-#' contradictions. See \code{\link{merge_compatibility}}.
+#' inputs. A warning then lists the contradictions. See \code{\link{merge_compatibility}}.
+#' It does not apply to concentration units: a drug that has different units in the inputs
+#' always stops the merge, because the stacked values would be in two units.
 #' @keywords SE_operators
 #'
 #' @details
 #' The inputs are first compared with \code{\link{merge_compatibility}}; the report
 #' is kept in \code{metadata(se)$merge_report}. Two inputs that give the same drug different
-#' concentration units are not merged: the values are not rescaled, so re-import one of them
-#' with \code{convert_units = "uM"}. The identifiers of the first input are
-#' the identifiers of the result: a column another input names differently (e.g. its
-#' \code{drug} column) is renamed to the first input's before the inputs are stacked.
+#' concentration units are not merged, with or without \code{allow_mismatch}: the values are
+#' not rescaled. If a unit is wrong or only assumed, record the right one with
+#' \code{\link{set_drug_units}}; if the values really are in different units, convert the
+#' concentrations of the input (\code{\link{convert_concentration}}) and import it again.
+#' The identifiers of the first input are the identifiers of the result: a column another input
+#' names differently (e.g. its \code{drug} column) is renamed to the first input's before the
+#' inputs are stacked.
 #' The session identifiers are not changed. The provenance of every input, with its
 #' identifiers, fit parameters and package versions, is kept under
 #' \code{metadata(se)$provenance$sources}, named as in \code{SElist}; an input without
@@ -177,9 +192,7 @@ merge_MAE <- function(MAElist,
 #' inputs: the unit the inputs share, with the source \code{assumed} if any input only assumed
 #' it, otherwise the strongest of \code{declared}, \code{read} and \code{converted} (in this
 #' order); a drug that is in one input keeps its entry; a drug of an input without a record is
-#' \code{uM}, assumed. A drug whose units differ (merged with \code{allow_mismatch = TRUE})
-#' has no entry: it reads as \code{uM}, assumed. The record of each input is kept under
-#' \code{provenance$sources}.
+#' \code{uM}, assumed. The record of each input is kept under \code{provenance$sources}.
 #'
 #' @examples
 #' se1 <- get_synthetic_data("finalMAE_small.qs2")[[1]]
@@ -207,19 +220,7 @@ merge_SE <- function(SElist,
   SElist <- .name_inputs(SElist)
 
   report <- merge_compatibility(SElist)
-  contradictions <- report$issues[report$issues$severity == "contradiction", ]
-  if (NROW(contradictions) > 0L) {
-    msg <- paste0("the inputs contradict each other:\n  ",
-                  paste(contradictions$detail, collapse = "\n  "))
-    if (!allow_mismatch) {
-      stop(msg, "\nmerge anyway with allow_mismatch = TRUE", call. = FALSE)
-    }
-    if ("units" %in% contradictions$topic) {
-      msg <- paste0(msg, "\nthe merged result has no unit for the drugs whose units differ: ",
-                    "they read as uM, assumed")
-    }
-    warning(msg, call. = FALSE)
-  }
+  .stop_on_contradictions(report$issues, allow_mismatch)
 
   # the first input's identifiers name the columns of the result; the session is left alone
   SE_identifiers <- get_SE_identifiers(SElist[[1L]])
@@ -300,16 +301,14 @@ merge_SE <- function(SElist,
 #' @param target_identifiers named list of identifiers that name the columns of the
 #' result; the columns of an input that names them otherwise are renamed. \code{NULL}
 #' takes the identifiers of the first input.
-#' @param allow_mismatch logical; stack the assays even when the same drug has different
-#' concentration units in different inputs. A warning then lists the drugs.
 #' @keywords SE_operators
 #'
 #' @details
 #' \code{merge_assay()} is a second layer behind \code{\link{merge_SE}}, for the callers that
 #' stack the assays themselves: it stops, like \code{merge_SE()}, when the same drug has
-#' different concentration units in different inputs (see \code{\link{merge_compatibility}}),
-#' unless \code{allow_mismatch = TRUE}. It checks the units only: the other contradictions
-#' that \code{merge_SE()} stops on are not checked here.
+#' different concentration units in different inputs (see \code{\link{merge_compatibility}}).
+#' There is no way around it, because the stacked values would be in two units. It checks the
+#' units only: the other contradictions that \code{merge_SE()} stops on are not checked here.
 #'
 #' @return BumpyMatrix or list with data.table + BumpyMatrix
 #'
@@ -328,33 +327,93 @@ merge_assay <- function(SElist,
                         assay_name,
                         additional_col_name = "data_source",
                         discard_keys = NULL,
-                        target_identifiers = NULL,
-                        allow_mismatch = FALSE) {
+                        target_identifiers = NULL) {
 
   checkmate::assert_list(SElist, types = "SummarizedExperiment")
   checkmate::assert_string(assay_name)
   checkmate::assert_string(additional_col_name, null.ok = TRUE)
   checkmate::assert_character(discard_keys, null.ok = TRUE)
   checkmate::assert_list(target_identifiers, types = "character", names = "unique", null.ok = TRUE)
-  checkmate::assert_flag(allow_mismatch)
   SElist <- .name_inputs(SElist)
 
-  contradictions <- .unit_issues(.input_drug_units(SElist))
-  contradictions <- contradictions[contradictions$severity == "contradiction", ]
-  if (NROW(contradictions) > 0L) {
-    msg <- paste0("the inputs contradict each other:\n  ",
-                  paste(contradictions$detail, collapse = "\n  "))
-    if (!allow_mismatch) {
-      stop(msg, "\nmerge anyway with allow_mismatch = TRUE", call. = FALSE)
-    }
-    warning(msg, call. = FALSE)
-  }
+  issues <- .unit_issues(.input_drug_units(SElist))
+  .stop_on_unit_contradictions(issues$detail[issues$severity == "contradiction"])
 
   .merge_assay(SElist, assay_name, additional_col_name, discard_keys, target_identifiers)
 }
 
+# A unit contradiction always stops a merge. allow_mismatch was made for the contradictions that
+# leave the data comparable (the fit recipes); for units the stacked values would be in two units
+# under one label, and no merged record could say which, so there is no way around it.
+#' @keywords internal
+#' @noRd
+.stop_on_unit_contradictions <- function(details) {
+  if (length(details) == 0L) return(invisible(NULL))
+  stop("the inputs contradict each other:\n  ", paste(details, collapse = "\n  "),
+       "\nunits cannot be merged anyway, not even with allow_mismatch = TRUE", call. = FALSE)
+}
+
+# What merge_SE() does with the contradictions of the report: a unit contradiction stops it; the
+# others stop it unless allow_mismatch = TRUE, which merges with a warning.
+#' @keywords internal
+#' @noRd
+.stop_on_contradictions <- function(issues, allow_mismatch) {
+  contradictions <- issues[issues$severity == "contradiction", ]
+  .stop_on_unit_contradictions(contradictions$detail[contradictions$topic == "units"])
+  if (NROW(contradictions) == 0L) return(invisible(NULL))
+  msg <- paste0("the inputs contradict each other:\n  ",
+                paste(contradictions$detail, collapse = "\n  "))
+  if (!allow_mismatch) {
+    stop(msg, "\nmerge anyway with allow_mismatch = TRUE", call. = FALSE)
+  }
+  warning(msg, call. = FALSE)
+}
+
+# The units of the drugs over all the experiments of all the inputs of merge_MAE(), which binds the
+# experiments into one table: a drug that has two units in them is a contradiction, also when the
+# experiments are in one input or in different inputs that do not share an experiment. Each
+# experiment of each input is one input here, named input/experiment in the message.
+#' @keywords internal
+#' @noRd
+.check_MAE_units <- function(MAElist) {
+  MAElist <- .name_inputs(MAElist)
+  ses <- list()
+  labels <- character(0)
+  for (i in seq_along(MAElist)) {
+    experiments <- MultiAssayExperiment::experiments(MAElist[[i]])
+    for (exp_name in names(experiments)) {
+      if (!inherits(experiments[[exp_name]], "SummarizedExperiment")) next
+      ses[[length(ses) + 1L]] <- experiments[[exp_name]]
+      labels <- c(labels, sprintf("%s/%s", names(MAElist)[[i]], exp_name))
+    }
+  }
+  if (length(ses) == 0L) return(invisible(NULL))
+  names(ses) <- labels
+  issues <- .unit_issues(.input_drug_units(ses))
+  .stop_on_unit_contradictions(issues$detail[issues$severity == "contradiction"])
+}
+
+# Evaluate `expr` (a merge of one experiment): an error or a warning of it says which experiment
+# it comes from. The condition is signalled again with its class and call, only the message changes.
+#' @keywords internal
+#' @noRd
+.in_experiment <- function(exp_name, expr) {
+  say <- function(cond) {
+    cond$message <- sprintf("experiment '%s': %s", exp_name, conditionMessage(cond))
+    cond
+  }
+  withCallingHandlers(
+    expr,
+    error = function(e) stop(say(e)),
+    warning = function(w) {
+      warning(say(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+}
+
 # The stacking of one assay, without the check of the units: merge_SE() has made it, with the
-# whole of merge_compatibility(), and applies its allow_mismatch to it.
+# whole of merge_compatibility().
 #' @keywords internal
 #' @noRd
 .merge_assay <- function(SElist,
@@ -518,9 +577,9 @@ merge_metadata <- function(SElist,
 # The concentration unit of each drug of the merged object, from all inputs (see merge_SE()).
 # `list()` when no input has a record: then no input says anything about its units and the
 # merged object does not either (a legacy object stays a legacy object).
-# A drug that is in two or more inputs with different units has no entry. This is reachable
-# with allow_mismatch = TRUE only, and no unit is true for it: the getter reads it as uM,
-# assumed, which the reader of the object is told to check.
+# A drug that has different units in the inputs (or in batches of it) has no single unit, and
+# no record can say one: this stops. merge_SE() and merge_MAE() have stopped before, so it is
+# reached only by a direct call of merge_metadata().
 #' @keywords internal
 #' @noRd
 .merge_drug_units <- function(SElist) {
@@ -533,9 +592,13 @@ merge_metadata <- function(SElist,
   strength <- c("declared", "read", "converted")
   units <- .input_drug_units(SElist)
   merged <- list()
+  differ <- character(0)
   for (u in split(units, factor(units$drug, levels = unique(units$drug)))) {
     drug <- u$drug[[1L]]
-    if (length(unique(u$unit)) > 1L) next
+    if (length(unique(u$unit)) > 1L) {
+      differ <- c(differ, drug)
+      next
+    }
     source <- if (any(u$unit_source == "assumed")) {
       "assumed"
     } else {
@@ -547,6 +610,12 @@ merge_metadata <- function(SElist,
       source = source,
       converted_from = if (identical(source, "converted") && length(from)) from[[1L]]
     )
+  }
+  if (length(differ) > 0L) {
+    stop(sprintf(
+      "the concentration units of the drug%s %s differ between the inputs, so no merged record can give one unit",
+      if (length(differ) > 1L) "s" else "", .format_drugs(differ)
+    ), call. = FALSE)
   }
   list(schema_version = .UNITS_SCHEMA_VERSION, units = merged)
 }

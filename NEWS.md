@@ -1,7 +1,7 @@
 ## gDRutils 1.13.20 - 2026-12-12
-* add a `units` table to `merge_compatibility()`; a drug with different units in two inputs stops `merge_SE()`
-* set the unit record of a merged object per drug in `merge_metadata()`; keep each input's in the provenance
-* add `allow_mismatch` to `merge_assay()`, which stops for different units as a second layer behind `merge_SE()`
+* add a `units` table to `merge_compatibility()`: assumed units are a difference, the print lists each input's units
+* make `merge_SE()`, `merge_MAE()` and `merge_assay()` stop for a drug with two units, also with `allow_mismatch`
+* set the unit record of a merged object per drug; keep each input's in the provenance; stop for a malformed record
 
 ## gDRutils 1.13.19 - 2026-12-11
 * fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
