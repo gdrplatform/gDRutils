@@ -1912,8 +1912,8 @@ test_that("the metrics of the built-in records are the columns that the referenc
 ####
 #
 # The units are decided from the code (gDRcore normalize_SE() and calculate_GR_value() for RV and GR of the
-# end-point types, the design note of the standard time-course assays for RV and GR per time window,
-# the fit of gDRutils for the metrics), and the tests below check
+# end-point types; for the time-course RV and GR per time window, a ratio of readouts and 2^(rate / control
+# rate) - 1, both dimensionless numbers; the fit of gDRutils for the metrics), and the tests below check
 # what gDRutils can check of it: the fit and the golden objects that the gDRcore pipeline wrote.
 
 # the units of the normalizations of a record, by id
