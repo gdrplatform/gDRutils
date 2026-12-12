@@ -76,6 +76,8 @@ midpoint.
 
 \code{ec50} is bounded below at a positive value, because every model here
 evaluates \code{log(dose/ec50)} and is undefined without it.
+\code{gompertz_fit_fn} is the Gompertz on log dose, \code{drc}'s
+\code{W1.4}, so it is the same model as \code{weibull1_fit_fn}.
 
 \code{ll3_fit_fn} and \code{hormesis_fit_fn} fix the lower asymptote at
 zero, so neither suits a GR-normalized response that goes below it: the
