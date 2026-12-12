@@ -103,11 +103,19 @@ test_that("the built-in records declare the live types and a legacy co-dilution"
 
 test_that("the built-in records hold roles, never column names, and agree with the fit profiles", {
   roles <- names(get_default_identifiers())
+  # The rows inside each cell are indexed by the roles of the (first) fit profile, with ONE documented
+  # exception: the time-course record lists the duration as well. The cells of RawTreated, Controls and
+  # LogFoldChange nest the concentration and the duration (the time of each frame), and the nested
+  # identifiers of the pipeline are built from this field; the cells of the assays of the window design
+  # (Normalized, Averaged, Metrics), which the first profile (time-course-standard) reads, nest the
+  # concentration only. No other record may list a role that its profile does not nest.
+  extra_roles <- list("time-course" = "duration")
   for (rec in get_experiment_types()) {
     expect_true(all(rec$nested_roles %in% roles), info = rec$name)
     expect_true(all(rec$fit_profiles %in% names(get_fit_profiles())), info = rec$name)
-    # the rows inside each cell are indexed by the roles of the (first) fit profile
-    expect_identical(rec$nested_roles, get_fit_profile(rec$fit_profiles[[1]])$nested_cols, info = rec$name)
+    expect_identical(rec$nested_roles,
+                     c(get_fit_profile(rec$fit_profiles[[1]])$nested_cols, extra_roles[[rec$name]]),
+                     info = rec$name)
     expect_null(rec$profiles)
     expect_true(all(c("normalization_type", "fit_source", "ReadoutValue") %in% rec$fixed_headers))
     expect_identical(rec$invariant_exceptions, character(0), info = rec$name)
@@ -115,6 +123,28 @@ test_that("the built-in records hold roles, never column names, and agree with t
   }
   # every group of a record is a group of get_experiment_groups()
   expect_true(all(vapply(get_experiment_types(), function(r) r$group, "") %in% names(get_experiment_groups())))
+})
+
+
+test_that("only time-course nests more roles than its first fit profile, and the extra role is the duration", {
+  recs <- get_experiment_types()
+  first_cols <- lapply(recs, function(r) get_fit_profile(r$fit_profiles[[1]])$nested_cols)
+  differs <- vapply(names(recs), function(nm) !identical(recs[[nm]]$nested_roles, first_cols[[nm]]), logical(1))
+  expect_identical(names(recs)[differs], "time-course")
+
+  tc <- recs[["time-course"]]
+  # RawTreated, Controls and LogFoldChange nest the concentration and the duration ...
+  expect_identical(tc$nested_roles, c("concentration", "duration"))
+  # ... the first profile, which reads Averaged (no duration), the concentration only ...
+  expect_identical(first_cols[["time-course"]], "concentration")
+  expect_identical(setdiff(tc$nested_roles, first_cols[["time-course"]]), "duration")
+  # ... and the legacy profile that reads LogFoldChange nests what the record lists
+  expect_identical(tc$nested_roles, get_fit_profile("time-course")$nested_cols)
+  expect_identical(get_fit_profile("time-course")$input_assay, "LogFoldChange")
+  # the description of the record says so
+  expect_match(tc$description, "whose cells nest the concentration and the duration, the two roles of nested_roles",
+               fixed = TRUE)
+  expect_match(tc$description, "nest the concentration only", fixed = TRUE)
 })
 
 

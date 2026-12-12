@@ -21,13 +21,14 @@ objects valid.}
 \item{\code{group}}{The experiment group, see \code{\link{get_experiment_groups}}.}
 \item{\code{description}}{Human-readable description.}
 \item{\code{nested_roles}}{Identifier \emph{roles} (keys of
-\code{names(get_default_identifiers())}) that index the rows inside each cell of the assays
-the standard fit reads (the first fit profile has the same \code{nested_cols}).
+\code{names(get_default_identifiers())}) that index the rows inside each assay cell.
 A role is mapped to a column name by \code{\link{get_env_identifiers}}, so a record
-never holds a column name. For \code{time-course} it is the concentration: the cells of
-\code{RawTreated}, \code{Controls} and \code{LogFoldChange} also nest the duration, the
-time of each frame, which \code{Normalized}, \code{Averaged} and \code{Metrics} do not
-have (they hold one value per time window, named in the column \code{period}).}
+never holds a column name. For a built-in record the roles are the \code{nested_cols} of
+the first fit profile, with one exception: \code{time-course} lists the concentration and
+the duration, the roles of the cells of \code{RawTreated}, \code{Controls} and
+\code{LogFoldChange}, while its first fit profile (\code{time-course-standard}) nests the
+concentration only, because \code{Normalized}, \code{Averaged} and \code{Metrics} hold one
+value per time window (the column \code{period}) and have no duration.}
 \item{\code{layouts}}{\code{NULL}, or \code{attribute}, \code{values} and \code{per}: a
 label that tells apart layouts inside one experiment (for combination, the label of
 \code{\link{get_combo_layout}}).}

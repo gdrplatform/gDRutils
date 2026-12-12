@@ -111,9 +111,10 @@ test_that("the profile time-course-standard reads Averaged and slices on normali
   # slicing_values filter the first slicing column; the window iterates over the values present
   expect_identical(p$slicing_values, c("GR", "RV"))
   # the cells of the standard assays are indexed by the concentration alone, as in single-agent; the
-  # nested_roles of the record are the roles of the assays the fit reads (and are roles of the identifiers)
+  # nested_roles of the record list one more role, the duration, which the cells of RawTreated, Controls and
+  # LogFoldChange nest (and the pipeline reads from the record): the record is the profile plus the duration
   expect_identical(p$nested_cols, "concentration")
-  expect_identical(p$nested_cols, get_experiment_type("time-course")$nested_roles)
+  expect_identical(get_experiment_type("time-course")$nested_roles, c(p$nested_cols, "duration"))
   expect_true(all(p$nested_cols %in% names(get_default_identifiers())))
   expect_false("Duration" %in% p$slicing_cols)
   # the fit configuration of both slicing values exists: none is added for the standard profile

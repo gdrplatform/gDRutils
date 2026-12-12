@@ -15,9 +15,11 @@
 #   group              string; the experiment group (derived list of get_experiment_groups())
 #   description        string
 #   nested_roles       character; identifier ROLES (keys of IDENTIFIERS_LIST) that index the rows
-#                      inside each BumpyMatrix cell of the assays the standard fit reads (the
-#                      nested_cols of the first fit profile); never column names. A time-course
-#                      object also nests the duration in RawTreated, Controls and LogFoldChange
+#                      inside each BumpyMatrix cell; never column names. For a built-in record they
+#                      are the nested_cols of the first fit profile, except for time-course: its
+#                      record lists the concentration and the duration, which RawTreated, Controls
+#                      and LogFoldChange nest, while its first profile (time-course-standard) nests
+#                      the concentration only, as Normalized, Averaged and Metrics have no duration
 #   layouts            NULL or list(attribute, values, per): a property of the rows of one
 #                      experiment (the label of get_combo_layout()), not a second type
 #   assays             list by stage (raw, controls, normalized, averaged, metrics, other)
@@ -614,13 +616,14 @@ get_experiment_types <- function(status = NULL) {
 #'   \item{\code{group}}{The experiment group, see \code{\link{get_experiment_groups}}.}
 #'   \item{\code{description}}{Human-readable description.}
 #'   \item{\code{nested_roles}}{Identifier \emph{roles} (keys of
-#'     \code{names(get_default_identifiers())}) that index the rows inside each cell of the assays
-#'     the standard fit reads (the first fit profile has the same \code{nested_cols}).
+#'     \code{names(get_default_identifiers())}) that index the rows inside each assay cell.
 #'     A role is mapped to a column name by \code{\link{get_env_identifiers}}, so a record
-#'     never holds a column name. For \code{time-course} it is the concentration: the cells of
-#'     \code{RawTreated}, \code{Controls} and \code{LogFoldChange} also nest the duration, the
-#'     time of each frame, which \code{Normalized}, \code{Averaged} and \code{Metrics} do not
-#'     have (they hold one value per time window, named in the column \code{period}).}
+#'     never holds a column name. For a built-in record the roles are the \code{nested_cols} of
+#'     the first fit profile, with one exception: \code{time-course} lists the concentration and
+#'     the duration, the roles of the cells of \code{RawTreated}, \code{Controls} and
+#'     \code{LogFoldChange}, while its first fit profile (\code{time-course-standard}) nests the
+#'     concentration only, because \code{Normalized}, \code{Averaged} and \code{Metrics} hold one
+#'     value per time window (the column \code{period}) and have no duration.}
 #'   \item{\code{layouts}}{\code{NULL}, or \code{attribute}, \code{values} and \code{per}: a
 #'     label that tells apart layouts inside one experiment (for combination, the label of
 #'     \code{\link{get_combo_layout}}).}
