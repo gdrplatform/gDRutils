@@ -15,7 +15,12 @@ context("legacy objects and concentration units")
 
 .legacy_record <- function(se) S4Vectors::metadata(se)[["drug_units"]]
 
-.legacy_drugs <- function(se) unique(as.character(SummarizedExperiment::rowData(se)$Gnumber))
+# The drugs of the object, read from the column that the identifiers of the object name for the drug.
+.legacy_drugs <- function(se) {
+  rd <- SummarizedExperiment::rowData(se)
+  drug_col <- intersect(get_SE_identifiers(se, "drug"), colnames(rd))[[1L]]
+  unique(as.character(rd[[drug_col]]))
+}
 
 # A record for every drug of the object, the units alternating between nM and uM.
 .legacy_declare <- function(se, units = c("nM", "uM")) {
@@ -58,6 +63,12 @@ test_that("a drug of a legacy object that is named but absent is an error, not a
   expect_error(suppressWarnings(get_drug_units(se, "G99999")), "not in the object")
 })
 
+# This test describes the merge as it is today: merge_compatibility() does not look at concentration
+# units yet. It will need updating together with the unit rule of merge_SE() and merge_compatibility()
+# (pull request 241): two legacy objects (both assumed uM) are then reported as a 'difference' in the
+# units table. The contradiction count below stays 0 and merge_SE() still does not stop, but the
+# report gains that row. Whichever of the two pull requests is merged second adapts this test and
+# completes and unskips the placeholder after it.
 test_that("merge of legacy with legacy does not stop", {
   se <- .legacy_se()
   other <- .legacy_se("finalMAE_small_no_noise")
@@ -69,10 +80,10 @@ test_that("merge of legacy with legacy does not stop", {
   expect_null(.legacy_record(merged))
 })
 
-test_that("merge of legacy with legacy is reported as a difference once merge handles units (U3)", {
-  skip(paste("U3 (units in merge_SE and merge_compatibility) is not merged yet: complete and unskip this test",
-             "with U3. It must show that two legacy objects (both assumed uM) give a 'difference', never a",
-             "'contradiction', and that merge_SE does not stop"))
+test_that("merge of legacy with legacy is reported as a difference once merge handles units", {
+  skip(paste("the unit rule of merge_SE() and merge_compatibility() (pull request 241) is not merged yet:",
+             "complete and unskip this test together with it. It must show that two legacy objects",
+             "(both assumed uM) give a 'difference', never a 'contradiction', and that merge_SE() does not stop"))
   se <- .legacy_se()
   other <- .legacy_se("finalMAE_small_no_noise")
   report <- merge_compatibility(list(a = se, b = other))
@@ -189,11 +200,18 @@ test_that("the record survives [ subsetting of rows and columns", {
   expect_null(.legacy_record(legacy[1:3, ]))
 })
 
-# Measured by Arek (GDR-3995): rbind() and cbind() of SummarizedExperiments concatenate the
-# metadata lists, so the result holds one 'drug_units' entry per input (two copies) and
-# metadata(x)$drug_units, which is what the getter reads, gives the FIRST. These tests document
-# it: a record of the second input that differs is silently ignored.
-test_that("rbind of SummarizedExperiments gives two copies of the record and the first wins", {
+# KNOWN LIMITATION, documented here and not endorsed: rbind() and cbind() of SummarizedExperiments
+# concatenate the metadata lists, so the result holds one 'drug_units' entry per input (two copies),
+# and metadata(x)$drug_units, which is what the getter reads, gives the FIRST. A record of the
+# second input that differs is silently lost: its drugs read as the unit of the first input, or as
+# an assumed uM when the first input does not list them. These tests pin that behaviour only so that
+# it stays visible; they are expected to change, not to be kept, when the limitation is lifted.
+# gDR's own way of combining experiments, merge_SE(), is the place where differing units are
+# handled: the unit rule of pull request 241 stops a merge that gives a drug two units. Calling
+# rbind() or cbind() on the S4 objects directly does not go through that rule, so these two tests
+# stay as they are until a guard for that route (for example a warning in get_drug_units() when the
+# metadata holds more than one 'drug_units' entry) is added.
+test_that("KNOWN LIMITATION: rbind of SummarizedExperiments keeps two records, the first wins silently", {
   .reset_units_warning()
   se <- .legacy_se()
   top <- .legacy_declare(se[1:3, ], units = "nM")
@@ -215,7 +233,7 @@ test_that("rbind of SummarizedExperiments gives two copies of the record and the
   }
 })
 
-test_that("cbind of SummarizedExperiments gives two copies of the record and the first wins", {
+test_that("KNOWN LIMITATION: cbind of SummarizedExperiments keeps two records, the first wins silently", {
   .reset_units_warning()
   se <- .legacy_se()
   left <- .legacy_declare(se[, 1:2], units = "nM")
