@@ -32,11 +32,13 @@ single-row data.frame.  Receives data already filtered to one
 
 \item{slicing_cols}{character vector of column name(s) used to split each
 BumpyMatrix cell into sub-experiments.  \code{NULL} uses the profile
-default.}
+default.  With several columns, each combination of their values is one
+slice (see Details).}
 
-\item{slicing_values}{character vector of values to iterate over in
-\code{slicing_cols}.  \code{NULL} iterates all unique values found in
-each cell.}
+\item{slicing_values}{character vector of values to iterate over in the
+\emph{first} of \code{slicing_cols}.  \code{NULL} iterates all unique
+values found in each cell.  The other slicing columns always iterate over
+the values present in the data.}
 
 \item{input_assay}{name of the source BumpyMatrix assay.  \code{NULL} uses
 the profile default.}
@@ -87,6 +89,21 @@ The experiment type is declared via \code{data_type}, which resolves a
 built-in slicing profile (default \code{slicing_cols}, \code{slicing_values},
 and \code{input_assay}).  Any profile field can be overridden with the
 corresponding argument.
+
+\subsection{Slicing on several columns}{
+Each (row x column) cell is split into slices and \code{fit_fn} is called once
+per slice.  \code{slicing_values} selects the values of the first column of
+\code{slicing_cols} (all values found when \code{NULL}).  Every other
+slicing column present in the cell iterates over the values it holds within
+that subset, \code{NA} included, so a time-course cell that nests several
+\code{Duration}s (and \code{period}s) gives one fit per
+(\code{normalization_type}, \code{Duration}, \code{period}).  Slicing
+columns the data lack drop out, and the value of each slicing column is
+written to the output rows unless \code{fit_fn} returns that column itself.
+With one slicing column the behaviour is that of earlier versions.
+Earlier versions sliced on the first column only and silently pooled the
+data of the other columns into one fit.
+}
 
 An optional \code{summary_fn} may be provided.  It is called once per
 (row x column) cell and receives all rows that \code{fit_fn} produced for

@@ -69,8 +69,13 @@ validate_se_assay_name <- function(se, name) {
 #' \code{Metrics} table among its required assays (single-agent) also requires the columns
 #' \code{normalization_type} and \code{fit_source} (its \code{fixed_headers}) in it. A record
 #' with \code{partner_drug_allowed = FALSE} (single-agent, or a registered type that does not
-#' say otherwise) must not carry a partner drug in its rows. The checks of the built-in types
-#' are those that \code{validate_SE()} has always made.
+#' say otherwise) must not carry a partner drug in its rows.
+#'
+#' For the built-in types these are the checks that \code{validate_SE()} made before, with one
+#' difference. \code{data_type = "single-agent"} applies the single-agent record whether or not
+#' the deprecated flag \code{expect_single_agent} is given, so a single-agent SE needs
+#' \code{Metrics} (with \code{normalization_type} and \code{fit_source}) and must carry no
+#' partner drug. Earlier versions applied these checks only when the flag was \code{TRUE}.
 #'
 #' Without \code{data_type} the SE is checked as an end-point experiment: it needs the
 #' assays \code{Normalized} and \code{Averaged} and the metadata, and no other check is made.
@@ -79,7 +84,9 @@ validate_se_assay_name <- function(se, name) {
 #' produced by the gDR pipeline
 #' @param expect_single_agent Deprecated: use \code{data_type = "single-agent"}. A logical;
 #' if \code{TRUE} the rules of the single-agent record (see \code{\link{get_experiment_type}})
-#' apply on top of those of \code{data_type}, or alone when \code{data_type} is \code{NULL}.
+#' apply on top of those of \code{data_type}, or alone when \code{data_type} is \code{NULL}, and
+#' the call warns. \code{FALSE}, the default, adds nothing and does not warn; it does not switch
+#' off the single-agent record that \code{data_type = "single-agent"} applies.
 #' @param data_type string or \code{NULL}; the experiment type of \code{se}, one of
 #' \code{\link{get_supported_experiments}()}: a built-in type or a type registered in the
 #' session. It selects the record whose required assays and metadata the SE must carry. For
@@ -106,10 +113,14 @@ validate_SE <- function(se,
   checkmate::assert_class(se, "SummarizedExperiment")
   checkmate::assert_flag(expect_single_agent)
   checkmate::assert_choice(data_type, get_supported_experiments(), null.ok = TRUE)
-  if (!missing(expect_single_agent)) {
+  # Only TRUE asks for something (FALSE is the default and adds nothing), so only TRUE warns:
+  # a caller that computes the flag from the type, and passes FALSE for the other types, is not
+  # told to change those calls.
+  if (expect_single_agent) {
     .Deprecated(
       msg = paste("The argument 'expect_single_agent' of validate_SE() is deprecated:",
-                  "use data_type = \"single-agent\"; the record of the type holds the rules."),
+                  "use data_type = \"single-agent\" instead of expect_single_agent = TRUE;",
+                  "the record of the type holds the rules."),
       package = "gDRutils"
     )
   }

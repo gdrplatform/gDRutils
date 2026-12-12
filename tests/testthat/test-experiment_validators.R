@@ -283,12 +283,11 @@ test_that("the record that the SE carries governs a registered type", {
   })
 })
 
-test_that("expect_single_agent is deprecated and means the single-agent record", {
+test_that("expect_single_agent = TRUE is deprecated and means the single-agent record", {
   se_sa <- get_synthetic_data("finalMAE_small")[["single-agent"]]
   se_combo <- get_synthetic_data("finalMAE_combo_matrix_small")[["combination"]]
 
   expect_warning(validate_SE(se_sa, expect_single_agent = TRUE), "'expect_single_agent'.*deprecated")
-  expect_warning(validate_SE(se_sa, expect_single_agent = FALSE), "deprecated")
   # the same verdict as the record, with and without a data_type
   expect_null(suppressWarnings(validate_SE(se_sa, expect_single_agent = TRUE)))
   expect_error(suppressWarnings(validate_SE(with_assay_removed(se_sa, "Metrics"), expect_single_agent = TRUE)),
@@ -303,6 +302,42 @@ test_that("expect_single_agent is deprecated and means the single-agent record",
   expect_no_warning(validate_SE(se_sa))
   expect_no_warning(validate_SE(se_sa, data_type = "single-agent"))
   expect_no_warning(validate_MAE(get_synthetic_data("finalMAE_small")))
+})
+
+# Only TRUE asks for something, so only TRUE warns. FALSE is the default; a caller that computes the
+# flag from the experiment name passes it for every type that is not single-agent.
+test_that("expect_single_agent warns when it is TRUE and not when it is FALSE", {
+  se_sa <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  se_combo <- get_synthetic_data("finalMAE_combo_matrix_small")[["combination"]]
+
+  expect_no_warning(validate_SE(se_sa, expect_single_agent = FALSE))
+  expect_no_warning(validate_SE(se_combo, expect_single_agent = FALSE, data_type = "combination"))
+  expect_no_warning(validate_SE(se_sa, expect_single_agent = FALSE, data_type = "single-agent"))
+  expect_warning(validate_SE(se_sa, expect_single_agent = TRUE, data_type = "single-agent"), "deprecated")
+
+  # the flag computed from the experiment name: one warning, for the single-agent experiment only
+  experiments <- list("single-agent" = se_sa, "combination" = se_combo)
+  for (nm in names(experiments)) {
+    is_sa <- identical(nm, "single-agent")
+    if (is_sa) {
+      expect_warning(validate_SE(experiments[[nm]], expect_single_agent = is_sa), "deprecated")
+    } else {
+      expect_no_warning(validate_SE(experiments[[nm]], expect_single_agent = is_sa))
+    }
+  }
+
+  # FALSE adds nothing and takes nothing away: data_type = "single-agent" applies the single-agent
+  # record with the flag absent or FALSE, and the verdict is the same as with TRUE
+  se_no_metrics <- with_assay_removed(se_sa, "Metrics")
+  expect_error(validate_SE(se_no_metrics, data_type = "single-agent"), "'Metrics'")
+  expect_no_warning(expect_error(
+    validate_SE(se_no_metrics, expect_single_agent = FALSE, data_type = "single-agent"), "'Metrics'"
+  ))
+  expect_error(suppressWarnings(validate_SE(se_no_metrics, expect_single_agent = TRUE, data_type = "single-agent")),
+               "'Metrics'")
+  # the end-point rules without a data_type are unchanged: Metrics is not asked for
+  expect_null(validate_SE(se_no_metrics))
+  expect_no_warning(validate_SE(se_no_metrics, expect_single_agent = FALSE))
 })
 
 test_that("an SE of one type is not valid as another", {

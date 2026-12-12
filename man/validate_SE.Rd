@@ -12,7 +12,9 @@ produced by the gDR pipeline}
 
 \item{expect_single_agent}{Deprecated: use \code{data_type = "single-agent"}. A logical;
 if \code{TRUE} the rules of the single-agent record (see \code{\link{get_experiment_type}})
-apply on top of those of \code{data_type}, or alone when \code{data_type} is \code{NULL}.}
+apply on top of those of \code{data_type}, or alone when \code{data_type} is \code{NULL}, and
+the call warns. \code{FALSE}, the default, adds nothing and does not warn; it does not switch
+off the single-agent record that \code{data_type = "single-agent"} applies.}
 
 \item{data_type}{string or \code{NULL}; the experiment type of \code{se}, one of
 \code{\link{get_supported_experiments}()}: a built-in type or a type registered in the
@@ -45,8 +47,13 @@ names the missing assay. The same record sets two content checks. A record that 
 \code{Metrics} table among its required assays (single-agent) also requires the columns
 \code{normalization_type} and \code{fit_source} (its \code{fixed_headers}) in it. A record
 with \code{partner_drug_allowed = FALSE} (single-agent, or a registered type that does not
-say otherwise) must not carry a partner drug in its rows. The checks of the built-in types
-are those that \code{validate_SE()} has always made.
+say otherwise) must not carry a partner drug in its rows.
+
+For the built-in types these are the checks that \code{validate_SE()} made before, with one
+difference. \code{data_type = "single-agent"} applies the single-agent record whether or not
+the deprecated flag \code{expect_single_agent} is given, so a single-agent SE needs
+\code{Metrics} (with \code{normalization_type} and \code{fit_source}) and must carry no
+partner drug. Earlier versions applied these checks only when the flag was \code{TRUE}.
 
 Without \code{data_type} the SE is checked as an end-point experiment: it needs the
 assays \code{Normalized} and \code{Averaged} and the metadata, and no other check is made.

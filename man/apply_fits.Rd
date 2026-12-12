@@ -27,9 +27,13 @@ list of named lists for the shared pre-computation pattern).}
 \item{data_type}{one of \code{"single-agent"}, \code{"co-dilution"},
 \code{"combination"}, \code{"time-course"}.}
 
-\item{slicing_cols}{character vector; \code{NULL} uses profile default.}
+\item{slicing_cols}{character vector; \code{NULL} uses profile default.
+With several columns each combination of their values is one slice, as in
+\code{\link{apply_fit}}.}
 
-\item{slicing_values}{character vector; \code{NULL} uses profile default.}
+\item{slicing_values}{character vector of values of the first slicing
+column; \code{NULL} uses profile default.  The other slicing columns
+iterate over the values present in the data.}
 
 \item{input_assay}{string; \code{NULL} uses profile default.}
 
@@ -81,6 +85,14 @@ Names of \code{fit_fns} become the output assay names:
     fit_source = "synergy"
   )
 }
+}
+
+\subsection{Slicing on several columns}{
+The functions are called once per slice of each cell.  \code{slicing_values}
+selects the values of the first column of \code{slicing_cols}; every other
+slicing column present iterates over the values found in the data,
+\code{NA} included.  See \code{\link{apply_fit}}.  Earlier versions sliced
+on the first column only and silently pooled the other columns.
 }
 
 \subsection{Shared pre-computation (advanced)}{
