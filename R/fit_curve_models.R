@@ -48,10 +48,13 @@
     note = "4-parameter Weibull type 2, asymmetric"
   ),
   gompertz = list(
-    fct = "G.4",
+    # G.4 is the Gompertz on linear dose, whose inflection on log-spaced doses
+    # lies at or below zero, which the ec50 > 0 bound below refuses.
+    fct = "W1.4",
     names = c("h", "x_inf", "x_0", "ec50"),
     fit_type = "DRC4pGompertz",
-    note = "4-parameter Gompertz, asymmetric"
+    note = paste("4-parameter Gompertz on log dose (drc W1.4, the same model",
+                 "as weibull1), asymmetric")
   ),
   hormesis = list(
     # BC.4 fixes the lower asymptote, so it takes four names and has no
@@ -230,6 +233,8 @@
 #'
 #' \code{ec50} is bounded below at a positive value, because every model here
 #' evaluates \code{log(dose/ec50)} and is undefined without it.
+#' \code{gompertz_fit_fn} is the Gompertz on log dose, \code{drc}'s
+#' \code{W1.4}, so it is the same model as \code{weibull1_fit_fn}.
 #'
 #' \code{ll3_fit_fn} and \code{hormesis_fit_fn} fix the lower asymptote at
 #' zero, so neither suits a GR-normalized response that goes below it: the

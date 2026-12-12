@@ -34,6 +34,20 @@ test_that("a well-behaved sigmoid fits, and ec50 lands near the truth", {
 })
 
 
+test_that("the Gompertz is fitted on log dose, as the Weibull type 1", {
+  # Fitted on linear dose (drc G.4) the inflection of a log-spaced curve lies
+  # at or below zero, the ec50 bound pinned it there, and the fit was refused.
+  out <- gompertz_fit_fn(.curve_dt(12))
+  expect_true(out$converged)
+  expect_true(is.finite(out$r2) && out$r2 > 0.95)
+  expect_gt(out$ec50, 0)
+
+  w1 <- weibull1_fit_fn(.curve_dt(12))
+  pars <- c("h", "x_inf", "x_0", "ec50")
+  expect_equal(unlist(out[pars]), unlist(w1[pars]), tolerance = 1e-6)
+})
+
+
 test_that("too few concentrations is a result, not an error", {
   # A model with k free parameters cannot be identified from fewer than k
   # points, and drc will return something anyway. Refusing is the point.
