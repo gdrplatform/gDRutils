@@ -1,12 +1,15 @@
-## gDRutils 1.13.22 - 2026-12-12
+## gDRutils 1.13.23 - 2026-12-12
 * document that `validate_mae_with_schema()` always returns the list of verdicts, and remove its unreachable TRUE branch
 * add tests that `validate_MAE()` and the MAE schema give one verdict on the golden objects and a registered type
 * add tests that read `$mae` and the entry of each experiment from the result for valid, invalid and malformed input
 
-## gDRutils 1.13.20 - 2026-12-12
+## gDRutils 1.13.21 - 2026-12-12
 * use the registry for the required assays of `validate_SE()` and `validate_MAE()`; the error names the missing assay
 * deprecate `expect_single_agent = TRUE`; `validate_SE(data_type = "single-agent")` now needs Metrics, no partner drug
 * fix the raw assay name of `get_assay_names()`, built from the registry, to `RawTreated` (was `rawTreated`)
+
+## gDRutils 1.13.20 - 2026-12-12
+* add tests that pin how objects without a concentration-unit record (the golden objects) are read
 
 ## gDRutils 1.13.19 - 2026-12-11
 * fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
