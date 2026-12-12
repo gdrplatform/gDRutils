@@ -438,6 +438,11 @@ set_drug_units <- function(se, units, source = "declared", converted_from = NULL
     stop("the 'drug_units' record of the object is malformed: it is not a list", call. = FALSE)
   }
   version <- record[["schema_version"]]
+  if (is.null(version) && .is_per_input_record(record)) {
+    stop("the 'drug_units' record of the object is malformed: it holds one record per input, as merge_SE() ",
+         "of gDRutils 1.13.16 to 1.13.19 left it, and gives no single unit for a drug; remove it with ",
+         "metadata(se)$drug_units <- NULL and record the units with set_drug_units()", call. = FALSE)
+  }
   if (!(is.numeric(version) && length(version) == 1L && !is.na(version) && version >= 1L &&
         version == round(version))) {
     stop("the 'drug_units' record of the object is malformed: 'schema_version' must be a positive whole number",
@@ -484,6 +489,17 @@ set_drug_units <- function(se, units, source = "declared", converted_from = NULL
     )
   })
   out
+}
+
+# A record as merge_SE() of gDRutils 1.13.16 to 1.13.19 left it: the records of the inputs side by
+# side, named by input, each with its own schema_version (an input without a record is NULL).
+#' @keywords internal
+#' @noRd
+.is_per_input_record <- function(record) {
+  if (length(record) == 0L || is.null(names(record))) return(FALSE)
+  nested <- vapply(record, function(x) is.list(x) && !is.null(x[["schema_version"]]), logical(1))
+  empty <- vapply(record, is.null, logical(1))
+  any(nested) && all(nested | empty)
 }
 
 # Validate the arguments of set_drug_units(); one row per drug with the columns drug, unit,
