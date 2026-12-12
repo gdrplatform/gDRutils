@@ -1,0 +1,713 @@
+{
+  "schema_version": 1,
+  "experiment_types": {
+    "single-agent": {
+      "name": "single-agent",
+      "key": "sa",
+      "status": "live",
+      "group": "single-agent",
+      "description": "One drug per treatment; dose-response curve over one concentration series",
+      "nested_roles": [
+        "concentration"
+      ],
+      "layouts": null,
+      "assays": {
+        "raw": [
+          "RawTreated"
+        ],
+        "controls": [
+          "Controls"
+        ],
+        "normalized": [
+          "Normalized"
+        ],
+        "averaged": [
+          "Averaged"
+        ],
+        "metrics": [
+          "Metrics"
+        ],
+        "other": []
+      },
+      "required_assays": [
+        "Normalized",
+        "Averaged",
+        "Metrics"
+      ],
+      "required_metadata": [
+        "experiment_metadata",
+        "Keys"
+      ],
+      "partner_drug_allowed": false,
+      "fit_profiles": [
+        "single-agent"
+      ],
+      "profiles": null,
+      "normalizations": [
+        {
+          "id": "RV",
+          "label": "Relative Viability",
+          "description": "Corrected readout of the treated wells divided by the untreated readout of the control wells; 1 means no change from untreated cells",
+          "requires": [],
+          "direction": "lower_is_stronger",
+          "unit": "dimensionless"
+        },
+        {
+          "id": "GR",
+          "label": "GR value",
+          "description": "Growth-rate corrected response. Computed from the day 0 readouts when every well has one, otherwise back-calculated from the reference division time of the cell line and the treatment duration (the data listed in requires); NA when neither is available or the division time is longer than 1.5 times the duration",
+          "requires": [
+            "cellline_ref_div_time",
+            "duration"
+          ],
+          "direction": "lower_is_stronger",
+          "unit": "dimensionless"
+        }
+      ],
+      "metrics": [
+        {
+          "name": "x_mean",
+          "label": "Mean response of the fitted curve over the observed concentrations",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_AOC",
+          "label": "Area over the curve (1 minus x_mean)",
+          "better": "higher",
+          "normalizations": []
+        },
+        {
+          "name": "x_AOC_range",
+          "label": "Area over the curve over a fixed concentration range",
+          "better": "higher",
+          "normalizations": []
+        },
+        {
+          "name": "xc50",
+          "label": "Concentration at the response threshold (xc50)",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_max",
+          "label": "Response at the highest concentrations",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "ec50",
+          "label": "Concentration at the midpoint of the fitted curve (ec50)",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_inf",
+          "label": "Response of the fitted curve at infinite concentration",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_0",
+          "label": "Response of the fitted curve at zero concentration",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "h",
+          "label": "Hill coefficient of the fitted curve",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "r2",
+          "label": "Coefficient of determination of the fit",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "p_value",
+          "label": "p-value of the fit against a flat line",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "rss",
+          "label": "Residual sum of squares of the fit",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "maxlog10Concentration",
+          "label": "log10 of the highest concentration",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "N_conc",
+          "label": "Number of distinct concentrations",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "x_sd_avg",
+          "label": "Mean standard deviation of the replicate responses",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "fit_type",
+          "label": "Kind of fit that produced the row",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "fit_message",
+          "label": "Message of the solver when the fit failed",
+          "better": "none",
+          "normalizations": []
+        }
+      ],
+      "report": true,
+      "fixed_headers": [
+        "normalization_type",
+        "fit_source",
+        "ReadoutValue"
+      ],
+      "invariant_exceptions": [],
+      "steps": null
+    },
+    "combination": {
+      "name": "combination",
+      "key": "combo",
+      "status": "live",
+      "group": "combination",
+      "description": "Two drugs per treatment; response over a concentration grid, co-treatment or dose-ratio series",
+      "nested_roles": [
+        "concentration",
+        "concentration2"
+      ],
+      "layouts": {
+        "attribute": "combo_layout",
+        "values": [
+          "matrix",
+          "cotreatment",
+          "codilution"
+        ],
+        "per": "drug pair and cell line"
+      },
+      "assays": {
+        "raw": [
+          "RawTreated"
+        ],
+        "controls": [
+          "Controls"
+        ],
+        "normalized": [
+          "Normalized"
+        ],
+        "averaged": [
+          "Averaged"
+        ],
+        "metrics": [
+          "Metrics"
+        ],
+        "other": [
+          "excess",
+          "scores",
+          "isobolograms",
+          "all_iso_points"
+        ]
+      },
+      "required_assays": [
+        "Normalized",
+        "Averaged"
+      ],
+      "required_metadata": [
+        "experiment_metadata",
+        "Keys"
+      ],
+      "partner_drug_allowed": true,
+      "fit_profiles": [
+        "combination"
+      ],
+      "profiles": null,
+      "normalizations": [
+        {
+          "id": "RV",
+          "label": "Relative Viability",
+          "description": "Corrected readout of the treated wells divided by the untreated readout of the control wells; 1 means no change from untreated cells",
+          "requires": [],
+          "direction": "lower_is_stronger",
+          "unit": "dimensionless"
+        },
+        {
+          "id": "GR",
+          "label": "GR value",
+          "description": "Growth-rate corrected response. Computed from the day 0 readouts when every well has one, otherwise back-calculated from the reference division time of the cell line and the treatment duration (the data listed in requires); NA when neither is available or the division time is longer than 1.5 times the duration",
+          "requires": [
+            "cellline_ref_div_time",
+            "duration"
+          ],
+          "direction": "lower_is_stronger",
+          "unit": "dimensionless"
+        }
+      ],
+      "metrics": [
+        {
+          "name": "x_mean",
+          "label": "Mean response of the fitted curve over the observed concentrations",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_AOC",
+          "label": "Area over the curve (1 minus x_mean)",
+          "better": "higher",
+          "normalizations": []
+        },
+        {
+          "name": "x_AOC_range",
+          "label": "Area over the curve over a fixed concentration range",
+          "better": "higher",
+          "normalizations": []
+        },
+        {
+          "name": "xc50",
+          "label": "Concentration at the response threshold (xc50)",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_max",
+          "label": "Response at the highest concentrations",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "ec50",
+          "label": "Concentration at the midpoint of the fitted curve (ec50)",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_inf",
+          "label": "Response of the fitted curve at infinite concentration",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_0",
+          "label": "Response of the fitted curve at zero concentration",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "h",
+          "label": "Hill coefficient of the fitted curve",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "r2",
+          "label": "Coefficient of determination of the fit",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "p_value",
+          "label": "p-value of the fit against a flat line",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "rss",
+          "label": "Residual sum of squares of the fit",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "maxlog10Concentration",
+          "label": "log10 of the highest concentration",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "N_conc",
+          "label": "Number of distinct concentrations",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "x_sd_avg",
+          "label": "Mean standard deviation of the replicate responses",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "fit_type",
+          "label": "Kind of fit that produced the row",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "fit_message",
+          "label": "Message of the solver when the fit failed",
+          "better": "none",
+          "normalizations": []
+        }
+      ],
+      "report": true,
+      "fixed_headers": [
+        "normalization_type",
+        "fit_source",
+        "ReadoutValue",
+        "combo_layout"
+      ],
+      "invariant_exceptions": [],
+      "steps": null
+    },
+    "co-dilution": {
+      "name": "co-dilution",
+      "key": "cd",
+      "status": "legacy",
+      "group": "single-agent",
+      "description": "Legacy: keeps old objects and the golden objects valid; becomes the layout codilution inside combination",
+      "nested_roles": [
+        "concentration"
+      ],
+      "layouts": null,
+      "assays": {
+        "raw": [
+          "RawTreated"
+        ],
+        "controls": [
+          "Controls"
+        ],
+        "normalized": [
+          "Normalized"
+        ],
+        "averaged": [
+          "Averaged"
+        ],
+        "metrics": [
+          "Metrics"
+        ],
+        "other": []
+      },
+      "required_assays": [
+        "Normalized",
+        "Averaged"
+      ],
+      "required_metadata": [
+        "experiment_metadata",
+        "Keys"
+      ],
+      "partner_drug_allowed": true,
+      "fit_profiles": [
+        "co-dilution"
+      ],
+      "profiles": null,
+      "normalizations": [
+        {
+          "id": "RV",
+          "label": "Relative Viability",
+          "description": "Corrected readout of the treated wells divided by the untreated readout of the control wells; 1 means no change from untreated cells",
+          "requires": [],
+          "direction": "lower_is_stronger",
+          "unit": "dimensionless"
+        },
+        {
+          "id": "GR",
+          "label": "GR value",
+          "description": "Growth-rate corrected response. Computed from the day 0 readouts when every well has one, otherwise back-calculated from the reference division time of the cell line and the treatment duration (the data listed in requires); NA when neither is available or the division time is longer than 1.5 times the duration",
+          "requires": [
+            "cellline_ref_div_time",
+            "duration"
+          ],
+          "direction": "lower_is_stronger",
+          "unit": "dimensionless"
+        }
+      ],
+      "metrics": [
+        {
+          "name": "x_mean",
+          "label": "Mean response of the fitted curve over the observed concentrations",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_AOC",
+          "label": "Area over the curve (1 minus x_mean)",
+          "better": "higher",
+          "normalizations": []
+        },
+        {
+          "name": "x_AOC_range",
+          "label": "Area over the curve over a fixed concentration range",
+          "better": "higher",
+          "normalizations": []
+        },
+        {
+          "name": "xc50",
+          "label": "Concentration at the response threshold (xc50)",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_max",
+          "label": "Response at the highest concentrations",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "ec50",
+          "label": "Concentration at the midpoint of the fitted curve (ec50)",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_inf",
+          "label": "Response of the fitted curve at infinite concentration",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_0",
+          "label": "Response of the fitted curve at zero concentration",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "h",
+          "label": "Hill coefficient of the fitted curve",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "r2",
+          "label": "Coefficient of determination of the fit",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "p_value",
+          "label": "p-value of the fit against a flat line",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "rss",
+          "label": "Residual sum of squares of the fit",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "maxlog10Concentration",
+          "label": "log10 of the highest concentration",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "N_conc",
+          "label": "Number of distinct concentrations",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "x_sd_avg",
+          "label": "Mean standard deviation of the replicate responses",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "fit_type",
+          "label": "Kind of fit that produced the row",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "fit_message",
+          "label": "Message of the solver when the fit failed",
+          "better": "none",
+          "normalizations": []
+        }
+      ],
+      "report": false,
+      "fixed_headers": [
+        "normalization_type",
+        "fit_source",
+        "ReadoutValue"
+      ],
+      "invariant_exceptions": [],
+      "steps": null
+    },
+    "time-course": {
+      "name": "time-course",
+      "key": "time-course",
+      "status": "live",
+      "group": "time-course",
+      "description": "Live-cell imaging; cell counts over time. An intentional exception to one invariant of the other records (see invariant_exceptions): the fit profile time-course-metrics reads the assay GrowthRates, which is not declared, because it lives in the separate SE built by fit_SE.timecourse(), outside the MultiAssayExperiment until the time-course data enter it. The pipeline stops at LogFoldChange, so the assays and the required assays are RawTreated, Controls and LogFoldChange (the assays validate_SE() demands of a time-course SE); there is no Normalized or Averaged assay",
+      "nested_roles": [
+        "concentration",
+        "duration"
+      ],
+      "layouts": null,
+      "assays": {
+        "raw": [
+          "RawTreated"
+        ],
+        "controls": [
+          "Controls"
+        ],
+        "normalized": [
+          "LogFoldChange"
+        ],
+        "averaged": [],
+        "metrics": [],
+        "other": []
+      },
+      "required_assays": [
+        "RawTreated",
+        "Controls",
+        "LogFoldChange"
+      ],
+      "required_metadata": [
+        "experiment_metadata",
+        "Keys"
+      ],
+      "partner_drug_allowed": true,
+      "fit_profiles": [
+        "time-course",
+        "time-course-metrics"
+      ],
+      "profiles": null,
+      "normalizations": [
+        {
+          "id": "NGR",
+          "label": "Normalized growth rate",
+          "description": "Growth rate of the treated wells in a time window (doublings per day, the slope of LogFoldChange against Duration) divided by the mean growth rate of the control wells of a reference period; the raw rate for a period mapped to None; NA when the control rate is not positive. No unit is declared: the value is a ratio (1 means the control rate) except for a period mapped to None, where it is a rate in doublings per day",
+          "requires": [
+            "duration"
+          ],
+          "direction": "lower_is_stronger",
+          "unit": ""
+        }
+      ],
+      "metrics": [
+        {
+          "name": "x_mean",
+          "label": "Mean response of the fitted curve over the observed concentrations",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_AOC",
+          "label": "Area over the curve (1 minus x_mean)",
+          "better": "higher",
+          "normalizations": []
+        },
+        {
+          "name": "x_AOC_range",
+          "label": "Area over the curve over a fixed concentration range",
+          "better": "higher",
+          "normalizations": []
+        },
+        {
+          "name": "xc50",
+          "label": "Concentration at the response threshold (xc50)",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_max",
+          "label": "Response at the highest concentrations",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "ec50",
+          "label": "Concentration at the midpoint of the fitted curve (ec50)",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_inf",
+          "label": "Response of the fitted curve at infinite concentration",
+          "better": "lower",
+          "normalizations": []
+        },
+        {
+          "name": "x_0",
+          "label": "Response of the fitted curve at zero concentration",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "h",
+          "label": "Hill coefficient of the fitted curve",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "r2",
+          "label": "Coefficient of determination of the fit",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "p_value",
+          "label": "p-value of the fit against a flat line",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "rss",
+          "label": "Residual sum of squares of the fit",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "maxlog10Concentration",
+          "label": "log10 of the highest concentration",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "N_conc",
+          "label": "Number of distinct concentrations",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "x_sd_avg",
+          "label": "Mean standard deviation of the replicate responses",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "fit_type",
+          "label": "Kind of fit that produced the row",
+          "better": "none",
+          "normalizations": []
+        },
+        {
+          "name": "fit_message",
+          "label": "Message of the solver when the fit failed",
+          "better": "none",
+          "normalizations": []
+        }
+      ],
+      "report": false,
+      "fixed_headers": [
+        "normalization_type",
+        "fit_source",
+        "ReadoutValue"
+      ],
+      "invariant_exceptions": [
+        "fit_profile_input_assays_declared"
+      ],
+      "steps": null
+    }
+  }
+}

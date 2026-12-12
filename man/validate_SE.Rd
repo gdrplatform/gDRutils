@@ -4,7 +4,7 @@
 \alias{validate_SE}
 \title{Validate SummarizedExperiment object}
 \usage{
-validate_SE(se, expect_single_agent = FALSE)
+validate_SE(se, expect_single_agent = FALSE, data_type = NULL)
 }
 \arguments{
 \item{se}{SummarizedExperiment object
@@ -12,6 +12,12 @@ produced by the gDR pipeline}
 
 \item{expect_single_agent}{a logical indicating if the function
 should check whether the SummarizedExperiment is single-agent data}
+
+\item{data_type}{string or \code{NULL}; the experiment type of \code{se}, one of
+\code{\link{get_supported_experiments}()}. It sets the assays the SE must carry:
+time-course data stops at \code{LogFoldChange}, so a time-course SE needs
+\code{RawTreated}, \code{Controls} and \code{LogFoldChange}; every other type, and
+\code{NULL}, needs \code{Normalized} and \code{Averaged}.}
 }
 \value{
 \code{NULL} invisibly if the SummarizedExperiment is valid.
