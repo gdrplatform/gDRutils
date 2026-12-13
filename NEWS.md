@@ -1,5 +1,8 @@
-## gDRutils 1.13.20 - 2026-12-11
+## gDRutils 1.13.21 - 2026-12-13
 * fix `merge_SE()` leaving name columns empty when one input's identifiers share a column, as in PharmacoSet imports
+
+## gDRutils 1.13.20 - 2026-12-12
+* add tests that pin how objects without a concentration-unit record (the golden objects) are read
 
 ## gDRutils 1.13.19 - 2026-12-11
 * fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
