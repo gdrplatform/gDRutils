@@ -206,25 +206,31 @@ test_that(".to_target_identifiers copies a column shared by several identifiers 
   std <- list(cellline = "clid", cellline_name = "CellLineName", drug = "Gnumber", drug_name = "DrugName")
   shared <- list(cellline = "Clid", cellline_name = "Clid", drug = "DrugName", drug_name = "DrugName")
 
-  # the shared column is renamed to one target and copied to the others, in any key order
-  for (own in list(shared, rev(shared))) {
-    dt <- data.table::data.table(Clid = c("A", "B"), DrugName = c("d1", "d2"), x = 1:2)
-    out <- .to_target_identifiers(dt, own, std)
-    expect_setequal(names(out), c("clid", "CellLineName", "Gnumber", "DrugName", "x"))
-    expect_identical(out$clid, c("A", "B"))
-    expect_identical(out$CellLineName, c("A", "B"))
-    expect_identical(out$Gnumber, c("d1", "d2"))
-    expect_identical(out$DrugName, c("d1", "d2"))
+  # the shared column is renamed to one target and copied to the others
+  dt <- data.table::data.table(Clid = c("A", "B"), DrugName = c("d1", "d2"), x = 1:2)
+  out <- .to_target_identifiers(dt, shared, std)
+  expect_setequal(names(out), c("clid", "CellLineName", "Gnumber", "DrugName", "x"))
+  expect_identical(out$clid, c("A", "B"))
+  expect_identical(out$CellLineName, c("A", "B"))
+  expect_identical(out$Gnumber, c("d1", "d2"))
+  expect_identical(out$DrugName, c("d1", "d2"))
+
+  # the other way round: two columns onto one target name, the first identifier in the
+  # target's order wins whatever the input's order, and no column is overwritten or lost
+  for (own in list(std, rev(std))) {
+    dt <- data.table::data.table(clid = "C1", CellLineName = "A", Gnumber = "G1", DrugName = "d1")
+    out <- .to_target_identifiers(dt, own, shared)
+    expect_setequal(names(out), c("Clid", "CellLineName", "Gnumber", "DrugName"))
+    expect_identical(out$Clid, "C1")
+    expect_identical(out$CellLineName, "A")
+    expect_identical(out$DrugName, "d1")
   }
 
-  # the other way round: two columns onto one target name, the first identifier wins
-  # and no column is overwritten or lost
-  dt <- data.table::data.table(clid = "C1", CellLineName = "A", Gnumber = "G1", DrugName = "d1")
+  # an identifier whose column is not in the table is skipped, the next one is used
+  dt <- data.table::data.table(CellLineName = "A", Gnumber = "G1", DrugName = "d1")
   out <- .to_target_identifiers(dt, std, shared)
-  expect_setequal(names(out), c("Clid", "CellLineName", "Gnumber", "DrugName"))
-  expect_identical(out$Clid, "C1")
-  expect_identical(out$CellLineName, "A")
-  expect_identical(out$DrugName, "d1")
+  expect_setequal(names(out), c("Clid", "Gnumber", "DrugName"))
+  expect_identical(out$Clid, "A")
 
   # one-to-one renames are unchanged and an existing column is never overwritten
   dt <- data.table::data.table(DrugID = "G1", Gnumber = "other", clid = "C1")
@@ -248,10 +254,16 @@ test_that("merge_SE fills the name columns from an input whose identifiers share
   expect_setequal(dt$CellLineName, SummarizedExperiment::colData(se_mc)$CellLineName)
   expect_setequal(dt$DrugName, SummarizedExperiment::rowData(se_mc)$DrugName)
 
+  # the first input names the result: with the PSet-like input first, the ids and names
+  # share its columns, and the columns it has not got stay empty for its rows
   merged_pset_first <- merge_SE(list(pset = pset, ref = se_mc))
   dt <- convert_se_assay_to_dt(merged_pset_first, "Averaged")
   for (col in c("Clid", "DrugName")) {
     expect_false(any(is.na(dt[[col]])), info = col)
+  }
+  for (col in c("CellLineName", "Gnumber")) {
+    expect_true(all(is.na(dt[[col]][dt$data_source == "pset"])), info = col)
+    expect_false(any(is.na(dt[[col]][dt$data_source == "ref"])), info = col)
   }
 })
 
