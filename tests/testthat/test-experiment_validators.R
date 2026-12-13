@@ -348,3 +348,142 @@ test_that("an SE of one type is not valid as another", {
   # the legacy type keeps old objects valid with the end-point assays
   expect_null(validate_MAE(one_experiment_mae("co-dilution", se_sa)))
 })
+
+
+# The verdict of validate_MAE() (does it stop?) and the verdict of the MAE-level schema.
+# Scope: validate_MAE() judges the MAE (names of the experiments, assays of each SE), which is what
+# the "mae" entry of validate_mae_with_schema() judges. The "experiment:<type>" entries of that
+# function judge more: the SE schema (se.json) also requires the metadata title, description and
+# sources, which the golden SEs do not carry and validate_MAE() never required: the test of the
+# whole verdict below completes them with that metadata first.
+mae_verdict_by_validator <- function(mae) {
+  tryCatch({
+    validate_MAE(mae)
+    TRUE
+  }, error = function(e) FALSE)
+}
+mae_verdict_by_schema <- function(mae) {
+  isTRUE(validate_mae_with_schema(mae)[["mae"]])
+}
+
+test_that("validate_MAE() and the MAE-level schema give the same verdict on the golden objects", {
+  for (nm in c("finalMAE_small", "finalMAE_combo_matrix_small")) {
+    mae <- get_synthetic_data(nm)
+    expect_true(mae_verdict_by_validator(mae), info = nm)
+    expect_true(mae_verdict_by_schema(mae), info = nm)
+  }
+  # the same for every built-in name: the schema file and the registry list the same names. The
+  # content of the single-agent SE is judged by validate_MAE() against the record of the name (a
+  # time-course SE holds other assays), so the question here is whether the NAME is accepted.
+  se <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  name_refused_by_validator <- function(mae) {
+    msg <- tryCatch({
+      validate_MAE(mae)
+      ""
+    }, error = function(e) conditionMessage(e))
+    grepl("subset", msg, fixed = TRUE)
+  }
+  for (nm in get_supported_experiments()) {
+    mae <- one_experiment_mae(nm, se)
+    expect_false(name_refused_by_validator(mae), info = nm)
+    expect_true(mae_verdict_by_schema(mae), info = nm)
+  }
+  # and on a name nobody knows
+  mae <- one_experiment_mae("bogus", se)
+  expect_true(name_refused_by_validator(mae))
+  expect_false(mae_verdict_by_validator(mae))
+  expect_false(mae_verdict_by_schema(mae))
+})
+
+# The golden SEs predate the metadata that se.json requires. Completed with it, the whole verdict of
+# validate_mae_with_schema() (the MAE and every experiment) is the one of validate_MAE().
+with_schema_metadata <- function(mae) {
+  ses <- lapply(MultiAssayExperiment::experiments(mae), function(se) {
+    set_SE_experiment_metadata(se, list(
+      title = "golden", description = "golden", experimentalist = "golden",
+      sources = list(list(name = "golden", id = "IDS-12345"))
+    ))
+  })
+  MultiAssayExperiment::MultiAssayExperiment(experiments = MultiAssayExperiment::ExperimentList(ses))
+}
+
+test_that("validate_MAE() and the whole schema give the same verdict on the golden objects", {
+  for (nm in c("finalMAE_small", "finalMAE_combo_matrix_small")) {
+    mae <- with_schema_metadata(get_synthetic_data(nm))
+    expect_true(mae_verdict_by_validator(mae), info = nm)
+    # every entry is TRUE: the MAE and every experiment, not only the "mae" entry
+    expect_true(all(vapply(validate_mae_with_schema(mae), isTRUE, logical(1))), info = nm)
+    # without the metadata the experiment entries refuse it: the schema asks more than validate_MAE()
+    res <- validate_mae_with_schema(get_synthetic_data(nm))
+    expect_true(res[["mae"]], info = nm)
+    expect_false(all(vapply(res[grepl("^experiment:", names(res))], isTRUE, logical(1))), info = nm)
+  }
+})
+
+# What the callers read from the result: res$mae and the entry of each experiment, on a valid object
+# as well as on an invalid one. A bare TRUE for a valid object would fail both accessors.
+test_that("validate_mae_with_schema() returns the list of verdicts whatever the verdict is", {
+  verdicts <- function(res) vapply(res, isTRUE, logical(1))
+  for (nm in c("finalMAE_small", "finalMAE_combo_matrix_small")) {
+    golden <- get_synthetic_data(nm)
+    entries <- c("mae", paste0("experiment:", names(golden)))
+
+    # valid: the MAE level and every experiment
+    res <- validate_mae_with_schema(with_schema_metadata(golden))
+    expect_type(res, "list")
+    expect_identical(names(res), entries)
+    expect_true(isTRUE(res$mae), info = nm)
+    for (entry in entries[-1]) {
+      expect_true(isTRUE(res[[entry]]), info = paste(nm, entry))
+    }
+    expect_true(all(verdicts(res)), info = nm)
+
+    # invalid at the SE level: the golden SEs lack the metadata that se.json requires
+    res <- validate_mae_with_schema(golden)
+    expect_type(res, "list")
+    expect_identical(names(res), entries)
+    expect_true(isTRUE(res$mae), info = nm)
+    expect_false(any(verdicts(res)[-1]), info = nm)
+  }
+
+  valid <- with_schema_metadata(get_synthetic_data("finalMAE_small"))
+
+  # invalid at the MAE level only: a name that is not an experiment type
+  res <- validate_mae_with_schema(one_experiment_mae("bogus", valid[["single-agent"]]))
+  expect_identical(names(res), c("mae", "experiment:bogus"))
+  expect_false(isTRUE(res$mae))
+  expect_true(isTRUE(res[["experiment:bogus"]]))
+
+  # invalid in one experiment of two: only that entry is FALSE
+  combo <- with_schema_metadata(get_synthetic_data("finalMAE_combo_matrix_small"))
+  md <- S4Vectors::metadata(combo[["single-agent"]])
+  md$experiment_metadata <- NULL
+  S4Vectors::metadata(combo[["single-agent"]]) <- md
+  res <- validate_mae_with_schema(combo)
+  expect_identical(
+    verdicts(res),
+    c(mae = TRUE, `experiment:combination` = TRUE, `experiment:single-agent` = FALSE)
+  )
+
+  # not a MAE, or a schema that cannot be read: an error, not a verdict
+  expect_error(validate_mae_with_schema(list()), "MultiAssayExperiment")
+  expect_error(validate_mae_with_schema(valid, schema = c(se = "no_such_se.json", mae = "mae.json")))
+})
+
+test_that("validate_MAE() and the MAE-level schema give the same verdict on a registered type", {
+  se <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  mae <- one_experiment_mae("biochemical", se)
+  expect_false(mae_verdict_by_validator(mae))
+  expect_false(mae_verdict_by_schema(mae))
+  with_toy_types({
+    register_toy_type()
+    expect_true(mae_verdict_by_validator(mae))
+    expect_true(mae_verdict_by_schema(mae))
+    # an unregistered name is still refused by both
+    other <- one_experiment_mae("other_toy", se)
+    expect_false(mae_verdict_by_validator(other))
+    expect_false(mae_verdict_by_schema(other))
+  })
+  expect_false(mae_verdict_by_validator(mae))
+  expect_false(mae_verdict_by_schema(mae))
+})

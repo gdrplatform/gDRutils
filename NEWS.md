@@ -1,3 +1,8 @@
+## gDRutils 1.13.23 - 2026-12-12
+* document that `validate_mae_with_schema()` always returns the list of verdicts, and remove its unreachable TRUE branch
+* add tests that `validate_MAE()` and the MAE schema give one verdict on the golden objects and a registered type
+* add tests that read `$mae` and the entry of each experiment from the result for valid, invalid and malformed input
+
 ## gDRutils 1.13.21 - 2026-12-12
 * use the registry for the required assays of `validate_SE()` and `validate_MAE()`; the error names the missing assay
 * deprecate `expect_single_agent = TRUE`; `validate_SE(data_type = "single-agent")` now needs Metrics, no partner drug
