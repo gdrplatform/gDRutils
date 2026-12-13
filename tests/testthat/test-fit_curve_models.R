@@ -48,6 +48,21 @@ test_that("the Gompertz is fitted on log dose, as the Weibull type 1", {
 })
 
 
+test_that("the Gompertz recovers the parameters of a Gompertz on log dose", {
+  truth <- c(h = 1.5, x_inf = 0.05, x_0 = 1, ec50 = 0.8)
+  conc <- 10^seq(-3, 2, length.out = 12)
+  dt <- data.frame(
+    Concentration = conc,
+    x = truth[["x_inf"]] + (truth[["x_0"]] - truth[["x_inf"]]) *
+      exp(-exp(truth[["h"]] * (log(conc) - log(truth[["ec50"]]))))
+  )
+  out <- gompertz_fit_fn(dt)
+  expect_true(out$converged)
+  expect_lt(max(abs(unlist(out[names(truth)]) - truth)), 1e-3)
+  expect_identical(attr(gompertz_fit_fn, "fit_fn_info")$model, "W1.4")
+})
+
+
 test_that("too few concentrations is a result, not an error", {
   # A model with k free parameters cannot be identified from fewer than k
   # points, and drc will return something anyway. Refusing is the point.
