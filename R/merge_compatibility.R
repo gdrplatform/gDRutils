@@ -307,9 +307,11 @@ print.merge_compatibility <- function(x, ...) {
 # One column behind several target names (e.g. cellline and cellline_name both "Clid")
 # is renamed to one of them and copied to the others, and kept when one of them is its
 # own name. Several columns behind one target name: the first identifier in the
-# target's order wins, the others keep their names.
+# target's order wins, the others keep their names. The target's order decides ties,
+# and chains of renames (a to b, b to c) are not followed.
 #' @keywords internal
 .to_target_identifiers <- function(dt, own, target) {
+  dt <- data.table::setalloccol(dt)
   keys <- setdiff(intersect(names(target), names(own)), "data_source")
   from <- to <- character(0)
   for (k in keys) {
