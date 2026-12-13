@@ -14,11 +14,15 @@
 #' with hard-coded priors. They are now thin wrappers over
 #' \code{\link{fit_drug_response_metrics}}, the single gDR Hill fit, whose priors and
 #' bounds come from \code{inst/extdata/fit_profiles.json} and whose optimiser is a
-#' parameter (\code{\link{solver_drc}} by default). As before, responses at duplicated
-#' concentrations are capped at \code{x_0 + cap} and averaged, with a warning, before
-#' the fit. They are deprecated and will be
-#' defunct in the next release: call \code{fit_drug_response_metrics(avg_dt, x_0 = )}
-#' once per normalization type instead.
+#' parameter (\code{\link{solver_drc}} by default). Responses at duplicated
+#' concentrations are capped at \code{x_0 + cap} (\code{1 + cap} when \code{x_0} is
+#' \code{NA}) and averaged, with a warning, before the fit. The old \code{logisticFit()}
+#' did the same; the old \code{fit_curves()} stopped with an error on replicated rows.
+#' Two things differ from the old \code{logisticFit()}: \code{x_sd_avg} is the mean of
+#' \code{x_std} over the averaged concentrations, and rows at concentration 0 are dropped
+#' by the fit. The wrappers are deprecated and will be defunct in the next release:
+#' call \code{fit_drug_response_metrics(avg_dt, x_0 = )} once per normalization type
+#' instead.
 #'
 #' @param df_ \code{data.table} or \code{DFrame} with the concentrations in
 #'   \code{series_identifiers}, the responses in \code{x}, optionally their standard

@@ -1,5 +1,5 @@
 ## gDRutils 1.13.21 - 2026-12-13
-* restore the warning and averaging of duplicated concentrations in the deprecated `logisticFit()` and `fit_curves()`
+* handle duplicated concentrations in the deprecated `logisticFit()` and `fit_curves()` by averaging them with a warning
 
 ## gDRutils 1.13.20 - 2026-12-12
 * add tests that pin how objects without a concentration-unit record (the golden objects) are read
