@@ -1,5 +1,5 @@
 ## gDRutils 1.13.21 - 2026-12-13
-* fix `merge_SE()` leaving name columns empty when one input's identifiers share a column, as in PharmacoSet imports
+* fix `merge_SE()` leaving name columns empty for a later input whose identifiers share a column, as in PSet imports
 
 ## gDRutils 1.13.20 - 2026-12-12
 * add tests that pin how objects without a concentration-unit record (the golden objects) are read
