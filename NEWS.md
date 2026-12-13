@@ -1,5 +1,6 @@
 ## gDRutils 1.13.21 - 2026-12-13
 * fix `gompertz_fit_fn()` refusing clean curves: fit the Gompertz on log dose (drc W1.4) instead of linear dose
+* change `gompertz_fit_fn()` to equal `weibull1_fit_fn()`; refit Gompertz assays made with 1.11.25 to 1.13.20
 
 ## gDRutils 1.13.20 - 2026-12-12
 * add tests that pin how objects without a concentration-unit record (the golden objects) are read
