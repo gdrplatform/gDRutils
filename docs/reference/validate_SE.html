@@ -21,7 +21,7 @@ correctness of metadata names.
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.20</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,16 +71,21 @@ produced by the gDR pipeline</p></dd>
 
 
 <dt id="arg-expect-single-agent">expect_single_agent<a class="anchor" aria-label="anchor" href="#arg-expect-single-agent"></a></dt>
-<dd><p>a logical indicating if the function
-should check whether the SummarizedExperiment is single-agent data</p></dd>
+<dd><p>Deprecated: use <code>data_type = "single-agent"</code>. A logical;
+if <code>TRUE</code> the rules of the single-agent record (see <code><a href="get_experiment_type.html">get_experiment_type</a></code>)
+apply on top of those of <code>data_type</code>, or alone when <code>data_type</code> is <code>NULL</code>, and
+the call warns. <code>FALSE</code>, the default, adds nothing and does not warn; it does not switch
+off the single-agent record that <code>data_type = "single-agent"</code> applies.</p></dd>
 
 
 <dt id="arg-data-type">data_type<a class="anchor" aria-label="anchor" href="#arg-data-type"></a></dt>
 <dd><p>string or <code>NULL</code>; the experiment type of <code>se</code>, one of
-<code><a href="get_supported_experiments.html">get_supported_experiments()</a></code>. It sets the assays the SE must carry:
-time-course data stops at <code>LogFoldChange</code>, so a time-course SE needs
-<code>RawTreated</code>, <code>Controls</code> and <code>LogFoldChange</code>; every other type, and
-<code>NULL</code>, needs <code>Normalized</code> and <code>Averaged</code>.</p></dd>
+<code><a href="get_supported_experiments.html">get_supported_experiments()</a></code>: a built-in type or a type registered in the
+session. It selects the record whose required assays and metadata the SE must carry. For
+instance a time-course SE needs <code>RawTreated</code>, <code>Controls</code> and
+<code>LogFoldChange</code>, a single-agent SE needs <code>Normalized</code>, <code>Averaged</code> and
+<code>Metrics</code>. For a type registered in the session, the record that <code>se</code> carries
+governs when it has one (see <code><a href="register_experiment_type.html">register_experiment_type</a></code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -88,12 +93,32 @@ time-course data stops at <code>LogFoldChange</code>, so a time-course SE needs
     <p><code>NULL</code> invisibly if the SummarizedExperiment is valid.
 Throws an error if the SummarizedExperiment is not valid.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The assays and the metadata an SE must carry are those that the record of its experiment
+type requires (<code>required_assays</code> and <code>required_metadata</code> in
+<code><a href="get_experiment_type.html">get_experiment_type</a></code>), so a type registered with
+<code><a href="register_experiment_type.html">register_experiment_type</a></code> is validated against what it declares, and the error
+names the missing assay. The same record sets two content checks. A record that has a
+<code>Metrics</code> table among its required assays (single-agent) also requires the columns
+<code>normalization_type</code> and <code>fit_source</code> (its <code>fixed_headers</code>) in it. A record
+with <code>partner_drug_allowed = FALSE</code> (single-agent, or a registered type that does not
+say otherwise) must not carry a partner drug in its rows.</p>
+<p>For the built-in types these are the checks that <code>validate_SE()</code> made before, with one
+difference. <code>data_type = "single-agent"</code> applies the single-agent record whether or not
+the deprecated flag <code>expect_single_agent</code> is given, so a single-agent SE needs
+<code>Metrics</code> (with <code>normalization_type</code> and <code>fit_source</code>) and must carry no
+partner drug. Earlier versions applied these checks only when the flag was <code>TRUE</code>.</p>
+<p>Without <code>data_type</code> the SE is checked as an end-point experiment: it needs the
+assays <code>Normalized</code> and <code>Averaged</code> and the metadata, and no other check is made.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">mae</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_synthetic_data.html">get_synthetic_data</a></span><span class="op">(</span><span class="st">"finalMAE_small.qs2"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">se</span> <span class="op">&lt;-</span> <span class="va">mae</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu">validate_SE</span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">validate_SE</span><span class="op">(</span><span class="va">se</span>, data_type <span class="op">=</span> <span class="st">"single-agent"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -23,7 +23,7 @@ correctness of metadata names.
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.20</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,6 +77,17 @@ produced by the gDR pipeline</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>NULL</code> invisibly if the MultiAssayExperiment is valid.
 Throws an error if the MultiAssayExperiment is not valid.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The experiments of <code>mae</code> must be named after types of the experiment-type
+registry (<code><a href="get_supported_experiments.html">get_supported_experiments()</a></code>): the built-in ones and the types
+registered in the session with <code><a href="register_experiment_type.html">register_experiment_type</a></code>. A registered type is
+accepted exactly as a built-in one is, against the assays its record requires; in a session
+that has not registered it, an experiment of that name is refused. Because
+<code>validate_MAE()</code> accepts every type of the registry (the time-course type too, since it
+is built in), it says that the data are well formed, not that an application can handle them:
+an application decides that with its own list of supported types.</p>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>

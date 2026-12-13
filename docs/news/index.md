@@ -1,5 +1,19 @@
 # Changelog
 
+## gDRutils 1.13.21 - 2026-12-12
+
+- use the registry for the required assays of
+  [`validate_SE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md)
+  and
+  [`validate_MAE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_MAE.md);
+  the error names the missing assay
+- deprecate `expect_single_agent = TRUE`;
+  `validate_SE(data_type = "single-agent")` now needs Metrics, no
+  partner drug
+- fix the raw assay name of
+  [`get_assay_names()`](https://gdrplatform.github.io/gDRstyle/reference/get_assay_names.md),
+  built from the registry, to `RawTreated` (was `rawTreated`)
+
 ## gDRutils 1.13.20 - 2026-12-12
 
 - add tests that pin how objects without a concentration-unit record

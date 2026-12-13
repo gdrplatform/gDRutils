@@ -33,7 +33,7 @@ Arkadiusz Gładki <arkadiusz.gladki@contractors.roche.com>
 ``` r
 get_assay_names()
 #>            raw        control     normalized       averaged        metrics 
-#>   "rawTreated"     "Controls"   "Normalized"     "Averaged"      "Metrics" 
+#>   "RawTreated"     "Controls"   "Normalized"     "Averaged"      "Metrics" 
 #>         excess         scores   isobolograms 
 #>       "excess"       "scores" "isobolograms" 
 ```

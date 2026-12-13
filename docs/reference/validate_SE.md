@@ -27,22 +27,58 @@ validate_SE(se, expect_single_agent = FALSE, data_type = NULL)
 
 - expect_single_agent:
 
-  a logical indicating if the function should check whether the
-  SummarizedExperiment is single-agent data
+  Deprecated: use `data_type = "single-agent"`. A logical; if `TRUE` the
+  rules of the single-agent record (see
+  [`get_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_type.md))
+  apply on top of those of `data_type`, or alone when `data_type` is
+  `NULL`, and the call warns. `FALSE`, the default, adds nothing and
+  does not warn; it does not switch off the single-agent record that
+  `data_type = "single-agent"` applies.
 
 - data_type:
 
   string or `NULL`; the experiment type of `se`, one of
-  [`get_supported_experiments()`](https://gdrplatform.github.io/gDRstyle/reference/get_supported_experiments.md).
-  It sets the assays the SE must carry: time-course data stops at
-  `LogFoldChange`, so a time-course SE needs `RawTreated`, `Controls`
-  and `LogFoldChange`; every other type, and `NULL`, needs `Normalized`
-  and `Averaged`.
+  [`get_supported_experiments()`](https://gdrplatform.github.io/gDRstyle/reference/get_supported_experiments.md):
+  a built-in type or a type registered in the session. It selects the
+  record whose required assays and metadata the SE must carry. For
+  instance a time-course SE needs `RawTreated`, `Controls` and
+  `LogFoldChange`, a single-agent SE needs `Normalized`, `Averaged` and
+  `Metrics`. For a type registered in the session, the record that `se`
+  carries governs when it has one (see
+  [`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md)).
 
 ## Value
 
 `NULL` invisibly if the SummarizedExperiment is valid. Throws an error
 if the SummarizedExperiment is not valid.
+
+## Details
+
+The assays and the metadata an SE must carry are those that the record
+of its experiment type requires (`required_assays` and
+`required_metadata` in
+[`get_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_type.md)),
+so a type registered with
+[`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md)
+is validated against what it declares, and the error names the missing
+assay. The same record sets two content checks. A record that has a
+`Metrics` table among its required assays (single-agent) also requires
+the columns `normalization_type` and `fit_source` (its `fixed_headers`)
+in it. A record with `partner_drug_allowed = FALSE` (single-agent, or a
+registered type that does not say otherwise) must not carry a partner
+drug in its rows.
+
+For the built-in types these are the checks that `validate_SE()` made
+before, with one difference. `data_type = "single-agent"` applies the
+single-agent record whether or not the deprecated flag
+`expect_single_agent` is given, so a single-agent SE needs `Metrics`
+(with `normalization_type` and `fit_source`) and must carry no partner
+drug. Earlier versions applied these checks only when the flag was
+`TRUE`.
+
+Without `data_type` the SE is checked as an end-point experiment: it
+needs the assays `Normalized` and `Averaged` and the metadata, and no
+other check is made.
 
 ## Examples
 
@@ -50,4 +86,5 @@ if the SummarizedExperiment is not valid.
 mae <- get_synthetic_data("finalMAE_small.qs2")
 se <- mae[[1]]
 validate_SE(se)
+validate_SE(se, data_type = "single-agent")
 ```

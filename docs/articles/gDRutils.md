@@ -466,8 +466,8 @@ validate_SE(se)
 ``` r
 assay(se, "Normalized") <- NULL
 validate_SE(se)
-#> Error in `validate_SE()`:
-#> ! Assertion on 'exp_assay_names' failed: Must be a subset of {'RawTreated','Controls','Averaged','Metrics','excess','isobolograms','all_iso_points','scores'}, but has additional elements {'Normalized'}.
+#> Error:
+#> ! The SE lacks the assay(s) 'Normalized' that an SE without a data_type requires. Its assays: 'RawTreated', 'Controls', 'Averaged', 'Metrics', 'excess', 'isobolograms', 'all_iso_points', 'scores'
 ```
 
 There is also a group of functions to validate data used in the gDR
@@ -529,8 +529,9 @@ data.table.
 
 The function `get_assay_names` is the primary solution for obtaining
 prettified versions of the assay names. It wraps the
-`get_env_assay_names` function which depends on ASSAY_INFO_TBL,
-(gDRutils) internal data.table.
+`get_env_assay_names` function, which reads a table that gDRutils builds
+from the records of the experiment-type registry, so that the names are
+those the pipeline writes.
 
 There are some functions that wrap the `get_assay_names` function for
 combo data:
@@ -570,7 +571,7 @@ sessionInfo()
 #>  [5] Seqinfo_1.5.0               IRanges_2.49.0             
 #>  [7] S4Vectors_0.53.1            BiocGenerics_0.61.1        
 #>  [9] generics_0.1.4              MatrixGenerics_1.27.0      
-#> [11] matrixStats_1.5.0           gDRutils_1.13.20           
+#> [11] matrixStats_1.5.0           gDRutils_1.13.21           
 #> [13] BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):

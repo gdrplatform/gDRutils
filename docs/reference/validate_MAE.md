@@ -32,6 +32,21 @@ validate_MAE(mae)
 `NULL` invisibly if the MultiAssayExperiment is valid. Throws an error
 if the MultiAssayExperiment is not valid.
 
+## Details
+
+The experiments of `mae` must be named after types of the
+experiment-type registry
+([`get_supported_experiments()`](https://gdrplatform.github.io/gDRstyle/reference/get_supported_experiments.md)):
+the built-in ones and the types registered in the session with
+[`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md).
+A registered type is accepted exactly as a built-in one is, against the
+assays its record requires; in a session that has not registered it, an
+experiment of that name is refused. Because `validate_MAE()` accepts
+every type of the registry (the time-course type too, since it is built
+in), it says that the data are well formed, not that an application can
+handle them: an application decides that with its own list of supported
+types.
+
 ## Author
 
 Bartosz Czech <czech.bartosz@external.gene.com>
