@@ -1,5 +1,18 @@
 # Changelog
 
+## gDRutils 1.13.23 - 2026-12-12
+
+- document that
+  [`validate_mae_with_schema()`](https://gdrplatform.github.io/gDRstyle/reference/validate_mae_with_schema.md)
+  always returns the list of verdicts, and remove its unreachable TRUE
+  branch
+- add tests that
+  [`validate_MAE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_MAE.md)
+  and the MAE schema give one verdict on the golden objects and a
+  registered type
+- add tests that read `$mae` and the entry of each experiment from the
+  result for valid, invalid and malformed input
+
 ## gDRutils 1.13.21 - 2026-12-12
 
 - use the registry for the required assays of

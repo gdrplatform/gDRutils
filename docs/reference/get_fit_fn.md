@@ -36,7 +36,7 @@ get_fit_fn("fit_drug_response_metrics")
 #>         pcutoff = pcutoff, n_point_cutoff = n_point_cutoff, force_fit = force_fit, 
 #>         cap = cap, solver = solver, solver_control = solver_control)
 #> }
-#> <bytecode: 0x6285c5613b50>
+#> <bytecode: 0x647b2dfb3150>
 #> <environment: namespace:gDRutils>
 #> attr(,"fit_fn_info")
 #> attr(,"fit_fn_info")$model
