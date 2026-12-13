@@ -1,5 +1,8 @@
-## gDRutils 1.13.20 - 2026-12-11
+## gDRutils 1.13.21 - 2026-12-13
 * fix averaging of replicates that differ in `fit_id` or `fit_message`; they follow the best-r2 row like `fit_type`
+
+## gDRutils 1.13.20 - 2026-12-12
+* add tests that pin how objects without a concentration-unit record (the golden objects) are read
 
 ## gDRutils 1.13.19 - 2026-12-11
 * fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
