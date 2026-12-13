@@ -135,15 +135,16 @@ logisticFit <- function(concs,
 
 # The old logisticFit() capped the responses at x_0 + cap, then averaged the responses
 # at duplicated concentrations with a warning. fit_drug_response_metrics() takes one row
-# per concentration, so the deprecated wrappers still do this before calling it.
+# per concentration, so the deprecated wrappers do this before calling it.
 #' @keywords internal
 .average_dup_concs <- function(avg, x_0, cap) {
+  checkmate::assert_number(cap, lower = 0)
   conc_id <- get_env_identifiers("concentration")
-  if (anyDuplicated(avg[[conc_id]]) == 0L) {
+  conc <- avg[[conc_id]]
+  if (anyDuplicated(conc[!is.na(conc)]) == 0L) {
     return(avg)
   }
-  warning("duplicates were found, averaging values")
-  checkmate::assert_number(cap, lower = 0)
+  warning("duplicates were found, averaging values", call. = FALSE)
   if (is.na(x_0)) {
     limit <- 1 + cap
   } else {
@@ -151,7 +152,9 @@ logisticFit <- function(concs,
   }
   nt <- avg$normalization_type[1]
   avg$x <- pmin(avg$x, limit)
-  avg <- avg[, lapply(.SD, mean, na.rm = TRUE), by = conc_id, .SDcols = c("x", "x_std")]
+  # x_std is absent when logisticFit() gets std_norm_values = NULL
+  sd_cols <- intersect(c("x", "x_std"), names(avg))
+  avg <- avg[, lapply(.SD, mean, na.rm = TRUE), by = conc_id, .SDcols = sd_cols]
   avg$normalization_type <- nt
   avg
 }
