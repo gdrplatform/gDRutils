@@ -49,9 +49,15 @@ These complement
 which fits the 4-parameter log-logistic the processing pipeline uses.
 Reach for one of these when that shape is the wrong one: `ll3_fit_fn`
 when a curve is too sparse or too shallow to support four free
-parameters, `ll5_fit_fn`, `weibull1_fit_fn`, `weibull2_fit_fn` and
-`gompertz_fit_fn` when the response is asymmetric, and `hormesis_fit_fn`
-for a low-dose stimulation that a log-logistic cannot represent at all.
+parameters, `ll5_fit_fn`, `weibull1_fit_fn` and `weibull2_fit_fn` when
+the response is asymmetric, and `hormesis_fit_fn` for a low-dose
+stimulation that a log-logistic cannot represent at all.
+
+`gompertz_fit_fn` is `weibull1_fit_fn` under another name, kept as an
+alias: the Gompertz on log dose is `drc`'s `W1.4`, so the two return the
+same parameters and differ only in `fit_type`. For these and for
+`weibull2_fit_fn`, `ec50` is the inflection point on log dose, not the
+concentration of half response.
 
 Each returns the model's own parameters rather than the `Metrics`
 schema. Parameters playing the same role across models share the names
@@ -121,25 +127,25 @@ ll3_fit_fn(dt)
 #> 
 gompertz_fit_fn(dt)
 #> $h
-#> [1] NA
+#> [1] 0.5501157
 #> 
 #> $x_inf
-#> [1] NA
+#> [1] 0.100414
 #> 
 #> $x_0
-#> [1] NA
+#> [1] 1.03527
 #> 
 #> $ec50
-#> [1] NA
+#> [1] 1.658993
 #> 
 #> $r2
-#> [1] NA
+#> [1] 0.9947327
 #> 
 #> $converged
-#> [1] FALSE
+#> [1] TRUE
 #> 
 #> $ec50_extrapolated
-#> [1] NA
+#> [1] FALSE
 #> 
 #> $n_conc
 #> [1] 7

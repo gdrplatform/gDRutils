@@ -73,7 +73,7 @@ get_fit_fns()
 #> 1 3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)
 #> 2      4-parameter log-logistic Hill, upper asymptote fitted (drc::LL.4; the solver is recorded with the fit)
 #> 3                                                       3-parameter Hill, inverted at further response levels
-#> 4                                                                                                         G.4
+#> 4                                                                                                        W1.4
 #> 5                                                                                                        BC.4
 #> 6                                                                                                        LL.3
 #> 7                                                                                                        LL.5
@@ -83,7 +83,7 @@ get_fit_fns()
 #> 1 Hill curve of the response against concentration, fitted per normalization type. Falls back to a constant fit when fewer than n_point_cutoff concentrations are available or, unless force_fit = TRUE, when the F-test p-value is at least pcutoff.
 #> 2                                                                         Hill curve of the response against concentration with a free upper asymptote, fitted per normalization type. Falls back to a constant fit like fit_drug_response_metrics().
 #> 3                                                                       The pipeline's own fit, plus the concentration at each requested inhibition level (xc90 = IC90, the concentration at which the response reaches 0.1). The curve is unchanged.
-#> 4                                                                                                                                                                                                                    4-parameter Gompertz, asymmetric
+#> 4                                                                                                                                                                 4-parameter Gompertz on log dose (drc W1.4, the same model as weibull1), asymmetric
 #> 5                                                                                                                                                                           Brain-Cousens, for a low-dose stimulation a log-logistic cannot represent
 #> 6                                                                                                                                                                                                3-parameter log-logistic, lower asymptote fixed at 0
 #> 7                                                                                                                                                                                                                5-parameter log-logistic, asymmetric
@@ -134,7 +134,7 @@ get_fit_fns(data_type = "single-agent")
 #> 1 3-parameter log-logistic Hill, upper asymptote fixed at 1 (drc::LL.3u; the solver is recorded with the fit)
 #> 2      4-parameter log-logistic Hill, upper asymptote fitted (drc::LL.4; the solver is recorded with the fit)
 #> 3                                                       3-parameter Hill, inverted at further response levels
-#> 4                                                                                                         G.4
+#> 4                                                                                                        W1.4
 #> 5                                                                                                        BC.4
 #> 6                                                                                                        LL.3
 #> 7                                                                                                        LL.5
@@ -144,7 +144,7 @@ get_fit_fns(data_type = "single-agent")
 #> 1 Hill curve of the response against concentration, fitted per normalization type. Falls back to a constant fit when fewer than n_point_cutoff concentrations are available or, unless force_fit = TRUE, when the F-test p-value is at least pcutoff.
 #> 2                                                                         Hill curve of the response against concentration with a free upper asymptote, fitted per normalization type. Falls back to a constant fit like fit_drug_response_metrics().
 #> 3                                                                       The pipeline's own fit, plus the concentration at each requested inhibition level (xc90 = IC90, the concentration at which the response reaches 0.1). The curve is unchanged.
-#> 4                                                                                                                                                                                                                    4-parameter Gompertz, asymmetric
+#> 4                                                                                                                                                                 4-parameter Gompertz on log dose (drc W1.4, the same model as weibull1), asymmetric
 #> 5                                                                                                                                                                           Brain-Cousens, for a low-dose stimulation a log-logistic cannot represent
 #> 6                                                                                                                                                                                                3-parameter log-logistic, lower asymptote fixed at 0
 #> 7                                                                                                                                                                                                                5-parameter log-logistic, asymmetric

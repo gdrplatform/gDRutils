@@ -9,7 +9,7 @@ drc to the averaged response of a single-agent experiment."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.27</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.28</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,10 +85,14 @@ type, as <code><a href="apply_fit.html">apply_fit</a></code> supplies it.</p></d
 4-parameter log-logistic the processing pipeline uses. Reach for one of
 these when that shape is the wrong one: <code>ll3_fit_fn</code> when a curve is
 too sparse or too shallow to support four free parameters,
-<code>ll5_fit_fn</code>, <code>weibull1_fit_fn</code>, <code>weibull2_fit_fn</code> and
-<code>gompertz_fit_fn</code> when the response is asymmetric, and
-<code>hormesis_fit_fn</code> for a low-dose stimulation that a log-logistic
-cannot represent at all.</p>
+<code>ll5_fit_fn</code>, <code>weibull1_fit_fn</code> and <code>weibull2_fit_fn</code> when
+the response is asymmetric, and <code>hormesis_fit_fn</code> for a low-dose
+stimulation that a log-logistic cannot represent at all.</p>
+<p><code>gompertz_fit_fn</code> is <code>weibull1_fit_fn</code> under another name, kept
+as an alias: the Gompertz on log dose is <code>drc</code>'s <code>W1.4</code>, so the
+two return the same parameters and differ only in <code>fit_type</code>. For
+these and for <code>weibull2_fit_fn</code>, <code>ec50</code> is the inflection point
+on log dose, not the concentration of half response.</p>
 <p>Each returns the model's own parameters rather than the <code>Metrics</code>
 schema. Parameters playing the same role across models share the names
 <code><a href="fit_drug_response_metrics.html">fit_drug_response_metrics()</a></code> uses — <code>h</code> for the slope, <code>x_0</code> and
@@ -153,25 +157,25 @@ rather than as a failure.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu">gompertz_fit_fn</span><span class="op">(</span><span class="va">dt</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $h</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.5501157</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $x_inf</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.100414</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $x_0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.03527</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $ec50</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.658993</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $r2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.9947327</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $converged</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $ec50_extrapolated</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $n_conc</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7</span>

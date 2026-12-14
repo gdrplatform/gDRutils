@@ -1,5 +1,17 @@
 # Changelog
 
+## gDRutils 1.13.28 - 2026-12-14
+
+- fix
+  [`gompertz_fit_fn()`](https://gdrplatform.github.io/gDRstyle/reference/curve_models.md)
+  refusing clean curves: fit the Gompertz on log dose (drc W1.4) instead
+  of linear dose
+- change
+  [`gompertz_fit_fn()`](https://gdrplatform.github.io/gDRstyle/reference/curve_models.md)
+  to equal
+  [`weibull1_fit_fn()`](https://gdrplatform.github.io/gDRstyle/reference/curve_models.md);
+  refit Gompertz assays made with 1.11.25 to 1.13.20
+
 ## gDRutils 1.13.27 - 2026-12-14
 
 - fix

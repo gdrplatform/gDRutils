@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.27</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.28</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,11 @@
       <small>Source: <a href="https://github.com/gdrplatform/gDRutils/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.28" id="gdrutils-11328---2026-12-14">gDRutils 1.13.28 - 2026-12-14<a class="anchor" aria-label="anchor" href="#gdrutils-11328---2026-12-14"></a></h2>
+<ul><li>fix <code><a href="../reference/curve_models.html">gompertz_fit_fn()</a></code> refusing clean curves: fit the Gompertz on log dose (drc W1.4) instead of linear dose</li>
+<li>change <code><a href="../reference/curve_models.html">gompertz_fit_fn()</a></code> to equal <code><a href="../reference/curve_models.html">weibull1_fit_fn()</a></code>; refit Gompertz assays made with 1.11.25 to 1.13.20</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.13.27" id="gdrutils-11327---2026-12-14">gDRutils 1.13.27 - 2026-12-14<a class="anchor" aria-label="anchor" href="#gdrutils-11327---2026-12-14"></a></h2>
 <ul><li>fix <code><a href="../reference/merge_SE.html">merge_SE()</a></code> leaving name columns empty for a later input whose identifiers share a column, as in PSet imports</li>
