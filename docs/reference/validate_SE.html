@@ -21,7 +21,7 @@ correctness of metadata names.
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.23</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,18 @@ session. It selects the record whose required assays and metadata the SE must ca
 instance a time-course SE needs <code>RawTreated</code>, <code>Controls</code> and
 <code>LogFoldChange</code>, a single-agent SE needs <code>Normalized</code>, <code>Averaged</code> and
 <code>Metrics</code>. For a type registered in the session, the record that <code>se</code> carries
-governs when it has one (see <code><a href="register_experiment_type.html">register_experiment_type</a></code>).</p></dd>
+governs when it has one (see <code><a href="register_experiment_type.html">register_experiment_type</a></code>).
+A time-course SE made by the standard pipeline also holds <code>Normalized</code>,
+<code>Averaged</code> and <code>Metrics</code>. They are <em>not</em> required yet, because stored
+time-course objects hold only the three assays above (none is known to have been
+regenerated); they become required once objects are regenerated. When one of them is
+present it is validated: its dimnames are those of the SE, its <code>normalization_type</code>
+values are among the normalizations of the <code>time-course</code> record
+(<code><a href="get_experiment_normalizations.html">get_experiment_normalizations</a></code>: <code>RV</code> and <code>GR</code>), it has the column
+<code>period</code>, the name of the time window each value belongs to (they have no
+<code>Duration</code>: RV and GR are values of a window), and <code>Metrics</code> also has
+<code>fit_source</code>. A <code>Duration</code> column, or a row whose <code>period</code> is <code>NA</code>,
+is refused: the rows of several frames would be pooled into one curve by the fit.</p></dd>
 
 </dl></div>
     <div class="section level2">

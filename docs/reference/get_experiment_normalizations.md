@@ -6,8 +6,8 @@ type declares (the `normalizations` field, see
 the values that `normalization_type` takes in the assays of the type.
 The built-in cell-growth types (single-agent, combination and
 co-dilution) declare `"RV"` (relative viability) and `"GR"` (growth-rate
-inhibition value); time-course declares `"NGR"` (normalized growth
-rate). A type registered with
+inhibition value); time-course declares the same two, each computed for
+the time windows (periods) of the experiment. A type registered with
 [`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md)
 declares its own, or the slicing values of its fit profiles when it
 declares none.
@@ -46,5 +46,5 @@ uses it yet.
 get_experiment_normalizations("single-agent")
 #> [1] "RV" "GR"
 get_experiment_normalizations("time-course")
-#> [1] "NGR"
+#> [1] "RV" "GR"
 ```

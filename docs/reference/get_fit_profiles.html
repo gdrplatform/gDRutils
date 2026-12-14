@@ -11,7 +11,7 @@ slicing configuration."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.23</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,6 +97,26 @@ slicing configuration.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`co-dilution`$description</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Two drugs mixed at a fixed concentration ratio; the experiment has the single-agent layout (partner drug and its concentration in rowData), so it is fitted as a 1D dose-response curve like single-agent"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`time-course-standard`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`time-course-standard`$slicing_cols</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "normalization_type" "period"            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`time-course-standard`$slicing_values</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "GR" "RV"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`time-course-standard`$input_assay</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Averaged"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`time-course-standard`$nested_cols</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "concentration"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`time-course-standard`$nested_cols_note</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Standard fit of a time-course SE, through the same assays as single-agent and combination: apply_fit() reads Averaged, whose cells hold one row per concentration for each normalization_type and period, and fits one curve per (normalization_type, period) slice, so the rows fit_fn receives are indexed by concentration only, as in single-agent. normalization_type and period are slicing columns (several, see apply_fit()); slicing_values filters the first of them (GR and RV), period iterates over the windows present: RV and GR have one value per concentration and window, and the period is the name of the window (one window, named all, when none is defined). Duration is the nested time key of RawTreated, Controls and LogFoldChange; it is not a column of Averaged and not a slicing column, because RV and GR of a window are made from all the frames of the window before the fit. An arm of a combination is a row of the SE (the partner drug and its concentration are in rowData), so the partner concentration is not nested either. slicing_cols are column names, not roles: period has no identifier role. Not read by fit_SE.timecourse(), which keeps the profiles 'time-course' and 'time-course-metrics'. identifier keys resolved at runtime via gDRutils::get_env_identifiers()"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`time-course-standard`$description</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Time-course through the standard assays: dose-response fit of the Averaged assay, one curve per normalization_type (GR, RV) and period (window); fit_fn receives one data.table per slice, rows indexed by concentration. The profile of the time-course record; the profiles 'time-course' and 'time-course-metrics' belong to the legacy fit_SE.timecourse()."</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`time-course`</span>

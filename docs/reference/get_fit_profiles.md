@@ -61,6 +61,26 @@ get_fit_profiles()
 #> [1] "Two drugs mixed at a fixed concentration ratio; the experiment has the single-agent layout (partner drug and its concentration in rowData), so it is fitted as a 1D dose-response curve like single-agent"
 #> 
 #> 
+#> $`time-course-standard`
+#> $`time-course-standard`$slicing_cols
+#> [1] "normalization_type" "period"            
+#> 
+#> $`time-course-standard`$slicing_values
+#> [1] "GR" "RV"
+#> 
+#> $`time-course-standard`$input_assay
+#> [1] "Averaged"
+#> 
+#> $`time-course-standard`$nested_cols
+#> [1] "concentration"
+#> 
+#> $`time-course-standard`$nested_cols_note
+#> [1] "Standard fit of a time-course SE, through the same assays as single-agent and combination: apply_fit() reads Averaged, whose cells hold one row per concentration for each normalization_type and period, and fits one curve per (normalization_type, period) slice, so the rows fit_fn receives are indexed by concentration only, as in single-agent. normalization_type and period are slicing columns (several, see apply_fit()); slicing_values filters the first of them (GR and RV), period iterates over the windows present: RV and GR have one value per concentration and window, and the period is the name of the window (one window, named all, when none is defined). Duration is the nested time key of RawTreated, Controls and LogFoldChange; it is not a column of Averaged and not a slicing column, because RV and GR of a window are made from all the frames of the window before the fit. An arm of a combination is a row of the SE (the partner drug and its concentration are in rowData), so the partner concentration is not nested either. slicing_cols are column names, not roles: period has no identifier role. Not read by fit_SE.timecourse(), which keeps the profiles 'time-course' and 'time-course-metrics'. identifier keys resolved at runtime via gDRutils::get_env_identifiers()"
+#> 
+#> $`time-course-standard`$description
+#> [1] "Time-course through the standard assays: dose-response fit of the Averaged assay, one curve per normalization_type (GR, RV) and period (window); fit_fn receives one data.table per slice, rows indexed by concentration. The profile of the time-course record; the profiles 'time-course' and 'time-course-metrics' belong to the legacy fit_SE.timecourse()."
+#> 
+#> 
 #> $`time-course`
 #> $`time-course`$slicing_cols
 #> [1] "normalization_type"

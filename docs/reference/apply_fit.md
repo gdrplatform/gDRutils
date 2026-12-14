@@ -121,14 +121,14 @@ Each (row x column) cell is split into slices and `fit_fn` is called
 once per slice. `slicing_values` selects the values of the first column
 of `slicing_cols` (all values found when `NULL`). Every other slicing
 column present in the cell iterates over the values it holds within that
-subset, `NA` included, so a time-course cell that nests several
-`Duration`s (and `period`s) gives one fit per (`normalization_type`,
-`Duration`, `period`). Slicing columns the data lack drop out, and the
-value of each slicing column is written to the output rows unless
-`fit_fn` returns that column itself. With one slicing column the
-behaviour is that of earlier versions. Earlier versions sliced on the
-first column only and silently pooled the data of the other columns into
-one fit.
+subset, `NA` included, so with
+`slicing_cols = c("normalization_type", "period")` a cell that holds RV
+and GR rows for several windows gives one fit per (`normalization_type`,
+`period`). Slicing columns the data lack drop out, and the value of each
+slicing column is written to the output rows unless `fit_fn` returns
+that column itself. With one slicing column the behaviour is that of
+earlier versions. Earlier versions sliced on the first column only and
+silently pooled the data of the other columns into one fit.
 
 An optional `summary_fn` may be provided. It is called once per (row x
 column) cell and receives all rows that `fit_fn` produced for that cell,

@@ -1,5 +1,16 @@
 # Changelog
 
+## gDRutils 1.13.24 - 2026-12-13
+
+- add the fit profile `time-course-standard`, slicing `Averaged` by
+  `normalization_type` and `period`; declare RV and GR
+- support the standard assays of a time-course SE in
+  [`validate_SE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md);
+  refuse an NA `period` and a `Duration` column
+- change time-course: RV and GR (was NGR) in
+  [`get_experiment_normalizations()`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_normalizations.md);
+  the record lists `time-course-standard`
+
 ## gDRutils 1.13.23 - 2026-12-12
 
 - document that

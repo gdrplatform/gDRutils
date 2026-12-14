@@ -47,7 +47,13 @@ lists of strings, so it converts to JSON and back. Its fields are
   index the rows inside each assay cell. A role is mapped to a column
   name by
   [`get_env_identifiers`](https://gdrplatform.github.io/gDRstyle/reference/identifiers.md),
-  so a record never holds a column name.
+  so a record never holds a column name. For a built-in record the roles
+  are the `nested_cols` of the first fit profile, with one exception:
+  `time-course` lists the concentration and the duration, the roles of
+  the cells of `RawTreated`, `Controls` and `LogFoldChange`, while its
+  first fit profile (`time-course-standard`) nests the concentration
+  only, because `Normalized`, `Averaged` and `Metrics` hold one value
+  per time window (the column `period`) and have no duration.
 
 - `layouts`:
 
@@ -66,9 +72,13 @@ lists of strings, so it converts to JSON and back. Its fields are
   type must keep the subset rule (an exception can be named in
   `invariant_exceptions`, which no built-in record uses). The built-in
   `time-course` record requires `RawTreated`, `Controls` and
-  `LogFoldChange`: the pipeline stops there, and these are the assays
+  `LogFoldChange`, the assays
   [`validate_SE`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md)
-  demands of a time-course SE.
+  demands of a time-course SE. It also declares `Normalized`, `Averaged`
+  and `Metrics`, which the standard pipeline makes; they are not
+  required yet, because the stored time-course objects hold only the
+  first three, and `validate_SE` validates them when they are present.
+  They become required once objects are regenerated.
 
 - `required_metadata`:
 
@@ -82,11 +92,13 @@ lists of strings, so it converts to JSON and back. Its fields are
 
   Names of the fit profiles of the type, see
   [`get_fit_profile`](https://gdrplatform.github.io/gDRstyle/reference/get_fit_profile.md).
-  The `input_assay` of a profile is normally one of the declared
-  `assays`; the second profile of `time-course`, `time-course-metrics`,
-  reads `GrowthRates`, which is not declared: that assay lives in the
-  separate SE that `fit_SE.timecourse()` builds, outside the
-  `MultiAssayExperiment`.
+  The `input_assay` of a profile is one of the declared `assays`. The
+  first profile is the one the standard fit of the type uses (the record
+  of `time-course` lists `time-course-standard`, which reads `Averaged`
+  and slices on `normalization_type` and `period`, the window). The
+  profiles `time-course` and `time-course-metrics` belong to the legacy
+  `fit_SE.timecourse()`, whose `GrowthRates` is no assay of the
+  `MultiAssayExperiment`; no record lists them.
 
 - `profiles`:
 
@@ -148,10 +160,9 @@ lists of strings, so it converts to JSON and back. Its fields are
   `"required_assays_subset_of_assays"` (a required assay that is not a
   declared assay) and `"fit_profile_input_assays_declared"` (a fit
   profile that reads an assay that is not declared). Empty for every
-  record but the built-in `time-course` record, which lists the second
-  only. A consistency test reads this field to tell an intended
-  disagreement from a mistake. Only a built-in record may list an
-  exception.
+  built-in record. A consistency test reads this field to tell an
+  intended disagreement from a mistake. Only a built-in record may list
+  an exception.
 
 - `steps`:
 

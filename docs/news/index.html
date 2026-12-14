@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.23</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,13 @@
       <small>Source: <a href="https://github.com/gdrplatform/gDRutils/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.24" id="gdrutils-11324---2026-12-13">gDRutils 1.13.24 - 2026-12-13<a class="anchor" aria-label="anchor" href="#gdrutils-11324---2026-12-13"></a></h2>
+<ul><li>add the fit profile <code>time-course-standard</code>, slicing <code>Averaged</code> by <code>normalization_type</code> and <code>period</code>; declare RV and GR</li>
+<li>support the standard assays of a time-course SE in <code><a href="../reference/validate_SE.html">validate_SE()</a></code>; refuse an NA <code>period</code> and a <code>Duration</code> column</li>
+<li>change time-course: RV and GR (was NGR) in <code><a href="../reference/get_experiment_normalizations.html">get_experiment_normalizations()</a></code>; the record lists <code>time-course-standard</code>
+</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.13.23" id="gdrutils-11323---2026-12-12">gDRutils 1.13.23 - 2026-12-12<a class="anchor" aria-label="anchor" href="#gdrutils-11323---2026-12-12"></a></h2>
 <ul><li>document that <code><a href="../reference/validate_mae_with_schema.html">validate_mae_with_schema()</a></code> always returns the list of verdicts, and remove its unreachable TRUE branch</li>

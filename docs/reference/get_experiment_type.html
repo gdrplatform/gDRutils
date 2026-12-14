@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.23</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,12 @@ objects valid.</p></dd>
 <dd><p>Identifier <em>roles</em> (keys of
 <code>names(get_default_identifiers())</code>) that index the rows inside each assay cell.
 A role is mapped to a column name by <code><a href="identifiers.html">get_env_identifiers</a></code>, so a record
-never holds a column name.</p></dd>
+never holds a column name. For a built-in record the roles are the <code>nested_cols</code> of
+the first fit profile, with one exception: <code>time-course</code> lists the concentration and
+the duration, the roles of the cells of <code>RawTreated</code>, <code>Controls</code> and
+<code>LogFoldChange</code>, while its first fit profile (<code>time-course-standard</code>) nests the
+concentration only, because <code>Normalized</code>, <code>Averaged</code> and <code>Metrics</code> hold one
+value per time window (the column <code>period</code>) and have no duration.</p></dd>
 
 <dt><code>layouts</code></dt>
 <dd><p><code>NULL</code>, or <code>attribute</code>, <code>values</code> and <code>per</code>: a
@@ -90,8 +95,12 @@ label that tells apart layouts inside one experiment (for combination, the label
 <dd><p>The assays the validators demand. A subset of
 <code>assays</code>; a registered type must keep the subset rule (an exception can be named in
 <code>invariant_exceptions</code>, which no built-in record uses). The built-in <code>time-course</code>
-record requires <code>RawTreated</code>, <code>Controls</code> and <code>LogFoldChange</code>: the pipeline
-stops there, and these are the assays <code><a href="validate_SE.html">validate_SE</a></code> demands of a time-course SE.</p></dd>
+record requires <code>RawTreated</code>, <code>Controls</code> and <code>LogFoldChange</code>, the assays
+<code><a href="validate_SE.html">validate_SE</a></code> demands of a time-course SE. It also declares <code>Normalized</code>,
+<code>Averaged</code> and <code>Metrics</code>, which the standard pipeline makes; they are not required
+yet, because the stored time-course objects hold only the first three, and
+<code>validate_SE</code> validates them when they are present. They become required once objects
+are regenerated.</p></dd>
 
 <dt><code>required_metadata</code></dt>
 <dd><p>The metadata the validators demand.</p></dd>
@@ -101,11 +110,13 @@ stops there, and these are the assays <code><a href="validate_SE.html">validate_
 
 <dt><code>fit_profiles</code></dt>
 <dd><p>Names of the fit profiles of the type, see
-<code><a href="get_fit_profile.html">get_fit_profile</a></code>. The <code>input_assay</code> of a profile is normally one of the
-declared <code>assays</code>; the second profile of <code>time-course</code>,
-<code>time-course-metrics</code>, reads <code>GrowthRates</code>, which is not declared: that assay
-lives in the separate SE that <code>fit_SE.timecourse()</code> builds, outside the
-<code>MultiAssayExperiment</code>.</p></dd>
+<code><a href="get_fit_profile.html">get_fit_profile</a></code>. The <code>input_assay</code> of a profile is one of the declared
+<code>assays</code>. The first profile is the one the standard fit of the type uses (the record of
+<code>time-course</code> lists <code>time-course-standard</code>, which reads <code>Averaged</code> and slices on
+<code>normalization_type</code> and <code>period</code>, the window). The profiles
+<code>time-course</code> and <code>time-course-metrics</code> belong to the legacy
+<code>fit_SE.timecourse()</code>, whose <code>GrowthRates</code> is no assay of the
+<code>MultiAssayExperiment</code>; no record lists them.</p></dd>
 
 <dt><code>profiles</code></dt>
 <dd><p><code>NULL</code> for a built-in type. For a registered type the bodies
@@ -156,9 +167,9 @@ identifier roles and cannot be customized.</p></dd>
 <dd><p>The invariants of a record that this record breaks
 on purpose, from <code>"required_assays_subset_of_assays"</code> (a required assay that is not a
 declared assay) and <code>"fit_profile_input_assays_declared"</code> (a fit profile that reads an
-assay that is not declared). Empty for every record but the built-in <code>time-course</code>
-record, which lists the second only. A consistency test reads this field to tell an intended
-disagreement from a mistake. Only a built-in record may list an exception.</p></dd>
+assay that is not declared). Empty for every built-in record. A consistency test reads this
+field to tell an intended disagreement from a mistake. Only a built-in record may list an
+exception.</p></dd>
 
 <dt><code>steps</code></dt>
 <dd><p><code>NULL</code>; reserved for the step functions of a type.</p></dd>

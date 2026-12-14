@@ -13,7 +13,7 @@ the results into a named output assay."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.23</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -164,9 +164,9 @@ corresponding argument.</p>
 per slice.  <code>slicing_values</code> selects the values of the first column of
 <code>slicing_cols</code> (all values found when <code>NULL</code>).  Every other
 slicing column present in the cell iterates over the values it holds within
-that subset, <code>NA</code> included, so a time-course cell that nests several
-<code>Duration</code>s (and <code>period</code>s) gives one fit per
-(<code>normalization_type</code>, <code>Duration</code>, <code>period</code>).  Slicing
+that subset, <code>NA</code> included, so with
+<code>slicing_cols = c("normalization_type", "period")</code> a cell that holds RV and GR rows
+for several windows gives one fit per (<code>normalization_type</code>, <code>period</code>).  Slicing
 columns the data lack drop out, and the value of each slicing column is
 written to the output rows unless <code>fit_fn</code> returns that column itself.
 With one slicing column the behaviour is that of earlier versions.

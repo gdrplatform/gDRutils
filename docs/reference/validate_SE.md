@@ -46,6 +46,19 @@ validate_SE(se, expect_single_agent = FALSE, data_type = NULL)
   `Metrics`. For a type registered in the session, the record that `se`
   carries governs when it has one (see
   [`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md)).
+  A time-course SE made by the standard pipeline also holds
+  `Normalized`, `Averaged` and `Metrics`. They are *not* required yet,
+  because stored time-course objects hold only the three assays above
+  (none is known to have been regenerated); they become required once
+  objects are regenerated. When one of them is present it is validated:
+  its dimnames are those of the SE, its `normalization_type` values are
+  among the normalizations of the `time-course` record
+  ([`get_experiment_normalizations`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_normalizations.md):
+  `RV` and `GR`), it has the column `period`, the name of the time
+  window each value belongs to (they have no `Duration`: RV and GR are
+  values of a window), and `Metrics` also has `fit_source`. A `Duration`
+  column, or a row whose `period` is `NA`, is refused: the rows of
+  several frames would be pooled into one curve by the fit.
 
 ## Value
 
