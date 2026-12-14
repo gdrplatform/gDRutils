@@ -22,7 +22,18 @@ session. It selects the record whose required assays and metadata the SE must ca
 instance a time-course SE needs \code{RawTreated}, \code{Controls} and
 \code{LogFoldChange}, a single-agent SE needs \code{Normalized}, \code{Averaged} and
 \code{Metrics}. For a type registered in the session, the record that \code{se} carries
-governs when it has one (see \code{\link{register_experiment_type}}).}
+governs when it has one (see \code{\link{register_experiment_type}}).
+A time-course SE made by the standard pipeline also holds \code{Normalized},
+\code{Averaged} and \code{Metrics}. They are \emph{not} required yet, because stored
+time-course objects hold only the three assays above (none is known to have been
+regenerated); they become required once objects are regenerated. When one of them is
+present it is validated: its dimnames are those of the SE, its \code{normalization_type}
+values are among the normalizations of the \code{time-course} record
+(\code{\link{get_experiment_normalizations}}: \code{RV} and \code{GR}), it has the column
+\code{period}, the name of the time window each value belongs to (they have no
+\code{Duration}: RV and GR are values of a window), and \code{Metrics} also has
+\code{fit_source}. A \code{Duration} column, or a row whose \code{period} is \code{NA},
+is refused: the rows of several frames would be pooled into one curve by the fit.}
 }
 \value{
 \code{NULL} invisibly if the SummarizedExperiment is valid.
