@@ -299,6 +299,16 @@ test_that("objects that show their records exactly raise nothing, and each devia
 # that the excuse cannot outlive its reason.
 stale_golden_metrics <- c("finalMAE_prism.qs2" = "fit_message")
 
+# The time-course object of the fixtures holds what stored objects held before the pipeline made the standard
+# assays: RawTreated, Controls and LogFoldChange, the required ones. The record also declares Normalized,
+# Averaged and Metrics (RV and GR per window) and says that stored objects lack them until they are
+# regenerated. The fixture is excused for lacking them, because the tests of the validators read it as the
+# object of that kind (fixtures/time_course_mae.rds is not regenerated here: gDRutils cannot run the pipeline).
+# What the pipeline writes, the Metrics columns and the normalizations of those assays, is checked against the
+# record in gDRcore, where the pipeline runs (test-experiment_type_consistency.R there). As for the prism
+# object, the excuse is checked too: the test below fails as soon as the fixture holds the assays.
+stale_fixture_assays <- list("time_course_mae.rds" = c("Normalized", "Averaged", "Metrics"))
+
 .observed_cache <- new.env(parent = emptyenv())
 observed_experiments <- function() {
   if (!is.null(.observed_cache$value)) return(.observed_cache$value)
@@ -321,7 +331,11 @@ observed_experiments <- function() {
   }
   tc_name <- get_supported_experiments("time-course")
   tc_mae <- readRDS(test_path("fixtures", "time_course_mae.rds"))
-  observed[[tc_name]] <- list(summarize_experiment(tc_mae[[tc_name]], "fixtures/time_course_mae.rds"))
+  tc <- summarize_experiment(tc_mae[[tc_name]], "fixtures/time_course_mae.rds")
+  excused <- stale_fixture_assays[["time_course_mae.rds"]]
+  .observed_cache$stale_fixture <- intersect(excused, tc$assays)
+  tc$assays <- union(tc$assays, excused)
+  observed[[tc_name]] <- list(tc)
   for (rec in Filter(function(r) identical(r[["status"]], "legacy"), builtin_records())) {
     observed[[rec[["name"]]]] <- observed[[rec[["group"]]]]
   }
@@ -347,4 +361,16 @@ test_that("the golden object that is excused still lacks what it is excused for"
                  toString(regenerated), toString(stale_golden_metrics)), call. = FALSE)
   }
   expect_gt(length(stale), 0L)
+})
+
+test_that("the time-course fixture that is excused still lacks what it is excused for", {
+  require_gate_package("gDRtestData")
+  observed_experiments()
+  regenerated <- .observed_cache$stale_fixture
+  if (length(regenerated)) {
+    stop(sprintf(paste("fixtures/time_course_mae.rds now holds the assays %s that this test excuses it for lacking:",
+                       "it was regenerated. Remove the entry from stale_fixture_assays in",
+                       "tests/testthat/test-experiment_type_consistency.R"), toString(regenerated)), call. = FALSE)
+  }
+  expect_gt(length(stale_fixture_assays), 0L)
 })
