@@ -1,5 +1,12 @@
 # Changelog
 
+## gDRutils 1.13.27 - 2026-12-14
+
+- fix
+  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  leaving name columns empty for a later input whose identifiers share a
+  column, as in PSet imports
+
 ## gDRutils 1.13.26 - 2026-12-14
 
 - fix averaging of replicates that differ in `fit_id` or `fit_message`;
