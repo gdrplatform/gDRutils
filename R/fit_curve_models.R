@@ -48,10 +48,13 @@
     note = "4-parameter Weibull type 2, asymmetric"
   ),
   gompertz = list(
-    fct = "G.4",
+    # G.4 is the Gompertz on linear dose, whose inflection on log-spaced doses
+    # lies at or below zero, which the ec50 > 0 bound below refuses.
+    fct = "W1.4",
     names = c("h", "x_inf", "x_0", "ec50"),
     fit_type = "DRC4pGompertz",
-    note = "4-parameter Gompertz, asymmetric"
+    note = paste("4-parameter Gompertz on log dose (drc W1.4, the same model",
+                 "as weibull1), asymmetric")
   ),
   hormesis = list(
     # BC.4 fixes the lower asymptote, so it takes four names and has no
@@ -198,10 +201,15 @@
 #' 4-parameter log-logistic the processing pipeline uses. Reach for one of
 #' these when that shape is the wrong one: \code{ll3_fit_fn} when a curve is
 #' too sparse or too shallow to support four free parameters,
-#' \code{ll5_fit_fn}, \code{weibull1_fit_fn}, \code{weibull2_fit_fn} and
-#' \code{gompertz_fit_fn} when the response is asymmetric, and
-#' \code{hormesis_fit_fn} for a low-dose stimulation that a log-logistic
-#' cannot represent at all.
+#' \code{ll5_fit_fn}, \code{weibull1_fit_fn} and \code{weibull2_fit_fn} when
+#' the response is asymmetric, and \code{hormesis_fit_fn} for a low-dose
+#' stimulation that a log-logistic cannot represent at all.
+#'
+#' \code{gompertz_fit_fn} is \code{weibull1_fit_fn} under another name, kept
+#' as an alias: the Gompertz on log dose is \code{drc}'s \code{W1.4}, so the
+#' two return the same parameters and differ only in \code{fit_type}. For
+#' these and for \code{weibull2_fit_fn}, \code{ec50} is the inflection point
+#' on log dose, not the concentration of half response.
 #'
 #' Each returns the model's own parameters rather than the \code{Metrics}
 #' schema. Parameters playing the same role across models share the names

@@ -1,3 +1,7 @@
+## gDRutils 1.13.28 - 2026-12-14
+* fix `gompertz_fit_fn()` refusing clean curves: fit the Gompertz on log dose (drc W1.4) instead of linear dose
+* change `gompertz_fit_fn()` to equal `weibull1_fit_fn()`; refit Gompertz assays made with 1.11.25 to 1.13.20
+
 ## gDRutils 1.13.27 - 2026-12-14
 * fix `merge_SE()` leaving name columns empty for a later input whose identifiers share a column, as in PSet imports
 
