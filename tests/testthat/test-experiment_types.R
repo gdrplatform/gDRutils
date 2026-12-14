@@ -587,22 +587,21 @@ test_that("the built-in records declare what validate_SE() demands today", {
     se
   }
   # both objects are valid as they are
-  expect_false(fails(validate_SE(se_sa, expect_single_agent = TRUE)))
+  expect_false(fails(validate_SE(se_sa, data_type = "single-agent")))
   expect_false(fails(validate_SE(se_combo)))
 
   recs <- get_experiment_types()
   for (rec in recs[names(recs) != "time-course"]) {
-    # validate_MAE() asks for the single-agent rules for the single-agent experiment and for no other
-    flag <- identical(rec$name, "single-agent")
+    # validate_SE() reads the record: Metrics is demanded when the record requires it
     expect_identical("Metrics" %in% rec$required_assays,
-                     fails(validate_SE(without(se_sa, "Metrics"), expect_single_agent = flag)),
+                     fails(validate_SE(without(se_sa, "Metrics"), data_type = rec$name)),
                      info = rec$name)
     for (a in c("Normalized", "Averaged")) {
-      expect_true(fails(validate_SE(without(se_sa, a), expect_single_agent = flag)), info = rec$name)
+      expect_true(fails(validate_SE(without(se_sa, a), data_type = rec$name)), info = rec$name)
       expect_true(a %in% rec$required_assays, info = rec$name)
     }
     # the single-agent content check refuses a partner drug, the others do not
-    expect_identical(rec$partner_drug_allowed, !fails(validate_SE(se_combo, expect_single_agent = flag)),
+    expect_identical(rec$partner_drug_allowed, !fails(validate_SE(se_combo, data_type = rec$name)),
                      info = rec$name)
   }
 
