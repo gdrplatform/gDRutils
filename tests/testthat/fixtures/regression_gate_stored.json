@@ -1,7 +1,7 @@
 {
   "comment": "Regression-gate fixture: the summary of the assay tables of the base that it was pinned on. Re-pin only with fixtures/pin_regression_gate.R, on the commit of main that is the new base, and only in a commit of its own that is reviewed; never in a pull request that changes code.",
-  "note": "gDRutils 1.13.19 at commit 27684defcbbfd7f5c8ab65fe5a5ed9d2cba9b0bd; units of the golden objects of gDRtestData 1.13.5",
-  "pinned": "2026-12-12",
+  "note": "gDRutils 1.13.26 at commit 9e2039a01d59a261548e6f86901774e557c2c13b; units of the golden objects of gDRtestData 1.13.5",
+  "pinned": "2026-12-14",
   "r_version": "R version 4.5.0 (2025-04-11)",
   "numeric_fields": ["n_na", "n_pos_inf", "n_neg_inf", "sum", "abs_sum", "wsum", "abs_wsum"],
   "tolerance": {
