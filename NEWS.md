@@ -1,3 +1,7 @@
+## gDRutils 1.13.26 - 2026-12-14
+* fix averaging of replicates that differ in `fit_id` or `fit_message`; the best-r2 row is kept per r2 column
+* exclude flat `fit_id` and `fit_message` columns from `get_additional_variables()`, so they no longer split duplicates
+
 ## gDRutils 1.13.25 - 2026-12-14
 * handle duplicated concentrations in the deprecated `logisticFit()` and `fit_curves()` by averaging them with a warning
 
