@@ -6,9 +6,15 @@ fit, with hard-coded priors. They are now thin wrappers over
 the single gDR Hill fit, whose priors and bounds come from
 `inst/extdata/fit_profiles.json` and whose optimiser is a parameter
 ([`solver_drc`](https://gdrplatform.github.io/gDRstyle/reference/solver_drc.md)
-by default). They are deprecated and will be defunct in the next
-release: call `fit_drug_response_metrics(avg_dt, x_0 = )` once per
-normalization type instead.
+by default). Responses at duplicated concentrations are capped at
+`x_0 + cap` (`1 + cap` when `x_0` is `NA`) and averaged, with a warning,
+before the fit. The old `logisticFit()` did the same; the old
+`fit_curves()` stopped with an error on replicated rows. Two things
+differ from the old `logisticFit()`: `x_sd_avg` is the mean of `x_std`
+over the averaged concentrations, and rows at concentration 0 are
+dropped by the fit. The wrappers are deprecated and will be defunct in
+the next release: call `fit_drug_response_metrics(avg_dt, x_0 = )` once
+per normalization type instead.
 
 ## Usage
 
@@ -108,8 +114,8 @@ suppressWarnings(logisticFit(
 #> 1:                 RV 0.9994663 0.0005336782  0.07214082 0.9964143      0.1
 #>    N_conc maxlog10Concentration      ec50  xc50        h    r2          rss
 #>     <int>                 <num>     <num> <num>    <num> <num>        <num>
-#> 1:      4                  -1.5 0.2030077   Inf 2.014503     1 3.425795e-13
+#> 1:      4                  -1.5 0.2030077   Inf 2.014503     1 3.425793e-13
 #>         p_value   x_0     x_inf               fit_type fit_message
 #>           <num> <num>     <num>                 <char>      <char>
-#> 1: 3.799066e-08     1 0.8446057 DRC3pHillFitModelFixS0            
+#> 1: 3.799065e-08     1 0.8446057 DRC3pHillFitModelFixS0            
 ```

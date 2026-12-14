@@ -3,15 +3,27 @@
 with hard-coded priors. They are now thin wrappers over
 fit_drug_response_metrics, the single gDR Hill fit, whose priors and
 bounds come from inst/extdata/fit_profiles.json and whose optimiser is a
-parameter (solver_drc by default). They are deprecated and will be
-defunct in the next release: call fit_drug_response_metrics(avg_dt, x_0 = )
-once per normalization type instead."><meta property="og:description" content="fit_curves() and logisticFit() were a second copy of the gDR Hill fit,
+parameter (solver_drc by default). Responses at duplicated
+concentrations are capped at x_0 + cap (1 + cap when x_0 is
+NA) and averaged, with a warning, before the fit. The old logisticFit()
+did the same; the old fit_curves() stopped with an error on replicated rows.
+Two things differ from the old logisticFit(): x_sd_avg is the mean of
+x_std over the averaged concentrations, and rows at concentration 0 are dropped
+by the fit. The wrappers are deprecated and will be defunct in the next release:
+call fit_drug_response_metrics(avg_dt, x_0 = ) once per normalization type
+instead."><meta property="og:description" content="fit_curves() and logisticFit() were a second copy of the gDR Hill fit,
 with hard-coded priors. They are now thin wrappers over
 fit_drug_response_metrics, the single gDR Hill fit, whose priors and
 bounds come from inst/extdata/fit_profiles.json and whose optimiser is a
-parameter (solver_drc by default). They are deprecated and will be
-defunct in the next release: call fit_drug_response_metrics(avg_dt, x_0 = )
-once per normalization type instead."></head><body>
+parameter (solver_drc by default). Responses at duplicated
+concentrations are capped at x_0 + cap (1 + cap when x_0 is
+NA) and averaged, with a warning, before the fit. The old logisticFit()
+did the same; the old fit_curves() stopped with an error on replicated rows.
+Two things differ from the old logisticFit(): x_sd_avg is the mean of
+x_std over the averaged concentrations, and rows at concentration 0 are dropped
+by the fit. The wrappers are deprecated and will be defunct in the next release:
+call fit_drug_response_metrics(avg_dt, x_0 = ) once per normalization type
+instead."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -19,7 +31,7 @@ once per normalization type instead."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.24</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.25</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,9 +63,15 @@ once per normalization type instead."></head><body>
 with hard-coded priors. They are now thin wrappers over
 <code><a href="fit_drug_response_metrics.html">fit_drug_response_metrics</a></code>, the single gDR Hill fit, whose priors and
 bounds come from <code>inst/extdata/fit_profiles.json</code> and whose optimiser is a
-parameter (<code><a href="solver_drc.html">solver_drc</a></code> by default). They are deprecated and will be
-defunct in the next release: call <code>fit_drug_response_metrics(avg_dt, x_0 = )</code>
-once per normalization type instead.</p>
+parameter (<code><a href="solver_drc.html">solver_drc</a></code> by default). Responses at duplicated
+concentrations are capped at <code>x_0 + cap</code> (<code>1 + cap</code> when <code>x_0</code> is
+<code>NA</code>) and averaged, with a warning, before the fit. The old <code>logisticFit()</code>
+did the same; the old <code>fit_curves()</code> stopped with an error on replicated rows.
+Two things differ from the old <code>logisticFit()</code>: <code>x_sd_avg</code> is the mean of
+<code>x_std</code> over the averaged concentrations, and rows at concentration 0 are dropped
+by the fit. The wrappers are deprecated and will be defunct in the next release:
+call <code>fit_drug_response_metrics(avg_dt, x_0 = )</code> once per normalization type
+instead.</p>
     </div>
 
     <div class="section level2">
@@ -156,10 +174,10 @@ normalization type's fit profile. A <code>lower</code> value below zero for
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1:                 RV 0.9994663 0.0005336782  0.07214082 0.9964143      0.1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    N_conc maxlog10Concentration      ec50  xc50        h    r2          rss</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     &lt;int&gt;                 &lt;num&gt;     &lt;num&gt; &lt;num&gt;    &lt;num&gt; &lt;num&gt;        &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:      4                  -1.5 0.2030077   Inf 2.014503     1 3.425795e-13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:      4                  -1.5 0.2030077   Inf 2.014503     1 3.425793e-13</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         p_value   x_0     x_inf               fit_type fit_message</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;num&gt; &lt;num&gt;     &lt;num&gt;                 &lt;char&gt;      &lt;char&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 3.799066e-08     1 0.8446057 DRC3pHillFitModelFixS0            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 3.799065e-08     1 0.8446057 DRC3pHillFitModelFixS0            </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

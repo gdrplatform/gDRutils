@@ -1,5 +1,13 @@
 # Changelog
 
+## gDRutils 1.13.25 - 2026-12-14
+
+- handle duplicated concentrations in the deprecated
+  [`logisticFit()`](https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.md)
+  and
+  [`fit_curves()`](https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.md)
+  by averaging them with a warning
+
 ## gDRutils 1.13.24 - 2026-12-13
 
 - add the fit profile `time-course-standard`, slicing `Averaged` by
