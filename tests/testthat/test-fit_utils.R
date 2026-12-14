@@ -1192,6 +1192,20 @@ test_that("every supported experiment type has a fit profile", {
 })
 
 
+test_that("the standard time-course profile is the single-agent profile sliced by window as well", {
+  # RV and GR are values of a time window, so a cell of Averaged is indexed by the concentration alone,
+  # as in single-agent, and the window (period) is a second slicing column; Duration is not one
+  sa <- get_fit_profile("single-agent")
+  tc <- get_fit_profile("time-course-standard")
+  fields <- c("slicing_values", "input_assay", "nested_cols")
+  expect_identical(tc[fields], sa[fields])
+  expect_identical(tc$slicing_cols, c(sa$slicing_cols, "period"))
+  expect_false("Duration" %in% tc$slicing_cols)
+  # the legacy profile that fit_SE.timecourse() reads keeps reading LogFoldChange
+  expect_identical(get_fit_profile("time-course")$input_assay, "LogFoldChange")
+})
+
+
 test_that("a missing normalization type is rejected by name", {
   x <- .parity_fitted_shapes[["ordinary sigmoid"]]
   dt <- .parity_avg_dt(x, NA_character_)

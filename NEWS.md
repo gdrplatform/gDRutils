@@ -1,6 +1,31 @@
-## gDRutils 1.13.21 - 2026-12-13
+## gDRutils 1.13.28 - 2026-12-14
 * fix `gompertz_fit_fn()` refusing clean curves: fit the Gompertz on log dose (drc W1.4) instead of linear dose
 * change `gompertz_fit_fn()` to equal `weibull1_fit_fn()`; refit Gompertz assays made with 1.11.25 to 1.13.20
+
+## gDRutils 1.13.27 - 2026-12-14
+* fix `merge_SE()` leaving name columns empty for a later input whose identifiers share a column, as in PSet imports
+
+## gDRutils 1.13.26 - 2026-12-14
+* fix averaging of replicates that differ in `fit_id` or `fit_message`; the best-r2 row is kept per r2 column
+* exclude flat `fit_id` and `fit_message` columns from `get_additional_variables()`, so they no longer split duplicates
+
+## gDRutils 1.13.25 - 2026-12-14
+* handle duplicated concentrations in the deprecated `logisticFit()` and `fit_curves()` by averaging them with a warning
+
+## gDRutils 1.13.24 - 2026-12-13
+* add the fit profile `time-course-standard`, slicing `Averaged` by `normalization_type` and `period`; declare RV and GR
+* support the standard assays of a time-course SE in `validate_SE()`; refuse an NA `period` and a `Duration` column
+* change time-course: RV and GR (was NGR) in `get_experiment_normalizations()`; the record lists `time-course-standard`
+
+## gDRutils 1.13.23 - 2026-12-12
+* document that `validate_mae_with_schema()` always returns the list of verdicts, and remove its unreachable TRUE branch
+* add tests that `validate_MAE()` and the MAE schema give one verdict on the golden objects and a registered type
+* add tests that read `$mae` and the entry of each experiment from the result for valid, invalid and malformed input
+
+## gDRutils 1.13.21 - 2026-12-12
+* use the registry for the required assays of `validate_SE()` and `validate_MAE()`; the error names the missing assay
+* deprecate `expect_single_agent = TRUE`; `validate_SE(data_type = "single-agent")` now needs Metrics, no partner drug
+* fix the raw assay name of `get_assay_names()`, built from the registry, to `RawTreated` (was `rawTreated`)
 
 ## gDRutils 1.13.20 - 2026-12-12
 * add tests that pin how objects without a concentration-unit record (the golden objects) are read
