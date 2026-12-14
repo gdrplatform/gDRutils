@@ -263,7 +263,20 @@ HEADERS_LIST[["isobolograms_results"]] <- c(HEADERS_LIST[["isobolograms"]],
       "Fit Type RV",
       "Fit Type GR",
       "RV_fit_type",
-      "GR_fit_type"
+      "GR_fit_type",
+      # how a row was fitted follows the row with the best r2, as fit_type does
+      "fit_id",
+      "fit_message",
+      "Fit Id",
+      "Fit Message",
+      "RV_fit_id",
+      "GR_fit_id",
+      "RV_fit_message",
+      "GR_fit_message",
+      "RV Fit Id",
+      "GR Fit Id",
+      "RV Fit Message",
+      "GR Fit Message"
    ),
    # due to the fact that there is some freedom in what values are in individual fields,
    # in order to avoid duplicates in the application we have to exclude some fields from

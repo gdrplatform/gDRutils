@@ -319,6 +319,89 @@ test_that("geometric_mean works as expected", {
 })
 
 
+test_that("average_biological_replicates_dt keeps fit_id and fit_message of the best fit", {
+  long <- data.table::data.table(
+    Gnumber = "G00001",
+    DrugName = "TestDrug",
+    normalization_type = rep(c("GR", "RV"), each = 2),
+    source_id = c("R1", "R2"),
+    fit_type = "DRC3pHillFitModelFixS0",
+    fit_id = c("a1b2", "c3d4"),
+    fit_message = c("", "step size too small"),
+    r2 = c(0.95, 0.8, 0.7, 0.9),
+    ec50 = c(1, 4, 2, 8)
+  )
+
+  # the best row is kept, not the last one
+  avg <- average_biological_replicates_dt(long, var = "source_id")
+  expect_equal(NROW(avg), 2L)
+  expect_identical(avg$fit_id, c("a1b2", "c3d4"))
+  expect_identical(avg$fit_message, c("", "step size too small"))
+  expect_equal(avg$r2, c(0.95, 0.9))
+  expect_equal(avg$ec50, c(1, 8))
+
+  # prettified long names
+  pretty_long <- data.table::copy(long)
+  data.table::setnames(pretty_long, prettify_flat_metrics(names(pretty_long), human_readable = TRUE))
+  src <- prettify_flat_metrics("source_id", human_readable = TRUE)
+  avg_pretty <- average_biological_replicates_dt(pretty_long, var = src, prettified = TRUE)
+  expect_identical(avg_pretty[["Fit Id"]], c("a1b2", "c3d4"))
+  expect_identical(avg_pretty[["Fit Message"]], c("", "step size too small"))
+
+  # wide and prettified, as the app averages them
+  flat <- flatten(long, groups = "normalization_type", wide_cols = c("fit_type", "r2", "ec50"))
+  expect_true(all(c("GR_fit_id", "RV_fit_id", "GR_fit_message", "RV_fit_message") %in% names(flat)))
+  expect_identical(get_additional_variables(flat), "source_id")
+  data.table::setnames(flat, prettify_flat_metrics(names(flat), human_readable = TRUE))
+  expect_identical(get_additional_variables(flat, prettified = TRUE), src)
+
+  # R1 has the best GR r2 and R2 the best RV r2: each r2 column keeps its own row, as with fit_type
+  avg_flat <- average_biological_replicates_dt(flat, var = src, prettified = TRUE)
+  expect_equal(NROW(avg_flat), 2L)
+  expect_identical(avg_flat[["GR Fit Id"]], c("a1b2", "c3d4"))
+  expect_identical(avg_flat[["RV Fit Message"]], c("", "step size too small"))
+
+  # one row when the same replicate has the best r2 for GR and RV
+  flat[["GR R2"]] <- c(0.8, 0.95)
+  avg_flat <- average_biological_replicates_dt(flat, var = src, prettified = TRUE)
+  expect_equal(NROW(avg_flat), 1L)
+  expect_identical(avg_flat[["GR Fit Id"]], "c3d4")
+  expect_identical(avg_flat[["RV Fit Message"]], "step size too small")
+})
+
+
+test_that("average_biological_replicates_dt averages replicates that share a fit_id before picking the best", {
+  dt <- data.table::data.table(
+    Gnumber = "G00001",
+    DrugName = "TestDrug",
+    normalization_type = "GR",
+    source_id = c("R1", "R2", "R3"),
+    fit_type = "DRC3pHillFitModelFixS0",
+    fit_id = c("a1b2", "a1b2", "c3d4"),
+    fit_message = c("", "", "step size too small"),
+    r2 = c(0.95, 0.75, 0.9),
+    ec50 = c(1, 4, 8)
+  )
+
+  # the a1b2 pair averages to r2 0.85 and loses to the single c3d4 replicate
+  avg <- average_biological_replicates_dt(dt, var = "source_id", add_sd = TRUE)
+  expect_equal(NROW(avg), 1L)
+  expect_identical(avg$fit_id, "c3d4")
+  expect_equal(avg$r2, 0.9)
+  expect_equal(avg$ec50, 8)
+  expect_equal(avg$count, 1L)
+  expect_equal(avg$ec50_sd, 0)
+
+  # the pair wins with r2 0.9 and keeps its averaged values
+  dt$r2 <- c(0.95, 0.85, 0.8)
+  avg <- average_biological_replicates_dt(dt, var = "source_id", add_sd = TRUE)
+  expect_identical(avg$fit_id, "a1b2")
+  expect_equal(avg$r2, 0.9)
+  expect_equal(avg$ec50, 2)
+  expect_equal(avg$count, 2L)
+})
+
+
 test_that("average_biological_replicates_dt works as expected", {
   ligand_data <- get_synthetic_data("finalMAE_wLigand")
   metrics_data <- convert_se_assay_to_dt(ligand_data[[1]], "Metrics")

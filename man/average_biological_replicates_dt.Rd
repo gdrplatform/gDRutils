@@ -29,7 +29,9 @@ average_biological_replicates_dt(
 to take the geometric average of.}
 
 \item{fit_type_average_fields}{Character vector of column names in \code{dt}
-that should be treated as a column with fit type data}
+that describe how a row was fitted. Replicates that differ in them are not averaged
+together; the row with the best r2 is kept (the first one on a tie), and \code{count} and
+the \code{_sd} columns then describe that retained group.}
 
 \item{blacklisted_fields}{Character vector of column names in \code{dt}
 that should be skipped in averaging}
