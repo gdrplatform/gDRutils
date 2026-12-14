@@ -21,16 +21,29 @@ validate_mae_with_schema(
 \item{schema}{named charvec with filenames of schemas to validate against.}
 }
 \value{
-Boolean of whether or not mae is valid
+A named list of verdicts, always a list, also when everything is valid: \code{mae} is the
+verdict of the MAE level and \code{experiment:<name>} the verdict of each experiment. Each verdict
+is \code{TRUE} or \code{FALSE} and carries the attributes of \code{\link{validate_json}}. The MAE
+and all its experiments are valid when every entry is \code{TRUE}, which
+\code{all(vapply(res, isTRUE, logical(1)))} tells for a result \code{res}. An input that is not
+a MAE, or a schema that cannot be read, is an error.
 }
 \description{
 Validate MAE object against a schema.
-Currently only SEs are validated
-TODO: add mae.json schema and validate full MAE object
+The MAE level is validated against the \code{mae} schema and each experiment against the
+\code{se} schema.
+}
+\details{
+The \code{experiment_names} enum of the \code{mae} schema is the list of the file. An
+experiment type that is registered in the session (see \code{\link{register_experiment_type}})
+is added to it at run time, so that the schema file and \code{\link{validate_MAE}} accept the
+same experiment names; with nothing registered the file is used as it is.
 }
 \examples{
 mae <- get_synthetic_data("finalMAE_small.qs2")
-validate_mae_with_schema(mae)
+res <- validate_mae_with_schema(mae)
+res[["mae"]]
+all(vapply(res, isTRUE, logical(1)))
 
 }
 \keyword{json_convert}

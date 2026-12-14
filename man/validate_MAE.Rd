@@ -25,6 +25,16 @@ Function validates correctness of SE included in MAE by checking multiple cases
 \item correctness of metadata names.
 }
 }
+\details{
+The experiments of \code{mae} must be named after types of the experiment-type
+registry (\code{\link{get_supported_experiments}()}): the built-in ones and the types
+registered in the session with \code{\link{register_experiment_type}}. A registered type is
+accepted exactly as a built-in one is, against the assays its record requires; in a session
+that has not registered it, an experiment of that name is refused. Because
+\code{validate_MAE()} accepts every type of the registry (the time-course type too, since it
+is built in), it says that the data are well formed, not that an application can handle them:
+an application decides that with its own list of supported types.
+}
 \examples{
 mae <- get_synthetic_data("finalMAE_small.qs2")
 validate_MAE(mae)

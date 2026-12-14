@@ -57,8 +57,13 @@ validate_json <- function(json, schema_path) {
 #' Validate MAE against a schema.
 #'
 #' Validate MAE object against a schema.
-#' Currently only SEs are validated
-#' TODO: add mae.json schema and validate full MAE object
+#' The MAE level is validated against the \code{mae} schema and each experiment against the
+#' \code{se} schema.
+#'
+#' The \code{experiment_names} enum of the \code{mae} schema is the list of the file. An
+#' experiment type that is registered in the session (see \code{\link{register_experiment_type}})
+#' is added to it at run time, so that the schema file and \code{\link{validate_MAE}} accept the
+#' same experiment names; with nothing registered the file is used as it is.
 #'
 #' @param mae MultiAssayExperiment object
 #' @param schema_package string name of the package with JSON schema files
@@ -66,11 +71,18 @@ validate_json <- function(json, schema_path) {
 #' @param schema named charvec with filenames of schemas to validate against.
 #' @keywords json_convert
 #'
-#' @return Boolean of whether or not mae is valid
+#' @return A named list of verdicts, always a list, also when everything is valid: \code{mae} is the
+#' verdict of the MAE level and \code{experiment:<name>} the verdict of each experiment. Each verdict
+#' is \code{TRUE} or \code{FALSE} and carries the attributes of \code{\link{validate_json}}. The MAE
+#' and all its experiments are valid when every entry is \code{TRUE}, which
+#' \code{all(vapply(res, isTRUE, logical(1)))} tells for a result \code{res}. An input that is not
+#' a MAE, or a schema that cannot be read, is an error.
 #'
 #' @examples
 #' mae <- get_synthetic_data("finalMAE_small.qs2")
-#' validate_mae_with_schema(mae)
+#' res <- validate_mae_with_schema(mae)
+#' res[["mae"]]
+#' all(vapply(res, isTRUE, logical(1)))
 #'
 #' @export
 validate_mae_with_schema <-
@@ -109,12 +121,8 @@ validate_mae_with_schema <-
     })
     names(stl) <- paste0("experiment:", experiments)
 
-    st <- if (isTRUE(mtl) && all(vapply(stl, isTRUE, logical(1)))) {
-      TRUE
-    } else {
-      c(mtl, stl)
-    }
-    st
+    # always the list of verdicts, valid or not: callers read res$mae and the experiment entries
+    c(mtl, stl)
   }
 
 
