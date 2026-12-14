@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.25</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.26</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,11 @@
       <small>Source: <a href="https://github.com/gdrplatform/gDRutils/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.26" id="gdrutils-11326---2026-12-14">gDRutils 1.13.26 - 2026-12-14<a class="anchor" aria-label="anchor" href="#gdrutils-11326---2026-12-14"></a></h2>
+<ul><li>fix averaging of replicates that differ in <code>fit_id</code> or <code>fit_message</code>; the best-r2 row is kept per r2 column</li>
+<li>exclude flat <code>fit_id</code> and <code>fit_message</code> columns from <code><a href="../reference/get_additional_variables.html">get_additional_variables()</a></code>, so they no longer split duplicates</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.13.25" id="gdrutils-11325---2026-12-14">gDRutils 1.13.25 - 2026-12-14<a class="anchor" aria-label="anchor" href="#gdrutils-11325---2026-12-14"></a></h2>
 <ul><li>handle duplicated concentrations in the deprecated <code><a href="../reference/fit_curves-deprecated.html">logisticFit()</a></code> and <code><a href="../reference/fit_curves-deprecated.html">fit_curves()</a></code> by averaging them with a warning</li>

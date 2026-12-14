@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.25</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.26</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,9 @@ to take the geometric average of.</p></dd>
 
 <dt id="arg-fit-type-average-fields">fit_type_average_fields<a class="anchor" aria-label="anchor" href="#arg-fit-type-average-fields"></a></dt>
 <dd><p>Character vector of column names in <code>dt</code>
-that should be treated as a column with fit type data</p></dd>
+that describe how a row was fitted. Replicates that differ in them are not averaged
+together; the row with the best r2 is kept (the first one on a tie), and <code>count</code> and
+the <code>_sd</code> columns then describe that retained group.</p></dd>
 
 
 <dt id="arg-blacklisted-fields">blacklisted_fields<a class="anchor" aria-label="anchor" href="#arg-blacklisted-fields"></a></dt>

@@ -73,8 +73,11 @@ get_header(k = NULL)
 #>  [8] "RV_xc50" "GR_ec50" "RV_ec50"
 #> 
 #> $metric_average_fields$fit_type
-#> [1] "fit_type"    "Fit Type"    "Fit Type RV" "Fit Type GR" "RV_fit_type"
-#> [6] "GR_fit_type"
+#>  [1] "fit_type"       "Fit Type"       "Fit Type RV"    "Fit Type GR"   
+#>  [5] "RV_fit_type"    "GR_fit_type"    "fit_id"         "fit_message"   
+#>  [9] "Fit Id"         "Fit Message"    "RV_fit_id"      "GR_fit_id"     
+#> [13] "RV_fit_message" "GR_fit_message" "RV Fit Id"      "GR Fit Id"     
+#> [17] "RV Fit Message" "GR Fit Message"
 #> 
 #> $metric_average_fields$blacklisted
 #> [1] "cellline_tissue"              "Tissue"                      

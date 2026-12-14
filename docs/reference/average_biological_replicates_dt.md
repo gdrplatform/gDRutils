@@ -43,8 +43,10 @@ average_biological_replicates_dt(
 
 - fit_type_average_fields:
 
-  Character vector of column names in `dt` that should be treated as a
-  column with fit type data
+  Character vector of column names in `dt` that describe how a row was
+  fitted. Replicates that differ in them are not averaged together; the
+  row with the best r2 is kept (the first one on a tie), and `count` and
+  the `_sd` columns then describe that retained group.
 
 - blacklisted_fields:
 
