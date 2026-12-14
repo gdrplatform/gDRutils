@@ -1,7 +1,32 @@
-## gDRutils 1.13.20 - 2026-12-12
+## gDRutils 1.13.29 - 2026-12-14
 * add a `units` table to `merge_compatibility()`: assumed units are a difference, the print lists each input's units
 * make `merge_SE()`, `merge_MAE()` and `merge_assay()` stop for a drug with two units, also with `allow_mismatch`
 * set the unit record of a merged object per drug; keep each input's in the provenance; stop for a malformed record
+
+## gDRutils 1.13.26 - 2026-12-14
+* fix averaging of replicates that differ in `fit_id` or `fit_message`; the best-r2 row is kept per r2 column
+* exclude flat `fit_id` and `fit_message` columns from `get_additional_variables()`, so they no longer split duplicates
+
+## gDRutils 1.13.25 - 2026-12-14
+* handle duplicated concentrations in the deprecated `logisticFit()` and `fit_curves()` by averaging them with a warning
+
+## gDRutils 1.13.24 - 2026-12-13
+* add the fit profile `time-course-standard`, slicing `Averaged` by `normalization_type` and `period`; declare RV and GR
+* support the standard assays of a time-course SE in `validate_SE()`; refuse an NA `period` and a `Duration` column
+* change time-course: RV and GR (was NGR) in `get_experiment_normalizations()`; the record lists `time-course-standard`
+
+## gDRutils 1.13.23 - 2026-12-12
+* document that `validate_mae_with_schema()` always returns the list of verdicts, and remove its unreachable TRUE branch
+* add tests that `validate_MAE()` and the MAE schema give one verdict on the golden objects and a registered type
+* add tests that read `$mae` and the entry of each experiment from the result for valid, invalid and malformed input
+
+## gDRutils 1.13.21 - 2026-12-12
+* use the registry for the required assays of `validate_SE()` and `validate_MAE()`; the error names the missing assay
+* deprecate `expect_single_agent = TRUE`; `validate_SE(data_type = "single-agent")` now needs Metrics, no partner drug
+* fix the raw assay name of `get_assay_names()`, built from the registry, to `RawTreated` (was `rawTreated`)
+
+## gDRutils 1.13.20 - 2026-12-12
+* add tests that pin how objects without a concentration-unit record (the golden objects) are read
 
 ## gDRutils 1.13.19 - 2026-12-11
 * fix `apply_fit()` and `apply_fits()` silently pooling the slicing columns after the first; each combination is a slice
