@@ -90,6 +90,17 @@ test_that("[has|get]_assay_dt_duplicated_rows works as expected", {
   expect_is(empty_dt, "data.table")
 })
 
+test_that("has_assay_dt_duplicated_rows ignores the flat fit_id columns", {
+  # how a row was fitted does not make it a distinct row
+  dt <- data.table::data.table(
+    Gnumber = "G00001",
+    DrugName = "TestDrug",
+    GR_fit_id = c("a1b2", "c3d4"),
+    RV_fit_id = c("a1b2", "c3d4")
+  )
+  expect_true(has_assay_dt_duplicated_rows(dt))
+})
+
 test_that("throw_msg_if_duplicates works as expected", {
 
   sdata <- get_synthetic_data("finalMAE_small")

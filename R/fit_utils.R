@@ -20,9 +20,9 @@
 #' per slice.  \code{slicing_values} selects the values of the first column of
 #' \code{slicing_cols} (all values found when \code{NULL}).  Every other
 #' slicing column present in the cell iterates over the values it holds within
-#' that subset, \code{NA} included, so a time-course cell that nests several
-#' \code{Duration}s (and \code{period}s) gives one fit per
-#' (\code{normalization_type}, \code{Duration}, \code{period}).  Slicing
+#' that subset, \code{NA} included, so with
+#' \code{slicing_cols = c("normalization_type", "period")} a cell that holds RV and GR rows
+#' for several windows gives one fit per (\code{normalization_type}, \code{period}).  Slicing
 #' columns the data lack drop out, and the value of each slicing column is
 #' written to the output rows unless \code{fit_fn} returns that column itself.
 #' With one slicing column the behaviour is that of earlier versions.

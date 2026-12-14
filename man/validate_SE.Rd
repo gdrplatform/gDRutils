@@ -10,14 +10,30 @@ validate_SE(se, expect_single_agent = FALSE, data_type = NULL)
 \item{se}{SummarizedExperiment object
 produced by the gDR pipeline}
 
-\item{expect_single_agent}{a logical indicating if the function
-should check whether the SummarizedExperiment is single-agent data}
+\item{expect_single_agent}{Deprecated: use \code{data_type = "single-agent"}. A logical;
+if \code{TRUE} the rules of the single-agent record (see \code{\link{get_experiment_type}})
+apply on top of those of \code{data_type}, or alone when \code{data_type} is \code{NULL}, and
+the call warns. \code{FALSE}, the default, adds nothing and does not warn; it does not switch
+off the single-agent record that \code{data_type = "single-agent"} applies.}
 
 \item{data_type}{string or \code{NULL}; the experiment type of \code{se}, one of
-\code{\link{get_supported_experiments}()}. It sets the assays the SE must carry:
-time-course data stops at \code{LogFoldChange}, so a time-course SE needs
-\code{RawTreated}, \code{Controls} and \code{LogFoldChange}; every other type, and
-\code{NULL}, needs \code{Normalized} and \code{Averaged}.}
+\code{\link{get_supported_experiments}()}: a built-in type or a type registered in the
+session. It selects the record whose required assays and metadata the SE must carry. For
+instance a time-course SE needs \code{RawTreated}, \code{Controls} and
+\code{LogFoldChange}, a single-agent SE needs \code{Normalized}, \code{Averaged} and
+\code{Metrics}. For a type registered in the session, the record that \code{se} carries
+governs when it has one (see \code{\link{register_experiment_type}}).
+A time-course SE made by the standard pipeline also holds \code{Normalized},
+\code{Averaged} and \code{Metrics}. They are \emph{not} required yet, because stored
+time-course objects hold only the three assays above (none is known to have been
+regenerated); they become required once objects are regenerated. When one of them is
+present it is validated: its dimnames are those of the SE, its \code{normalization_type}
+values are among the normalizations of the \code{time-course} record
+(\code{\link{get_experiment_normalizations}}: \code{RV} and \code{GR}), it has the column
+\code{period}, the name of the time window each value belongs to (they have no
+\code{Duration}: RV and GR are values of a window), and \code{Metrics} also has
+\code{fit_source}. A \code{Duration} column, or a row whose \code{period} is \code{NA},
+is refused: the rows of several frames would be pooled into one curve by the fit.}
 }
 \value{
 \code{NULL} invisibly if the SummarizedExperiment is valid.
@@ -33,10 +49,31 @@ Function validates correctness of SE by checking multiple cases:
 \item correctness of metadata names.
 }
 }
+\details{
+The assays and the metadata an SE must carry are those that the record of its experiment
+type requires (\code{required_assays} and \code{required_metadata} in
+\code{\link{get_experiment_type}}), so a type registered with
+\code{\link{register_experiment_type}} is validated against what it declares, and the error
+names the missing assay. The same record sets two content checks. A record that has a
+\code{Metrics} table among its required assays (single-agent) also requires the columns
+\code{normalization_type} and \code{fit_source} (its \code{fixed_headers}) in it. A record
+with \code{partner_drug_allowed = FALSE} (single-agent, or a registered type that does not
+say otherwise) must not carry a partner drug in its rows.
+
+For the built-in types these are the checks that \code{validate_SE()} made before, with one
+difference. \code{data_type = "single-agent"} applies the single-agent record whether or not
+the deprecated flag \code{expect_single_agent} is given, so a single-agent SE needs
+\code{Metrics} (with \code{normalization_type} and \code{fit_source}) and must carry no
+partner drug. Earlier versions applied these checks only when the flag was \code{TRUE}.
+
+Without \code{data_type} the SE is checked as an end-point experiment: it needs the
+assays \code{Normalized} and \code{Averaged} and the metadata, and no other check is made.
+}
 \examples{
 mae <- get_synthetic_data("finalMAE_small.qs2")
 se <- mae[[1]]
 validate_SE(se)
+validate_SE(se, data_type = "single-agent")
 
 }
 \keyword{experiment}

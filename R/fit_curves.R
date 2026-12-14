@@ -14,9 +14,15 @@
 #' with hard-coded priors. They are now thin wrappers over
 #' \code{\link{fit_drug_response_metrics}}, the single gDR Hill fit, whose priors and
 #' bounds come from \code{inst/extdata/fit_profiles.json} and whose optimiser is a
-#' parameter (\code{\link{solver_drc}} by default). They are deprecated and will be
-#' defunct in the next release: call \code{fit_drug_response_metrics(avg_dt, x_0 = )}
-#' once per normalization type instead.
+#' parameter (\code{\link{solver_drc}} by default). Responses at duplicated
+#' concentrations are capped at \code{x_0 + cap} (\code{1 + cap} when \code{x_0} is
+#' \code{NA}) and averaged, with a warning, before the fit. The old \code{logisticFit()}
+#' did the same; the old \code{fit_curves()} stopped with an error on replicated rows.
+#' Two things differ from the old \code{logisticFit()}: \code{x_sd_avg} is the mean of
+#' \code{x_std} over the averaged concentrations, and rows at concentration 0 are dropped
+#' by the fit. The wrappers are deprecated and will be defunct in the next release:
+#' call \code{fit_drug_response_metrics(avg_dt, x_0 = )} once per normalization type
+#' instead.
 #'
 #' @param df_ \code{data.table} or \code{DFrame} with the concentrations in
 #'   \code{series_identifiers}, the responses in \code{x}, optionally their standard
@@ -86,8 +92,10 @@ fit_curves <- function(df_,
       normalization_type = nt
     )
     data.table::setnames(avg, "conc", conc_id)
+    x_0 <- if (nt == "RV") e_0 else GR_0
+    avg <- .average_dup_concs(avg, x_0, cap)
     data.table::as.data.table(fit_drug_response_metrics(
-      avg, x_0 = if (nt == "RV") e_0 else GR_0, n_point_cutoff = n_point_cutoff,
+      avg, x_0 = x_0, n_point_cutoff = n_point_cutoff,
       range_conc = range_conc, force_fit = force_fit, pcutoff = pcutoff, cap = cap
     ))
   })
@@ -122,10 +130,37 @@ logisticFit <- function(concs,
   avg <- data.table::data.table(conc = concs, x = norm_values,
                                 x_std = std_norm_values, normalization_type = nt)
   data.table::setnames(avg, "conc", get_env_identifiers("concentration"))
+  avg <- .average_dup_concs(avg, x_0, cap)
   data.table::as.data.table(fit_drug_response_metrics(
     avg, x_0 = x_0, capping_fold = capping_fold, range_conc = range_conc,
     pcutoff = pcutoff, n_point_cutoff = n_point_cutoff, force_fit = force_fit, cap = cap
   ))
+}
+
+# The old logisticFit() capped the responses at x_0 + cap, then averaged the responses
+# at duplicated concentrations with a warning. fit_drug_response_metrics() takes one row
+# per concentration, so the deprecated wrappers do this before calling it.
+#' @keywords internal
+.average_dup_concs <- function(avg, x_0, cap) {
+  checkmate::assert_number(cap, lower = 0)
+  conc_id <- get_env_identifiers("concentration")
+  conc <- avg[[conc_id]]
+  if (anyDuplicated(conc[!is.na(conc)]) == 0L) {
+    return(avg)
+  }
+  warning("duplicates were found, averaging values", call. = FALSE)
+  if (is.na(x_0)) {
+    limit <- 1 + cap
+  } else {
+    limit <- x_0 + cap
+  }
+  nt <- avg$normalization_type[1]
+  avg$x <- pmin(avg$x, limit)
+  # x_std is absent when logisticFit() gets std_norm_values = NULL
+  sd_cols <- intersect(c("x", "x_std"), names(avg))
+  avg <- avg[, lapply(.SD, mean, na.rm = TRUE), by = conc_id, .SDcols = sd_cols]
+  avg$normalization_type <- nt
+  avg
 }
 
 #' Predict efficacy values given fit parameters and a concentration.
