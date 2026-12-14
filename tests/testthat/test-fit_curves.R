@@ -41,6 +41,100 @@ test_that("fit_curves() and logisticFit() are deprecated wrappers over the singl
 })
 
 
+# Two replicates per concentration, a balanced RV design with a constant x_std.
+.dup_concs <- 10 ^ seq(-3, 1, length.out = 6)
+.dup_x1 <- c(1.25, 0.93, 0.71, 0.42, 0.21, 0.12)
+.dup_x2 <- c(0.97, 0.91, 0.66, 0.47, 0.18, 0.09)
+# responses are capped at x_0 + cap before averaging
+.dup_x_avg <- (pmin(.dup_x1, 1.1) + pmin(.dup_x2, 1.1)) / 2
+
+# An unbalanced GR design with a varying x_std, fitted with x_0 = NA and cap = 0.2
+# (limit 1 + cap = 1.2), and the same data averaged by hand.
+.unbal <- data.table::data.table(
+  Concentration = rep(10 ^ seq(-3, 1, length.out = 6), c(3, 1, 2, 1, 3, 2)),
+  x = c(1.35, 1.05, 1.15, 0.98, 0.72, 0.64, 0.31, -0.05, 0.02, -0.12, -0.31, -0.25),
+  x_std = c(0.04, 0.06, 0.05, 0.08, 0.03, 0.07, 0.09, 0.05, 0.02, 0.04, 0.1, 0.06),
+  normalization_type = "GR"
+)
+.unbal_hand <- data.table::data.table(
+  Concentration = 10 ^ seq(-3, 1, length.out = 6),
+  x = c(mean(c(1.2, 1.05, 1.15)), 0.98, mean(c(0.72, 0.64)), 0.31,
+        mean(c(-0.05, 0.02, -0.12)), mean(c(-0.31, -0.25))),
+  x_std = c(mean(c(0.04, 0.06, 0.05)), 0.08, mean(c(0.03, 0.07)), 0.09,
+            mean(c(0.05, 0.02, 0.04)), mean(c(0.1, 0.06))),
+  normalization_type = "GR"
+)
+
+test_that("logisticFit() averages duplicated concentrations, as the old logisticFit() did", {
+  concs <- .dup_concs
+  warns <- capture_warnings(
+    dup <- logisticFit(rep(concs, 2), c(.dup_x1, .dup_x2), rep(0.05, 12))
+  )
+  expect_true(any(grepl("deprecated", warns)))
+  expect_true("duplicates were found, averaging values" %in% warns)
+  pre <- suppressWarnings(logisticFit(concs, .dup_x_avg, rep(0.05, 6)))
+  expect_equal(dup, pre)
+  # min of the two highest-concentration averages: (0.21 + 0.18) / 2, (0.12 + 0.09) / 2
+  expect_equal(dup$x_max, 0.105)
+
+  # no x_std column when std_norm_values is NULL
+  dup_null <- suppressWarnings(logisticFit(rep(concs, 2), c(.dup_x1, .dup_x2), NULL))
+  expect_equal(dup_null, suppressWarnings(logisticFit(concs, .dup_x_avg, NULL)))
+
+  # NA concentrations are not duplicates
+  warns <- capture_warnings(
+    logisticFit(c(concs, NA, NA), c(.dup_x1, 0.5, 0.5), rep(0.05, 8))
+  )
+  expect_false("duplicates were found, averaging values" %in% warns)
+
+  # GR, x_0 = NA, unbalanced replicates, varying x_std
+  gr_lower <- c(0.1, -1, -1, 1e-4)
+  warns <- capture_warnings(
+    got <- logisticFit(.unbal$Concentration, .unbal$x, .unbal$x_std, x_0 = NA,
+                       lower = gr_lower, cap = 0.2)
+  )
+  expect_true("duplicates were found, averaging values" %in% warns)
+  pre <- suppressWarnings(
+    logisticFit(.unbal_hand$Concentration, .unbal_hand$x, .unbal_hand$x_std, x_0 = NA,
+                lower = gr_lower, cap = 0.2)
+  )
+  expect_equal(got, pre)
+  expect_identical(got$normalization_type, "GR")
+  expect_equal(got$x_max, -0.28)
+  expect_equal(got$x_sd_avg, mean(.unbal_hand$x_std))
+})
+
+
+test_that("fit_curves() averages duplicated concentrations instead of stopping", {
+  df_ <- data.table::data.table(Concentration = rep(.dup_concs, 2),
+                                x = c(.dup_x1, .dup_x2), normalization_type = "RV")
+  warns <- capture_warnings(
+    got <- fit_curves(df_, series_identifiers = "Concentration", normalization_type = "RV")
+  )
+  expect_true("duplicates were found, averaging values" %in% warns)
+  pre_df <- data.table::data.table(Concentration = .dup_concs, x = .dup_x_avg,
+                                   normalization_type = "RV")
+  pre <- suppressWarnings(fit_curves(pre_df, series_identifiers = "Concentration",
+                                     normalization_type = "RV"))
+  expect_equal(got, pre)
+  expect_equal(got$x_max, 0.105)
+
+  # GR with GR_0 = NA; e_0 = 0.8 would give another cap limit if it were used for GR
+  warns <- capture_warnings(
+    got <- fit_curves(.unbal, series_identifiers = "Concentration", e_0 = 0.8,
+                      GR_0 = NA, cap = 0.2, normalization_type = "GR")
+  )
+  expect_true("duplicates were found, averaging values" %in% warns)
+  pre <- suppressWarnings(fit_curves(.unbal_hand, series_identifiers = "Concentration",
+                                     e_0 = 0.8, GR_0 = NA, cap = 0.2,
+                                     normalization_type = "GR"))
+  expect_equal(got, pre)
+  expect_identical(rownames(got), "GR_gDR")
+  expect_equal(got$x_max, -0.28)
+  expect_equal(got$x_sd_avg, mean(.unbal_hand$x_std))
+})
+
+
 test_that("the fit rejects logged concentrations", {
   df_resp2 <- data.table::copy(df_resp)[normalization_types == "RV"]
   df_resp2$normalization_type <- "RV"

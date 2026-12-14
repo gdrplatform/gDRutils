@@ -1,3 +1,6 @@
+## gDRutils 1.13.25 - 2026-12-14
+* handle duplicated concentrations in the deprecated `logisticFit()` and `fit_curves()` by averaging them with a warning
+
 ## gDRutils 1.13.24 - 2026-12-13
 * add the fit profile `time-course-standard`, slicing `Averaged` by `normalization_type` and `period`; declare RV and GR
 * support the standard assays of a time-course SE in `validate_SE()`; refuse an NA `period` and a `Duration` column
