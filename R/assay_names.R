@@ -1,13 +1,32 @@
-ASSAY_INFO_TBL <- data.table::data.table(
-  name = c("rawTreated", "Controls", "Normalized", "Averaged", "Metrics",
-           "excess", "scores", "isobolograms"),
-  pname = c("Raw Treated", "Controls", "Normalized", "Averaged", "Metrics",
-            "Excess", "Scores", "isobolograms"),
-  type = c("raw", "control", "normalized", "averaged", "metrics", "excess", "scores", "isobolograms"),
-  group = c("raw", "core", "core", "core", "core", "combo_excess", "combo_score", "combo_iso"),
-  data_type = c("single-agent", "single-agent", "single-agent", "single-agent",
-                "single-agent", "combo", "combo", "combo")
-)
+# The table of the assays that the accessors below know, built from the records of the built-in
+# experiment types (R/experiment_types.R) when it is read, so that the names are those the
+# pipeline writes and never a second spelling. A record holds the assays by stage; the table adds
+# what a record does not hold: the pretty name, the type and the group of an assay. The combination
+# assays are three of the four that the record declares under "other" (all_iso_points has no row);
+# a row whose assay a record does not declare is an error of the package, not of the caller.
+#
+# type, pname and group are fixed by the accessors; data_type is "single-agent" or "combo" (the key
+# of the combination record), the vocabulary the accessors have always had.
+#' @noRd
+.assay_info_tbl <- function() {
+  sa <- get_experiment_type("single-agent")[["assays"]]
+  combo <- get_experiment_type("combination")[["assays"]]
+  other <- function(nm) {
+    if (!nm %in% combo[["other"]]) {
+      stop(sprintf("The combination record does not declare the assay '%s'", nm), call. = FALSE)
+    }
+    nm
+  }
+  data.table::data.table(
+    name = c(sa[["raw"]], sa[["controls"]], sa[["normalized"]], sa[["averaged"]], sa[["metrics"]],
+             other("excess"), other("scores"), other("isobolograms")),
+    pname = c("Raw Treated", "Controls", "Normalized", "Averaged", "Metrics",
+              "Excess", "Scores", "isobolograms"),
+    type = c("raw", "control", "normalized", "averaged", "metrics", "excess", "scores", "isobolograms"),
+    group = c("raw", "core", "core", "core", "core", "combo_excess", "combo_score", "combo_iso"),
+    data_type = c(rep("single-agent", 5), rep(get_experiment_type("combination")[["key"]], 3))
+  )
+}
 
 
 #' get default assay names
@@ -37,10 +56,11 @@ get_env_assay_names <-
            data_type = NULL,
            prettify = FALSE,
            simplify = TRUE) {
-    assert_choices(type, choices = ASSAY_INFO_TBL$type, null.ok = TRUE)
-    assert_choices(group, choices = ASSAY_INFO_TBL$group, null.ok = TRUE)
+    assay_info <- .assay_info_tbl()
+    assert_choices(type, choices = assay_info$type, null.ok = TRUE)
+    assert_choices(group, choices = assay_info$group, null.ok = TRUE)
     assert_choices(data_type,
-                   choices = ASSAY_INFO_TBL$data_type,
+                   choices = assay_info$data_type,
                    null.ok = TRUE)
     checkmate::assert_flag(prettify)
 
@@ -59,9 +79,9 @@ get_env_assay_names <-
     v_filters <- filters[!are_null]
 
     if (all(are_null)) {
-      return(structure(ASSAY_INFO_TBL[[fname]], names = ASSAY_INFO_TBL$type))
+      return(structure(assay_info[[fname]], names = assay_info$type))
     }
-    df <- ASSAY_INFO_TBL
+    df <- assay_info
     for (filter in names(v_filters)) {
       df <- df[df[[eval(filter)]] %in% v_filters[[filter]], ]
     }
