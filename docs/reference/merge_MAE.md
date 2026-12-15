@@ -44,22 +44,23 @@ merge_MAE(
 
 - title:
 
-  String specifying the final DataSetDB title. If NULL, auto-generates.
+  String specifying the title of the merged dataset. If NULL,
+  auto-generates.
 
 - description:
 
-  String specifying the final DataSetDB description. If NULL,
+  String specifying the description of the merged dataset. If NULL,
   auto-generates.
 
 - source_name:
 
-  String specifying the standard DSDB source name. If NULL, auto-detects
-  or uses "merged_analysis".
+  String specifying the name of the source of the merged dataset. If
+  NULL, auto-detects or uses "merged_analysis".
 
 - source_id:
 
-  String specifying the unique DSDB source ID. If NULL, uses
-  "merged_dataset".
+  String specifying the unique ID of the source of the merged dataset.
+  If NULL, uses "merged_dataset".
 
 ## Value
 
