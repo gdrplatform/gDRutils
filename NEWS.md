@@ -1,3 +1,7 @@
+## gDRutils 1.13.30 - 2026-12-14
+* add a test that checks each built-in experiment type against its fit profiles, roles, assays and schema
+* add an opt-in regression gate (`GDR_REGRESSION_GATE=true`) of the golden objects, with its fixture and re-pin script
+
 ## gDRutils 1.13.28 - 2026-12-14
 * fix `gompertz_fit_fn()` refusing clean curves: fit the Gompertz on log dose (drc W1.4) instead of linear dose
 * change `gompertz_fit_fn()` to equal `weibull1_fit_fn()`; refit Gompertz assays made with 1.11.25 to 1.13.20
