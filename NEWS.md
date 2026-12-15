@@ -1,3 +1,7 @@
+## gDRutils 1.13.32 - 2026-12-15
+* remove the unused Dockerfile, which wrote a GitHub token into an image layer
+* fix the pkgdown site URL, which pointed to the gDRstyle site
+
 ## gDRutils 1.13.28 - 2026-12-14
 * fix `gompertz_fit_fn()` refusing clean curves: fit the Gompertz on log dose (drc W1.4) instead of linear dose
 * change `gompertz_fit_fn()` to equal `weibull1_fit_fn()`; refit Gompertz assays made with 1.11.25 to 1.13.20
@@ -939,4 +943,5 @@
 
 ## gDRutils 0.0.0.4 - 2020-06-10
 * including the masked field to be able to remove the masked data from averages
+
 
