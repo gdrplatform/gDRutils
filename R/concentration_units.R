@@ -392,12 +392,12 @@ set_drug_units <- function(se, units, source = "declared", converted_from = NULL
 # Internals
 ###############
 
-# Drug identifiers present in the object: the distinct values of the drug, drug2 and drug3
-# columns of the row data, in order of appearance, without NA, empty strings and untreated tags.
+# The row data column that holds each drug slot (drug, drug2, drug3) of the object, named by
+# the slot; a slot the row data has no column for is absent. An identifier can name several
+# alternative columns: the first one the row data has.
 #' @keywords internal
 #' @noRd
-.se_drug_ids <- function(se) {
-  rd <- SummarizedExperiment::rowData(se)
+.se_drug_columns <- function(se) {
   se_idfs <- S4Vectors::metadata(se)[["identifiers"]]
   role_column <- function(role) {
     if (identical(role, "drug")) {
@@ -408,20 +408,32 @@ set_drug_units <- function(se, units, source = "declared", converted_from = NULL
       IDENTIFIERS_LIST[[role]]
     }
   }
-  untreated <- se_idfs[["untreated_tag"]]
-  if (is.null(untreated)) {
-    untreated <- IDENTIFIERS_LIST[["untreated_tag"]]
-  }
-
-  ids <- character(0)
+  out <- character(0)
   for (role in c("drug", "drug2", "drug3")) {
-    # An identifier can name several alternative columns: the first one the row data has.
-    column <- intersect(role_column(role), colnames(rd))
-    if (length(column)) {
-      ids <- c(ids, as.character(rd[[column[[1L]]]]))
-    }
+    column <- intersect(role_column(role), colnames(SummarizedExperiment::rowData(se)))
+    if (length(column)) out[[role]] <- column[[1L]]
   }
-  ids <- unique(ids)
+  out
+}
+
+# The untreated tags of the object: its own, else the default ones.
+#' @keywords internal
+#' @noRd
+.se_untreated_tags <- function(se) {
+  untreated <- S4Vectors::metadata(se)[["identifiers"]][["untreated_tag"]]
+  if (is.null(untreated)) IDENTIFIERS_LIST[["untreated_tag"]] else untreated
+}
+
+# Drug identifiers present in the object: the distinct values of the drug, drug2 and drug3
+# columns of the row data, in order of appearance, without NA, empty strings and untreated tags.
+#' @keywords internal
+#' @noRd
+.se_drug_ids <- function(se) {
+  rd <- SummarizedExperiment::rowData(se)
+  untreated <- .se_untreated_tags(se)
+  ids <- unique(as.character(unlist(
+    lapply(.se_drug_columns(se), function(column) as.character(rd[[column]])), use.names = FALSE
+  )))
   ids[!is.na(ids) & nzchar(ids) & !ids %in% untreated]
 }
 

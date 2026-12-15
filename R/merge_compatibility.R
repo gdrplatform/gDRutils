@@ -18,9 +18,12 @@
 #'     \code{fit_source}, \code{fit_id}, function and solver.}
 #'   \item{\code{units}}{the concentration unit of each drug in each input, one row per
 #'     input and drug: \code{unit} and \code{unit_source} (see \code{\link{get_drug_units}}).
-#'     The drug is the drug as \code{merge_SE()} stacks it, with the batch part of the id
-#'     removed (\code{\link{remove_drug_batch}}), in whichever drug slot it stands. An input
-#'     without a unit record, or a drug the record does not list, reads as \code{uM}, assumed.}
+#'     The drug is the drug as \code{merge_SE()} stacks it: the value in the drug column of the
+#'     first input's identifiers, which an input with other drug columns is renamed to, with
+#'     the batch part of the id removed (\code{\link{remove_drug_batch}}), in whichever drug
+#'     slot it stands; the unit is the one the input records for the id of that row in its own
+#'     drug column. An input without a unit record, or a drug the record does not list, reads as
+#'     \code{uM}, assumed.}
 #'   \item{\code{fit_parameters}, \code{versions}}{the fit parameters and the package
 #'     versions each input was processed with.}
 #'   \item{\code{issues}}{what the others add up to, with a \code{severity}.}
@@ -385,36 +388,54 @@ print.merge_compatibility <- function(x, ...) {
 ###############
 
 # The unit of each drug of each input, as the merge stacks it: one row per input and drug.
-# `drug` is the id with its batch part removed, as merge_assay() does it, in whichever drug
-# slot (drug, drug2, drug3) it stands, so that the rows of the same drug meet in one group.
+# `drug` is the id as the merge stacks it: in the column of the target identifiers (the first
+# input's, or `target_identifiers`), after the columns of the input are renamed to them as
+# merge_assay() does it, with its batch part removed, in whichever drug slot (drug, drug2,
+# drug3) it stands, so that the rows of the same drug meet in one group. The record of an
+# input is keyed by the ids of its own drug columns, so the unit of a stacked id is the one of
+# the own id of the same row (see .stacked_drug_ids()).
 # Two batches of a drug in one input are two rows of the same input and drug when their units
 # differ, one when they do not.
 # An input without a record, and a drug the record does not list, is uM, assumed; the
 # fallback is made here, not by get_drug_units(), so that a merge does not spend the
 # once-per-session legacy warning: the report is where the assumption is made visible.
 # `input` is the position of the input, which stays unambiguous when two inputs share a name.
+# `target_input` gives, for each input, the position of the input whose identifiers it is
+# stacked with (the first one by default); merge_MAE() uses it to read each experiment as it
+# stands in the merged experiment of its name.
 #' @keywords internal
 #' @noRd
-.input_drug_units <- function(SElist) {
+.input_drug_units <- function(SElist, target_identifiers = NULL,
+                              target_input = rep(1L, length(SElist))) {
+  # an input without identifiers of its own reads the default ones; the identifier code says so
+  # when it is asked for the drug, and merge_compatibility() has said it already
+  quietly <- function(expr) {
+    withCallingHandlers(expr, warning = function(w) {
+      if (grepl("not found on se's identifiers", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    })
+  }
+  target_of <- function(i) {
+    if (!is.null(target_identifiers)) return(target_identifiers)
+    ids <- quietly(get_SE_identifiers(SElist[[target_input[[i]]]]))
+    Filter(function(v) is.character(v) && length(v) > 0L, ids[intersect(names(ids), names(IDENTIFIERS_LIST))])
+  }
   rows <- lapply(seq_along(SElist), function(i) {
     se <- SElist[[i]]
     record <- tryCatch(.read_drug_units_record(se), error = function(e) {
       stop(sprintf("input '%s': %s", names(SElist)[[i]], conditionMessage(e)), call. = FALSE)
     })
-    # an input without identifiers of its own reads the default ones; the identifier code says so
-    # when it is asked for the drug, and merge_compatibility() has said it already
-    ids <- withCallingHandlers(.se_drug_ids(se), warning = function(w) {
-      if (grepl("not found on se's identifiers", conditionMessage(w), fixed = TRUE)) {
-        invokeRestart("muffleWarning")
-      }
-    })
-    if (length(ids) == 0L) return(NULL)
+    target <- target_of(i)
+    # the merge reads the inputs under the identifiers of the result, so does this
+    pairs <- quietly(with_identifiers(target, .stacked_drug_ids(se, get_SE_identifiers(se), target)))
+    if (NROW(pairs) == 0L) return(NULL)
     out <- data.table::data.table(
-      input = i, data_source = names(SElist)[[i]], drug = remove_drug_batch(ids),
+      input = i, data_source = names(SElist)[[i]], drug = pairs$drug,
       unit = "uM", unit_source = "assumed", converted_from = NA_character_
     )
-    for (j in which(ids %in% names(record))) {
-      entry <- record[[ids[[j]]]]
+    for (j in which(pairs$own %in% names(record))) {
+      entry <- record[[pairs$own[[j]]]]
       data.table::set(out, j, "unit", entry$unit)
       data.table::set(out, j, "unit_source", entry$source)
       data.table::set(out, j, "converted_from", entry$converted_from)
@@ -429,6 +450,41 @@ print.merge_compatibility <- function(x, ...) {
     ))
   }
   unique(out)
+}
+
+
+# The drugs of one input as the merge stacks them: the pairs (own, drug) of the id in the
+# drug column of the input itself, which is what its unit record is keyed by, and the id in
+# the column of the target identifiers that merge_assay() stacks, row by row. The input is
+# renamed to the target identifiers by .to_target_identifiers(), the transformation of the
+# merge, on the columns of its row data and column data (the merge's table has both): with a
+# PSet-like target (drug and drug name in one column) a standard input keeps its drug names
+# in that column, whose values are not the ids of its record. The stacked id is the first
+# column of the slot the table has, which is the column get_drug_units() reads on the merged
+# object; its batch part is removed as merge_assay() does it. A slot with no column in the
+# table stacks as empty, and has no pair.
+#' @keywords internal
+#' @noRd
+.stacked_drug_ids <- function(se, own_identifiers, target_identifiers) {
+  columns <- .se_drug_columns(se)
+  none <- data.table::data.table(own = character(0), drug = character(0))
+  if (length(columns) == 0L) return(none)
+  rd <- data.table::as.data.table(SummarizedExperiment::rowData(se))
+  own_ids <- lapply(columns, function(column) as.character(rd[[column]]))
+  for (n in setdiff(colnames(SummarizedExperiment::colData(se)), names(rd))) {
+    data.table::set(rd, j = n, value = NA)
+  }
+  rd <- .to_target_identifiers(rd, own_identifiers, target_identifiers)
+  untreated <- .se_untreated_tags(se)
+  pairs <- lapply(names(columns), function(role) {
+    stacked <- intersect(get_env_identifiers(role), names(rd))
+    if (length(stacked) == 0L) return(none)
+    data.table::data.table(own = own_ids[[role]], drug = remove_drug_batch(rd[[stacked[[1L]]]]))
+  })
+  pairs <- unique(data.table::rbindlist(pairs))
+  keep <- !is.na(pairs$own) & nzchar(pairs$own) & !pairs$own %in% untreated &
+    !is.na(pairs$drug) & nzchar(pairs$drug)
+  pairs[keep, ]
 }
 
 

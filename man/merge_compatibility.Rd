@@ -39,9 +39,12 @@ assay.}
 \code{fit_source}, \code{fit_id}, function and solver.}
 \item{\code{units}}{the concentration unit of each drug in each input, one row per
 input and drug: \code{unit} and \code{unit_source} (see \code{\link{get_drug_units}}).
-The drug is the drug as \code{merge_SE()} stacks it, with the batch part of the id
-removed (\code{\link{remove_drug_batch}}), in whichever drug slot it stands. An input
-without a unit record, or a drug the record does not list, reads as \code{uM}, assumed.}
+The drug is the drug as \code{merge_SE()} stacks it: the value in the drug column of the
+first input's identifiers, which an input with other drug columns is renamed to, with
+the batch part of the id removed (\code{\link{remove_drug_batch}}), in whichever drug
+slot it stands; the unit is the one the input records for the id of that row in its own
+drug column. An input without a unit record, or a drug the record does not list, reads as
+\code{uM}, assumed.}
 \item{\code{fit_parameters}, \code{versions}}{the fit parameters and the package
 versions each input was processed with.}
 \item{\code{issues}}{what the others add up to, with a \code{severity}.}

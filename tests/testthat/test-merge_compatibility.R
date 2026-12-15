@@ -686,6 +686,178 @@ test_that("merge_SE fills the name columns from an input whose identifiers share
 })
 
 
+# The units of inputs that name the drug in different columns. The record of an input is keyed by
+# the ids of its own drug column (Gnumber for the standard input, DrugName for a PSet-like one),
+# and the merge stacks the column of the first input's identifiers: with the PSet-like input first
+# that is DrugName, in which the standard input has its drug names, not the ids of its record.
+test_that("the units of a PSet-like first input and a standard input are read in the stacked column", {
+  reset_env_identifiers()
+  on.exit(reset_env_identifiers(), add = TRUE)
+  pset <- .as_pset_like(se_mc)
+  pset_names <- .se_drug_ids(pset)
+  expect_setequal(pset_names, SummarizedExperiment::rowData(se_mc)$DrugName)
+  one <- pset_names[[1L]]
+
+  pset_nM <- .mc_units(pset, "nM")
+  report <- merge_compatibility(list(pset = pset_nM, ref = se_declared))
+
+  # the standard input is read under the drug names, which the merge stacks, with its own unit
+  expect_setequal(report$units$drug, pset_names)
+  expect_identical(NROW(report$units), 2L * length(pset_names))
+  expect_identical(unique(report$units$unit[report$units$data_source == "pset"]), "nM")
+  expect_identical(unique(report$units$unit[report$units$data_source == "ref"]), "uM")
+  issues <- report$issues[report$issues$topic == "units", ]
+  expect_identical(issues$severity, "contradiction")
+  expect_match(issues$detail, sprintf("'%s'", one), fixed = TRUE)
+  expect_match(issues$detail, "pset = nM (declared), ref = uM (declared)", fixed = TRUE)
+
+  # the merge stops, also with allow_mismatch; so does merge_assay()
+  expect_error(merge_SE(list(pset = pset_nM, ref = se_declared)), "contradict each other")
+  expect_error(merge_SE(list(pset = pset_nM, ref = se_declared)), "pset = nM (declared)", fixed = TRUE)
+  expect_error(merge_SE(list(pset = pset_nM, ref = se_declared), allow_mismatch = TRUE),
+               "not even with allow_mismatch", fixed = TRUE)
+  expect_error(merge_assay(list(pset = pset_nM, ref = se_declared), "Metrics"), "contradict each other")
+  expect_error(merge_metadata(list(pset = pset_nM, ref = se_declared), "drug_units"),
+               "differ between the inputs", fixed = TRUE)
+
+  # the other way round: the unit of the standard input differs, the PSet-like one is uM
+  expect_error(merge_SE(list(pset = .mc_units(pset, "uM"), ref = .mc_units(se_mc, "nM"))),
+               "pset = uM (declared), ref = nM (declared)", fixed = TRUE)
+})
+
+test_that("a unit assumed in one input and declared otherwise in the other is found with a PSet-like first input", {
+  reset_env_identifiers()
+  on.exit(reset_env_identifiers(), add = TRUE)
+  pset <- .as_pset_like(se_mc)
+  pset_nM <- .mc_units(pset, "nM")
+
+  # declared nM against the uM an input without a record is assumed to have
+  expect_error(merge_SE(list(pset = pset_nM, legacy = se_mc)), "pset = nM (declared), legacy = uM (assumed)",
+               fixed = TRUE)
+  # assumed first, declared nM second
+  expect_error(merge_SE(list(pset = pset, ref = .mc_units(se_mc, "nM"))),
+               "pset = uM (assumed), ref = nM (declared)", fixed = TRUE)
+  # assumed uM against declared uM is a difference: it merges, and the record says assumed
+  report <- merge_compatibility(list(pset = pset, ref = se_declared))
+  issues <- report$issues[report$issues$topic == "units", ]
+  expect_identical(issues$severity, "difference")
+  merged <- suppressWarnings(merge_SE(list(pset = pset, ref = se_declared)))
+  record <- S4Vectors::metadata(merged)$drug_units$units
+  expect_setequal(names(record), .se_drug_ids(pset))
+  expect_identical(unique(vapply(record, `[[`, "", "unit")), "uM")
+  expect_identical(unique(vapply(record, `[[`, "", "source")), "assumed")
+})
+
+test_that("a PSet-like first input and a standard input with the same unit merge, with one record per drug", {
+  reset_env_identifiers()
+  on.exit(reset_env_identifiers(), add = TRUE)
+  pset <- .as_pset_like(se_mc)
+  pset_names <- .se_drug_ids(pset)
+
+  for (unit in c("nM", "uM")) {
+    merged <- merge_SE(list(pset = .mc_units(pset, unit), ref = .mc_units(se_mc, unit)))
+    record <- S4Vectors::metadata(merged)$drug_units$units
+    # the keys are the ids the merged object stacks, and no others (not the ids of the standard record)
+    expect_setequal(names(record), pset_names)
+    expect_identical(unique(vapply(record, `[[`, "", "unit")), unit)
+    expect_identical(unique(vapply(record, `[[`, "", "source")), "declared")
+    units <- suppressWarnings(get_drug_units(merged))
+    expect_setequal(units$drug, pset_names)
+    expect_identical(unique(units$unit), unit)
+    expect_identical(unique(units$unit_source), "declared")
+    # each input keeps its own record under the provenance
+    sources <- get_SE_provenance(merged)$sources
+    expect_setequal(names(sources$ref$metadata$drug_units$units), .se_drug_ids(se_mc))
+    expect_setequal(names(sources$pset$metadata$drug_units$units), pset_names)
+  }
+
+  # the units of different drugs differ: each drug keeps its unit, the same in both inputs
+  one <- pset_names[[1L]]
+  merged <- merge_SE(list(
+    pset = .mc_units(.mc_units(pset, "uM"), "nM", drugs = one),
+    ref = .mc_units(.mc_units(se_mc, "uM"), "nM", drugs = .se_drug_ids(se_mc)[[1L]])
+  ))
+  record <- S4Vectors::metadata(merged)$drug_units$units
+  expect_identical(record[[one]]$unit, "nM")
+  expect_identical(unique(vapply(record[setdiff(names(record), one)], `[[`, "", "unit")), "uM")
+})
+
+test_that("with the standard input first a PSet-like input stacks under its own names, with its own unit", {
+  reset_env_identifiers()
+  on.exit(reset_env_identifiers(), add = TRUE)
+  pset <- .as_pset_like(se_mc)
+  pset_names <- .se_drug_ids(pset)
+
+  # the drug names of the PSet-like input land in the Gnumber column, next to the Gnumber ids of
+  # the standard input: they are other keys, so two units are not one drug with two units
+  report <- merge_compatibility(list(ref = se_declared, pset = .mc_units(pset, "nM")))
+  expect_setequal(report$units$drug[report$units$data_source == "ref"], mc_drugs)
+  expect_setequal(report$units$drug[report$units$data_source == "pset"], pset_names)
+  expect_identical(NROW(report$issues[report$issues$topic == "units", ]), 0L)
+  merged <- merge_SE(list(ref = se_declared, pset = .mc_units(pset, "nM")))
+  units <- suppressWarnings(get_drug_units(merged))
+  expect_setequal(units$drug, c(mc_drugs, pset_names))
+  expect_identical(unique(units$unit[units$drug %in% mc_drugs]), "uM")
+  expect_identical(unique(units$unit[units$drug %in% pset_names]), "nM")
+})
+
+test_that("two ids of one input that stack under one name are one drug with two units", {
+  reset_env_identifiers()
+  on.exit(reset_env_identifiers(), add = TRUE)
+  pset <- .as_pset_like(se_mc)
+  ref <- se_mc
+  rd <- SummarizedExperiment::rowData(ref)
+  rd$DrugName[[2L]] <- rd$DrugName[[1L]]
+  SummarizedExperiment::rowData(ref) <- rd
+  ids <- .se_drug_ids(ref)
+  ref <- .mc_units(.mc_units(ref, "uM"), "nM", drugs = ids[[2L]])
+  shared <- rd$DrugName[[1L]]
+
+  # under its own ids the two drugs have a unit each
+  expect_identical(NROW(.unit_issues_of(a = ref, b = ref)), 0L)
+  # stacked under the drug names of a PSet-like first input they are one drug
+  issues <- .unit_issues_of(pset = pset, ref = ref)
+  contradiction <- issues[issues$severity == "contradiction", ]
+  expect_identical(NROW(contradiction), 1L)
+  expect_match(contradiction$detail, sprintf("drug '%s' differs", shared), fixed = TRUE)
+  expect_match(contradiction$detail, "ref = uM (declared), ref = nM (declared)", fixed = TRUE)
+  expect_error(merge_SE(list(pset = pset, ref = ref)), "contradict each other")
+})
+
+
+test_that("merge_assay reads the drugs under the target identifiers it is given", {
+  reset_env_identifiers()
+  on.exit(reset_env_identifiers(), add = TRUE)
+  pset_nM <- .mc_units(.as_pset_like(se_mc), "nM")
+  inputs <- list(pset = pset_nM, ref = se_declared)
+
+  # the first input's identifiers are the default target, and the argument is honoured
+  expect_error(merge_assay(inputs, "Metrics", target_identifiers = get_SE_identifiers(pset_nM)),
+               "contradict each other")
+  expect_no_error(merge_assay(inputs, "Metrics", target_identifiers = get_SE_identifiers(se_declared)))
+  expect_identical(get_env_identifiers("drug"), "Gnumber")
+})
+
+test_that("merge_MAE reads the drugs of each experiment as it stands in the merged experiment", {
+  reset_env_identifiers()
+  on.exit(reset_env_identifiers(), add = TRUE)
+  pset <- .as_pset_like(se_mc)
+  mae_of <- function(se) {
+    suppressWarnings(MultiAssayExperiment::MultiAssayExperiment(experiments = list("single-agent" = se)))
+  }
+  pset_nM <- mae_of(.mc_units(pset, "nM"))
+  ref_uM <- mae_of(se_declared)
+
+  # stopped before any experiment is merged, naming the input and the experiment of each unit
+  expect_error(merge_MAE(list(a = pset_nM, b = ref_uM)),
+               "a/single-agent = nM (declared), b/single-agent = uM (declared)", fixed = TRUE)
+  expect_error(merge_MAE(list(a = pset_nM, b = ref_uM), allow_mismatch = TRUE), "contradict each other")
+  expect_no_error(suppressWarnings(merge_MAE(list(a = pset_nM, b = mae_of(.mc_units(se_mc, "nM"))))))
+  # with the standard input first the drugs are stacked under other keys: nothing to stop
+  expect_no_error(suppressWarnings(merge_MAE(list(b = ref_uM, a = pset_nM))))
+})
+
+
 test_that("merge_SE keeps every input under provenance$sources, with its metadata", {
   fitted <- .fit_mc(se_declared, "mine")
   bare <- se_mc

@@ -338,7 +338,7 @@ merge_assay <- function(SElist,
   checkmate::assert_list(target_identifiers, types = "character", names = "unique", null.ok = TRUE)
   SElist <- .name_inputs(SElist)
 
-  issues <- .unit_issues(.input_drug_units(SElist))
+  issues <- .unit_issues(.input_drug_units(SElist, target_identifiers))
   .stop_on_unit_contradictions(issues$detail[issues$severity == "contradiction"])
 
   .merge_assay(SElist, assay_name, additional_col_name, discard_keys, target_identifiers)
@@ -381,17 +381,21 @@ merge_assay <- function(SElist,
   MAElist <- .name_inputs(MAElist)
   ses <- list()
   labels <- character(0)
+  exp_names <- character(0)
   for (i in seq_along(MAElist)) {
     experiments <- MultiAssayExperiment::experiments(MAElist[[i]])
     for (exp_name in names(experiments)) {
       if (!inherits(experiments[[exp_name]], "SummarizedExperiment")) next
       ses[[length(ses) + 1L]] <- experiments[[exp_name]]
       labels <- c(labels, sprintf("%s/%s", names(MAElist)[[i]], exp_name))
+      exp_names <- c(exp_names, exp_name)
     }
   }
   if (length(ses) == 0L) return(invisible(NULL))
   names(ses) <- labels
-  issues <- .unit_issues(.input_drug_units(ses))
+  # an experiment stands in the merged MAE as merge_SE() makes it, with the identifiers of the
+  # first input that has the experiment: its drugs are read in the columns that stack
+  issues <- .unit_issues(.input_drug_units(ses, target_input = match(exp_names, exp_names)))
   .stop_on_unit_contradictions(issues$detail[issues$severity == "contradiction"])
 }
 
