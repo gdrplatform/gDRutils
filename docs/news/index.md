@@ -1,5 +1,12 @@
 # Changelog
 
+## gDRutils 1.13.30 - 2026-12-14
+
+- add a test that checks each built-in experiment type against its fit
+  profiles, roles, assays and schema
+- add an opt-in regression gate (`GDR_REGRESSION_GATE=true`) of the
+  golden objects, with its fixture and re-pin script
+
 ## gDRutils 1.13.28 - 2026-12-14
 
 - fix
