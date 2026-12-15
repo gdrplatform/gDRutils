@@ -1,3 +1,7 @@
+## gDRutils 1.13.32 - 2026-12-15
+* remove the unused Dockerfile, which wrote a GitHub token into an image layer
+* fix the pkgdown site URL, which pointed to the gDRstyle site
+
 ## gDRutils 1.13.31 - 2026-12-14
 * remove references to internal components from the documentation
 
