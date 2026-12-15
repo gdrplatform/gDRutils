@@ -3,6 +3,13 @@
 * make `merge_SE()`, `merge_MAE()` and `merge_assay()` stop for a drug with two units, also with `allow_mismatch`
 * set the unit record of a merged object per drug; keep each input's in the provenance; stop for a malformed record
 
+## gDRutils 1.13.28 - 2026-12-14
+* fix `gompertz_fit_fn()` refusing clean curves: fit the Gompertz on log dose (drc W1.4) instead of linear dose
+* change `gompertz_fit_fn()` to equal `weibull1_fit_fn()`; refit Gompertz assays made with 1.11.25 to 1.13.20
+
+## gDRutils 1.13.27 - 2026-12-14
+* fix `merge_SE()` leaving name columns empty for a later input whose identifiers share a column, as in PSet imports
+
 ## gDRutils 1.13.26 - 2026-12-14
 * fix averaging of replicates that differ in `fit_id` or `fit_message`; the best-r2 row is kept per r2 column
 * exclude flat `fit_id` and `fit_message` columns from `get_additional_variables()`, so they no longer split duplicates
