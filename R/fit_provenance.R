@@ -5,7 +5,7 @@
 # Every fit written by apply_fit() / apply_fits() leaves its recipe in
 # metadata(se)$provenance, so a stored object says which code produced each result
 # and the fit can be re-run later. The entry holds plain lists, strings and numbers
-# only: it serializes to qs2 and DSDB as is and can be exported to JSON.
+# only: it serializes to qs2 as is and can be exported to JSON.
 #
 #   provenance
 #     schema_version  integer, bumped when the layout changes

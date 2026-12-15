@@ -32,13 +32,15 @@ i.e. the same \code{fit_source} was produced by different fits (see
 apply to concentration units: a drug that has different units in the experiments of the
 inputs always stops the merge.}
 
-\item{title}{String specifying the final DataSetDB title. If NULL, auto-generates.}
+\item{title}{String specifying the title of the merged dataset. If NULL, auto-generates.}
 
-\item{description}{String specifying the final DataSetDB description. If NULL, auto-generates.}
+\item{description}{String specifying the description of the merged dataset. If NULL, auto-generates.}
 
-\item{source_name}{String specifying the standard DSDB source name. If NULL, auto-detects or uses "merged_analysis".}
+\item{source_name}{String specifying the name of the source of the merged dataset.
+If NULL, auto-detects or uses "merged_analysis".}
 
-\item{source_id}{String specifying the unique DSDB source ID. If NULL, uses "merged_dataset".}
+\item{source_id}{String specifying the unique ID of the source of the merged dataset.
+If NULL, uses "merged_dataset".}
 }
 \value{
 Merged MultiAssayExperiment object.

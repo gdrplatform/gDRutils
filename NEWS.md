@@ -1,7 +1,14 @@
-## gDRutils 1.13.29 - 2026-12-14
+## gDRutils 1.13.33 - 2026-12-15
 * add a `units` table to `merge_compatibility()`: assumed units are a difference, the print lists each input's units
-* make `merge_SE()`, `merge_MAE()` and `merge_assay()` stop for a drug with two units, also with `allow_mismatch`
+* make `merge_SE()`, `merge_MAE()`, `merge_assay()` stop for two units of a drug, also with other drug columns
 * set the unit record of a merged object per drug; keep each input's in the provenance; stop for a malformed record
+
+## gDRutils 1.13.31 - 2026-12-14
+* remove references to internal components from the documentation
+
+## gDRutils 1.13.30 - 2026-12-14
+* add a test that checks each built-in experiment type against its fit profiles, roles, assays and schema
+* add an opt-in regression gate (`GDR_REGRESSION_GATE=true`) of the golden objects, with its fixture and re-pin script
 
 ## gDRutils 1.13.28 - 2026-12-14
 * fix `gompertz_fit_fn()` refusing clean curves: fit the Gompertz on log dose (drc W1.4) instead of linear dose
