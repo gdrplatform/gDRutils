@@ -1,7 +1,7 @@
 # Build a per-cell wrapper for apply_bumpy_function
 
 Iterates over each slice of the cell (see
-[`.cell_slices()`](https://gdrplatform.github.io/gDRstyle/reference/dot-cell_slices.md):
+[`.cell_slices()`](https://gdrplatform.github.io/gDRutils/reference/dot-cell_slices.md):
 the values of the first slicing column, times the values present of the
 others), calls fit_fn on the rows of the slice, stamps fit_source and
 the slicing column values, and rbinds all results. Respects on_error

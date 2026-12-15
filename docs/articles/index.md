@@ -2,4 +2,4 @@
 
 ### All vignettes
 
-- [gDRutils](https://gdrplatform.github.io/gDRstyle/articles/gDRutils.md):
+- [gDRutils](https://gdrplatform.github.io/gDRutils/articles/gDRutils.md):

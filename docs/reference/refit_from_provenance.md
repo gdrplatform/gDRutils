@@ -57,7 +57,7 @@ evaluating its code runs that code in your session.
 
 ## See also
 
-[`check_reproducibility`](https://gdrplatform.github.io/gDRstyle/reference/check_reproducibility.md)
+[`check_reproducibility`](https://gdrplatform.github.io/gDRutils/reference/check_reproducibility.md)
 
 ## Examples
 

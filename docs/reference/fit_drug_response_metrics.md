@@ -6,11 +6,11 @@ model with `x_0` fixed at 1; set `x_0` to fix it elsewhere (the
 combination co-treatment fits) or to `NA` to fit it (4-parameter model).
 Priors and bounds per normalization type come from
 `inst/extdata/fit_profiles.json`. The optimiser is `solver`,
-[`solver_drc`](https://gdrplatform.github.io/gDRstyle/reference/solver_drc.md)
+[`solver_drc`](https://gdrplatform.github.io/gDRutils/reference/solver_drc.md)
 by default; any function with its signature can replace it. For use with
-[`apply_fit_to_se`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit_to_se.md)
+[`apply_fit_to_se`](https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.md)
 or
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md).
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md).
 
 ## Usage
 
@@ -48,7 +48,7 @@ fit_drug_response_metrics(
 - capping_fold:
 
   numeric capping fold passed to
-  [`cap_xc50`](https://gdrplatform.github.io/gDRstyle/reference/cap_xc50.md)
+  [`cap_xc50`](https://gdrplatform.github.io/gDRutils/reference/cap_xc50.md)
 
 - range_conc:
 
@@ -83,9 +83,9 @@ fit_drug_response_metrics(
 - solver:
 
   function fitting the Hill parameters, with the signature of
-  [`solver_drc`](https://gdrplatform.github.io/gDRstyle/reference/solver_drc.md)
+  [`solver_drc`](https://gdrplatform.github.io/gDRutils/reference/solver_drc.md)
   (the default). See
-  [`get_solvers`](https://gdrplatform.github.io/gDRstyle/reference/get_solvers.md).
+  [`get_solvers`](https://gdrplatform.github.io/gDRutils/reference/get_solvers.md).
 
 - solver_control:
 
@@ -121,7 +121,7 @@ A constant fit reports the flat curve: `x_0 = x_inf = x_mean`.
 
 ## See also
 
-[`fit_drug_response_metrics_4p`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics_4p.md)
+[`fit_drug_response_metrics_4p`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics_4p.md)
 for a 4-parameter variant that fits `x_0` freely.
 
 ## Examples

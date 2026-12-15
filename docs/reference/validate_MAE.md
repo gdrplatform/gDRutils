@@ -2,7 +2,7 @@
 
 Function validates correctness of SE included in MAE by checking
 multiple cases (each experiment against the assays of its type, see
-[`validate_SE`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md)):
+[`validate_SE`](https://gdrplatform.github.io/gDRutils/reference/validate_SE.md)):
 
 - detection of duplicated rowData/colData,
 
@@ -36,9 +36,9 @@ if the MultiAssayExperiment is not valid.
 
 The experiments of `mae` must be named after types of the
 experiment-type registry
-([`get_supported_experiments()`](https://gdrplatform.github.io/gDRstyle/reference/get_supported_experiments.md)):
+([`get_supported_experiments()`](https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.md)):
 the built-in ones and the types registered in the session with
-[`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md).
+[`register_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.md).
 A registered type is accepted exactly as a built-in one is, against the
 assays its record requires; in a session that has not registered it, an
 experiment of that name is refused. Because `validate_MAE()` accepts

@@ -33,7 +33,7 @@ invisibly. `with_experiment_types()`: the value of `code`.
 
 Use these for examples and tests, which must not leave a type behind:
 every type that is registered is listed by
-[`get_supported_experiments`](https://gdrplatform.github.io/gDRstyle/reference/get_supported_experiments.md)
+[`get_supported_experiments`](https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.md)
 for the rest of the session. The fit profiles registered for a type are
 not part of what is restored. Called at the top level (the console),
 there is no function to return from, so `local_experiment_types()` warns
@@ -41,8 +41,8 @@ and nothing is restored.
 
 ## See also
 
-[`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md),
-[`unregister_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/unregister_experiment_type.md)
+[`register_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.md),
+[`unregister_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/unregister_experiment_type.md)
 
 ## Examples
 

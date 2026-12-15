@@ -1,8 +1,8 @@
 # Get the provenance of fits stored in a SummarizedExperiment
 
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
 and
-[`apply_fits`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.md)
+[`apply_fits`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.md)
 record a recipe for every fit in `metadata(se)$provenance`. These
 functions read it back.
 
@@ -41,7 +41,7 @@ summarize_fit_provenance(se)
 - data_source:
 
   string; for an SE built by
-  [`merge_SE`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md),
+  [`merge_SE`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md),
   the name of the merged object the rows come from (the `data_source`
   column). `NULL` reads the fits done on `se` itself.
 
@@ -71,7 +71,7 @@ A recipe contains:
   (values the function uses from its environment), `helpers` (source of
   helper functions it calls) and `dependencies` (versions of the
   packages it calls) for any other function; `info` set with
-  [`set_fit_fn_info`](https://gdrplatform.github.io/gDRstyle/reference/set_fit_fn_info.md);
+  [`set_fit_fn_info`](https://gdrplatform.github.io/gDRutils/reference/set_fit_fn_info.md);
   `env` for declared runtime dependencies.
 
 - `fit_args`:
@@ -94,7 +94,7 @@ alone.
 
 For a summary assay, `get_fit_provenance()` returns the recipe of the
 fit that wrote it. For an SE built by
-[`merge_SE`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md),
+[`merge_SE`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md),
 the recipes of the merged objects are kept per `data_source`.
 
 ## Examples
@@ -122,7 +122,7 @@ summarize_fit_provenance(se)
 #>                                               fn solver
 #>                                           <char> <char>
 #> 1:  gDRutils::fit_drug_response_metrics (1.13.4)    drc
-#> 2: gDRutils::fit_drug_response_metrics (1.13.31)    drc
+#> 2: gDRutils::fit_drug_response_metrics (1.13.32)    drc
 #>                                                                                                        fit_args
 #>                                                                                                          <char>
 #> 1: capping_fold = 5, range_conc = c(0.005, 5), pcutoff = 0.05, n_point_cutoff = 4, force_fit = FALSE, cap = 0.1

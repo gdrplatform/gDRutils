@@ -89,7 +89,7 @@ once per R session (condition classes `gDR_units_legacy_assumed` and
 assumption; the library does not refuse a missing unit.
 
 `set_drug_units()` validates every unit with
-[`normalize_unit`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md)
+[`normalize_unit`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md)
 and stores the canonical spelling. The units of the drugs that are not
 named are kept; a named drug replaces its entry. A record with a
 `schema_version` higher than this version of gDRutils reads is refused

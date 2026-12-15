@@ -1,9 +1,9 @@
 # Register a solver for the Hill fit
 
 Records a solver under a name so it can be listed with
-[`get_solvers()`](https://gdrplatform.github.io/gDRstyle/reference/get_solvers.md).
+[`get_solvers()`](https://gdrplatform.github.io/gDRutils/reference/get_solvers.md).
 Any function with the
-[`solver_drc`](https://gdrplatform.github.io/gDRstyle/reference/solver_drc.md)
+[`solver_drc`](https://gdrplatform.github.io/gDRutils/reference/solver_drc.md)
 signature can be passed to `fit_drug_response_metrics(solver = )`
 whether or not it is registered; the registry is a menu.
 

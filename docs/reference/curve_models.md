@@ -1,7 +1,7 @@
 # Alternative dose-response curve models
 
 Fit functions for
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md),
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md),
 each fitting one curve shape from `drc` to the averaged response of a
 single-agent experiment.
 
@@ -26,7 +26,7 @@ hormesis_fit_fn(avg_dt, x_col = "x", conc_col = "Concentration")
 - avg_dt:
 
   `data.table` for one drug, cell line and normalization type, as
-  [`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+  [`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
   supplies it.
 
 - x_col:
@@ -45,7 +45,7 @@ Named list of one row: the model's parameters, then `r2`, `converged`,
 ## Details
 
 These complement
-[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md),
+[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md),
 which fits the 4-parameter log-logistic the processing pipeline uses.
 Reach for one of these when that shape is the wrong one: `ll3_fit_fn`
 when a curve is too sparse or too shallow to support four free
@@ -61,7 +61,7 @@ concentration of half response.
 
 Each returns the model's own parameters rather than the `Metrics`
 schema. Parameters playing the same role across models share the names
-[`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md)
+[`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md)
 uses — `h` for the slope, `x_0` and `x_inf` for the asymptotes, `ec50`
 for the inflection point — and the rest are named for what they are.
 Write them to an assay of their own: an assay of these is not the
@@ -93,8 +93,8 @@ as a failure.
 
 ## See also
 
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md),
-[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md)
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md),
+[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md)
 
 ## Examples
 

@@ -2,13 +2,13 @@
 
 Returns the ids of the normalizations that the record of an experiment
 type declares (the `normalizations` field, see
-[`get_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_type.md)):
+[`get_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_type.md)):
 the values that `normalization_type` takes in the assays of the type.
 The built-in cell-growth types (single-agent, combination and
 co-dilution) declare `"RV"` (relative viability) and `"GR"` (growth-rate
 inhibition value); time-course declares the same two, each computed for
 the time windows (periods) of the experiment. A type registered with
-[`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md)
+[`register_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.md)
 declares its own, or the slicing values of its fit profiles when it
 declares none.
 
@@ -37,8 +37,8 @@ uses it yet.
 
 ## See also
 
-[`get_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_type.md),
-[`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md)
+[`get_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_type.md),
+[`register_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.md)
 
 ## Examples
 

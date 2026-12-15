@@ -2,9 +2,9 @@
 
 Attach a short human-readable description to a fit function. It is
 copied into the recipe that
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
 and
-[`apply_fits`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.md)
+[`apply_fits`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.md)
 record in `metadata(se)$provenance`, so a stored object says not only
 which function produced a fit but also what that function does.
 
@@ -51,7 +51,7 @@ set_fit_fn_info(
 
 ## See also
 
-[`get_fit_provenance`](https://gdrplatform.github.io/gDRstyle/reference/fit_provenance.md)
+[`get_fit_provenance`](https://gdrplatform.github.io/gDRutils/reference/fit_provenance.md)
 
 ## Examples
 

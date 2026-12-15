@@ -24,7 +24,7 @@ validate_identifiers(
 
   Named list of identifiers where the `names` are standardized
   identifier names. If not passed, defaults to
-  [`get_env_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/identifiers.md).
+  [`get_env_identifiers()`](https://gdrplatform.github.io/gDRutils/reference/identifiers.md).
 
 - req_ids:
 
@@ -35,7 +35,7 @@ validate_identifiers(
 
   Character vector of standardized identifiers names where only one
   identifier value is expected. If not passed, defaults to
-  [`get_expect_one_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/get_expect_one_identifiers.md).
+  [`get_expect_one_identifiers()`](https://gdrplatform.github.io/gDRutils/reference/get_expect_one_identifiers.md).
 
 ## Value
 

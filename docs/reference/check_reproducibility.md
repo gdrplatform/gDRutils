@@ -1,7 +1,7 @@
 # Check that recorded fits can be reproduced
 
 Re-run each recorded fit with
-[`refit_from_provenance`](https://gdrplatform.github.io/gDRstyle/reference/refit_from_provenance.md)
+[`refit_from_provenance`](https://gdrplatform.github.io/gDRutils/reference/refit_from_provenance.md)
 and compare the new rows with the stored ones.
 
 ## Usage
@@ -73,6 +73,6 @@ check_reproducibility(se)
 #> 2: custom_hill       hill 74e28759241a         TRUE    200
 #>                                                                                                                                                                      detail
 #>                                                                                                                                                                      <char>
-#> 1: Column 'ec50': Mean relative difference: 2.314282e-07; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.31 is installed; results may differ
+#> 1: Column 'ec50': Mean relative difference: 2.314282e-07; gDRutils::fit_drug_response_metrics was recorded with version 1.13.4 but 1.13.32 is installed; results may differ
 #> 2:                                                                                                                                                            results match
 ```

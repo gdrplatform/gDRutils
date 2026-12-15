@@ -50,22 +50,22 @@ active before, invisibly. `with_identifiers()` and
 ## Details
 
 Prefer these to
-[`set_env_identifier()`](https://gdrplatform.github.io/gDRstyle/reference/identifiers.md),
+[`set_env_identifier()`](https://gdrplatform.github.io/gDRutils/reference/identifiers.md),
 which changes the identifiers for the rest of the session. Called at the
 top level (the console), there is no function to return from, so
 `local_identifiers()` warns and the identifiers stay set, as with
-[`set_env_identifier()`](https://gdrplatform.github.io/gDRstyle/reference/identifiers.md).
+[`set_env_identifier()`](https://gdrplatform.github.io/gDRutils/reference/identifiers.md).
 
 An SE built by gDRcore stores the identifiers it was built with, and the
 functions that read an SE
-([`convert_se_assay_to_dt()`](https://gdrplatform.github.io/gDRstyle/reference/convert_se_assay_to_dt.md),
-[`validate_SE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md),
-[`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md),
+([`convert_se_assay_to_dt()`](https://gdrplatform.github.io/gDRutils/reference/convert_se_assay_to_dt.md),
+[`validate_SE()`](https://gdrplatform.github.io/gDRutils/reference/validate_SE.md),
+[`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md),
 ...) use them in preference to the session's. A key the SE does not
 store is taken from the session, as
-[`get_SE_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/SE_metadata.md)
+[`get_SE_identifiers()`](https://gdrplatform.github.io/gDRutils/reference/SE_metadata.md)
 always did. To correct an object's identifiers, use
-[`set_SE_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/SE_metadata.md).
+[`set_SE_identifiers()`](https://gdrplatform.github.io/gDRutils/reference/SE_metadata.md).
 
 ## Examples
 

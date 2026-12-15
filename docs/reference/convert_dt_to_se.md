@@ -4,9 +4,9 @@ Turns a long table, one row per measurement, into an SE with a single
 BumpyMatrix assay. Meant for assays that do not come out of the gDR
 pipeline, e.g. compounds x targets in a biochemical screen; register a
 profile with
-[`register_fit_profile`](https://gdrplatform.github.io/gDRstyle/reference/register_fit_profile.md)
+[`register_fit_profile`](https://gdrplatform.github.io/gDRutils/reference/register_fit_profile.md)
 and pass the result to
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md).
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md).
 
 ## Usage
 

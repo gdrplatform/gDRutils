@@ -30,7 +30,7 @@ or when its `available` predicate returns `FALSE` — a fit needing Python
 is registered but not offered on a machine without it.
 
 `model`, `description` and `reference` are read from the attributes
-[`set_fit_fn_info`](https://gdrplatform.github.io/gDRstyle/reference/set_fit_fn_info.md)
+[`set_fit_fn_info`](https://gdrplatform.github.io/gDRutils/reference/set_fit_fn_info.md)
 attaches, and are `NA` for a function that does not carry them.
 
 ## Providers register when they load
@@ -42,8 +42,8 @@ on the packages you care about first if you need the full catalogue.
 
 ## See also
 
-[`register_fit_fn`](https://gdrplatform.github.io/gDRstyle/reference/register_fit_fn.md),
-[`get_fit_profiles`](https://gdrplatform.github.io/gDRstyle/reference/get_fit_profiles.md)
+[`register_fit_fn`](https://gdrplatform.github.io/gDRutils/reference/register_fit_fn.md),
+[`get_fit_profiles`](https://gdrplatform.github.io/gDRutils/reference/get_fit_profiles.md)
 
 ## Examples
 

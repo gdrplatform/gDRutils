@@ -1,7 +1,7 @@
 # Describe the registered solvers
 
 The menu
-[`get_solvers()`](https://gdrplatform.github.io/gDRstyle/reference/get_solvers.md)
+[`get_solvers()`](https://gdrplatform.github.io/gDRutils/reference/get_solvers.md)
 returns, with what each solver does and whether it can run here, so a
 caller can offer a choice without knowing the solvers in advance.
 

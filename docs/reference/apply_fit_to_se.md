@@ -65,7 +65,7 @@ updated `SummarizedExperiment`
 ## Details
 
 This is a convenience wrapper around
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
 for the single-agent use case with the standard Metrics assay.
 
 ## Examples

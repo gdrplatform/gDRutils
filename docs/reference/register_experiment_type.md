@@ -2,15 +2,15 @@
 
 Declares a new experiment type for the current R session. The type is
 listed by
-[`get_supported_experiments`](https://gdrplatform.github.io/gDRstyle/reference/get_supported_experiments.md)
+[`get_supported_experiments`](https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.md)
 and
-[`get_experiment_groups`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_groups.md)
+[`get_experiment_groups`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_groups.md)
 and its record is returned by
-[`get_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_type.md).
+[`get_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_type.md).
 Nothing is saved: register the type again after restarting R. To
 register a type for the duration of one call, run the registration
 inside
-[`with_experiment_types`](https://gdrplatform.github.io/gDRstyle/reference/local_experiment_types.md),
+[`with_experiment_types`](https://gdrplatform.github.io/gDRutils/reference/local_experiment_types.md),
 which removes it on exit.
 
 ## Usage
@@ -73,7 +73,7 @@ register_experiment_type(
 
   character; the metadata the validators demand. Defaults to
   `experiment_metadata` and `Keys`, as
-  [`validate_SE`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md)
+  [`validate_SE`](https://gdrplatform.github.io/gDRutils/reference/validate_SE.md)
   asks for; leave `Keys` out for data that is built without `gDRcore`.
 
 - partner_drug_allowed:
@@ -126,9 +126,9 @@ main process is not known to every worker. With BiocParallel,
 `MulticoreParam` workers are forked from the main process and see the
 type; `SnowParam` workers are new R processes that know the four
 built-in types only, so
-[`get_supported_experiments`](https://gdrplatform.github.io/gDRstyle/reference/get_supported_experiments.md)
+[`get_supported_experiments`](https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.md)
 and
-[`validate_MAE`](https://gdrplatform.github.io/gDRstyle/reference/validate_MAE.md)
+[`validate_MAE`](https://gdrplatform.github.io/gDRutils/reference/validate_MAE.md)
 fail there for a registered type. Until the definitions are resolved in
 the main process and handed to the workers, register the type in each
 worker (or use `MulticoreParam`).
@@ -136,23 +136,23 @@ worker (or use `MulticoreParam`).
 The record names identifier *roles*, not columns: `nested_roles` must be
 keys of `names(get_default_identifiers())`, for example
 `"concentration"`. Users map a role to the name of their own column with
-[`set_env_identifier`](https://gdrplatform.github.io/gDRstyle/reference/identifiers.md).
+[`set_env_identifier`](https://gdrplatform.github.io/gDRutils/reference/identifiers.md).
 
 The names of the built-in types (see
-[`get_experiment_types`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_types.md))
+[`get_experiment_types`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_types.md))
 are reserved and cannot be registered. A key must not be the name or key
 of another type, because a name and a key are accepted in the same
 places. Registering a name again replaces the record of the earlier
 registration.
 
 The fit profiles named in `fit_profiles` must exist
-([`register_fit_profile`](https://gdrplatform.github.io/gDRstyle/reference/register_fit_profile.md));
+([`register_fit_profile`](https://gdrplatform.github.io/gDRutils/reference/register_fit_profile.md));
 their bodies are copied into the record, so a record that is stored with
 an object does not depend on the session. A fit profile that was
 registered for the type is not removed when
-[`with_experiment_types`](https://gdrplatform.github.io/gDRstyle/reference/local_experiment_types.md)
+[`with_experiment_types`](https://gdrplatform.github.io/gDRutils/reference/local_experiment_types.md)
 exits (nor by
-[`unregister_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/unregister_experiment_type.md)):
+[`unregister_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/unregister_experiment_type.md)):
 the fit-profile registry is separate and has neither a scoped form nor a
 function to remove a profile, so the profile stays registered for the
 rest of the session (registering it again replaces it).
@@ -190,14 +190,14 @@ of a fit profile that slices by `normalization_type` is a declared
 normalization, the ids of the normalizations and the names of the
 metrics are unique, and no invariant is broken on purpose (see
 `invariant_exceptions` in
-[`get_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_type.md)).
+[`get_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_type.md)).
 
 ## See also
 
-[`get_experiment_types`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_types.md),
-[`unregister_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/unregister_experiment_type.md),
-[`with_experiment_types`](https://gdrplatform.github.io/gDRstyle/reference/local_experiment_types.md),
-[`get_experiment_normalizations`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_normalizations.md)
+[`get_experiment_types`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_types.md),
+[`unregister_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/unregister_experiment_type.md),
+[`with_experiment_types`](https://gdrplatform.github.io/gDRutils/reference/local_experiment_types.md),
+[`get_experiment_normalizations`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_normalizations.md)
 
 ## Examples
 

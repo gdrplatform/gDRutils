@@ -21,7 +21,7 @@ is not installed.
 
 ## See also
 
-[`get_fit_fns`](https://gdrplatform.github.io/gDRstyle/reference/get_fit_fns.md)
+[`get_fit_fns`](https://gdrplatform.github.io/gDRutils/reference/get_fit_fns.md)
 
 ## Examples
 
@@ -36,7 +36,7 @@ get_fit_fn("fit_drug_response_metrics")
 #>         pcutoff = pcutoff, n_point_cutoff = n_point_cutoff, force_fit = force_fit, 
 #>         cap = cap, solver = solver, solver_control = solver_control)
 #> }
-#> <bytecode: 0x5a02ddd8e100>
+#> <bytecode: 0x630f0eacf870>
 #> <environment: namespace:gDRutils>
 #> attr(,"fit_fn_info")
 #> attr(,"fit_fn_info")$model

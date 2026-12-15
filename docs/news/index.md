@@ -1,5 +1,11 @@
 # Changelog
 
+## gDRutils 1.13.32 - 2026-12-15
+
+- remove the unused Dockerfile, which wrote a GitHub token into an image
+  layer
+- fix the pkgdown site URL, which pointed to the gDRstyle site
+
 ## gDRutils 1.13.31 - 2026-12-14
 
 - remove references to internal components from the documentation
@@ -14,19 +20,19 @@
 ## gDRutils 1.13.28 - 2026-12-14
 
 - fix
-  [`gompertz_fit_fn()`](https://gdrplatform.github.io/gDRstyle/reference/curve_models.md)
+  [`gompertz_fit_fn()`](https://gdrplatform.github.io/gDRutils/reference/curve_models.md)
   refusing clean curves: fit the Gompertz on log dose (drc W1.4) instead
   of linear dose
 - change
-  [`gompertz_fit_fn()`](https://gdrplatform.github.io/gDRstyle/reference/curve_models.md)
+  [`gompertz_fit_fn()`](https://gdrplatform.github.io/gDRutils/reference/curve_models.md)
   to equal
-  [`weibull1_fit_fn()`](https://gdrplatform.github.io/gDRstyle/reference/curve_models.md);
+  [`weibull1_fit_fn()`](https://gdrplatform.github.io/gDRutils/reference/curve_models.md);
   refit Gompertz assays made with 1.11.25 to 1.13.20
 
 ## gDRutils 1.13.27 - 2026-12-14
 
 - fix
-  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  [`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
   leaving name columns empty for a later input whose identifiers share a
   column, as in PSet imports
 
@@ -35,15 +41,15 @@
 - fix averaging of replicates that differ in `fit_id` or `fit_message`;
   the best-r2 row is kept per r2 column
 - exclude flat `fit_id` and `fit_message` columns from
-  [`get_additional_variables()`](https://gdrplatform.github.io/gDRstyle/reference/get_additional_variables.md),
+  [`get_additional_variables()`](https://gdrplatform.github.io/gDRutils/reference/get_additional_variables.md),
   so they no longer split duplicates
 
 ## gDRutils 1.13.25 - 2026-12-14
 
 - handle duplicated concentrations in the deprecated
-  [`logisticFit()`](https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.md)
+  [`logisticFit()`](https://gdrplatform.github.io/gDRutils/reference/fit_curves-deprecated.md)
   and
-  [`fit_curves()`](https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.md)
+  [`fit_curves()`](https://gdrplatform.github.io/gDRutils/reference/fit_curves-deprecated.md)
   by averaging them with a warning
 
 ## gDRutils 1.13.24 - 2026-12-13
@@ -51,20 +57,20 @@
 - add the fit profile `time-course-standard`, slicing `Averaged` by
   `normalization_type` and `period`; declare RV and GR
 - support the standard assays of a time-course SE in
-  [`validate_SE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md);
+  [`validate_SE()`](https://gdrplatform.github.io/gDRutils/reference/validate_SE.md);
   refuse an NA `period` and a `Duration` column
 - change time-course: RV and GR (was NGR) in
-  [`get_experiment_normalizations()`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_normalizations.md);
+  [`get_experiment_normalizations()`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_normalizations.md);
   the record lists `time-course-standard`
 
 ## gDRutils 1.13.23 - 2026-12-12
 
 - document that
-  [`validate_mae_with_schema()`](https://gdrplatform.github.io/gDRstyle/reference/validate_mae_with_schema.md)
+  [`validate_mae_with_schema()`](https://gdrplatform.github.io/gDRutils/reference/validate_mae_with_schema.md)
   always returns the list of verdicts, and remove its unreachable TRUE
   branch
 - add tests that
-  [`validate_MAE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_MAE.md)
+  [`validate_MAE()`](https://gdrplatform.github.io/gDRutils/reference/validate_MAE.md)
   and the MAE schema give one verdict on the golden objects and a
   registered type
 - add tests that read `$mae` and the entry of each experiment from the
@@ -73,15 +79,15 @@
 ## gDRutils 1.13.21 - 2026-12-12
 
 - use the registry for the required assays of
-  [`validate_SE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md)
+  [`validate_SE()`](https://gdrplatform.github.io/gDRutils/reference/validate_SE.md)
   and
-  [`validate_MAE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_MAE.md);
+  [`validate_MAE()`](https://gdrplatform.github.io/gDRutils/reference/validate_MAE.md);
   the error names the missing assay
 - deprecate `expect_single_agent = TRUE`;
   `validate_SE(data_type = "single-agent")` now needs Metrics, no
   partner drug
 - fix the raw assay name of
-  [`get_assay_names()`](https://gdrplatform.github.io/gDRstyle/reference/get_assay_names.md),
+  [`get_assay_names()`](https://gdrplatform.github.io/gDRutils/reference/get_assay_names.md),
   built from the registry, to `RawTreated` (was `rawTreated`)
 
 ## gDRutils 1.13.20 - 2026-12-12
@@ -92,73 +98,73 @@
 ## gDRutils 1.13.19 - 2026-12-11
 
 - fix
-  [`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
   and
-  [`apply_fits()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.md)
+  [`apply_fits()`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.md)
   silently pooling the slicing columns after the first; each combination
   is a slice
 
 ## gDRutils 1.13.18 - 2026-12-11
 
 - add the experiment-type registry:
-  [`get_experiment_types()`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_types.md),
-  [`register_experiment_type()`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md),
-  [`with_experiment_types()`](https://gdrplatform.github.io/gDRstyle/reference/local_experiment_types.md)
+  [`get_experiment_types()`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_types.md),
+  [`register_experiment_type()`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.md),
+  [`with_experiment_types()`](https://gdrplatform.github.io/gDRutils/reference/local_experiment_types.md)
 - use the registry in
-  [`get_supported_experiments()`](https://gdrplatform.github.io/gDRstyle/reference/get_supported_experiments.md)
+  [`get_supported_experiments()`](https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.md)
   (name or key),
-  [`get_experiment_groups()`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_groups.md),
-  [`validate_mae_with_schema()`](https://gdrplatform.github.io/gDRstyle/reference/validate_mae_with_schema.md)
+  [`get_experiment_groups()`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_groups.md),
+  [`validate_mae_with_schema()`](https://gdrplatform.github.io/gDRutils/reference/validate_mae_with_schema.md)
 - add `normalizations` (with units) and `metrics` to the experiment-type
   record, and
-  [`get_experiment_normalizations()`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_normalizations.md)
+  [`get_experiment_normalizations()`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_normalizations.md)
 
 ## gDRutils 1.13.17 - 2026-12-11
 
 - support time-course experiments in
-  [`validate_SE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md)
+  [`validate_SE()`](https://gdrplatform.github.io/gDRutils/reference/validate_SE.md)
   and
-  [`validate_MAE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_MAE.md)
+  [`validate_MAE()`](https://gdrplatform.github.io/gDRutils/reference/validate_MAE.md)
   via the new `data_type` argument
 
 ## gDRutils 1.13.16 - 2026-12-10
 
 - add
-  [`get_drug_units()`](https://gdrplatform.github.io/gDRstyle/reference/drug_units.md)
+  [`get_drug_units()`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md)
   and
-  [`set_drug_units()`](https://gdrplatform.github.io/gDRstyle/reference/drug_units.md)
+  [`set_drug_units()`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md)
   to store and read the concentration unit of each drug
 - add
-  [`normalize_unit()`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md),
-  [`unit_family()`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md),
-  [`unit_to_uM_factor()`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md)
+  [`normalize_unit()`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md),
+  [`unit_family()`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md),
+  [`unit_to_uM_factor()`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md)
   and
-  [`convert_concentration()`](https://gdrplatform.github.io/gDRstyle/reference/concentration_units.md)
+  [`convert_concentration()`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md)
   for the unit table
 
 ## gDRutils 1.13.15 - 2026-12-09
 
 - export
-  [`local_SE_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/local_identifiers.md)
+  [`local_SE_identifiers()`](https://gdrplatform.github.io/gDRutils/reference/local_identifiers.md)
   to make the identifiers of an SE the active ones until the calling
   function returns
 - add tests of which functions leave the session identifiers alone;
-  [`standardize_se()`](https://gdrplatform.github.io/gDRstyle/reference/standardize_se.md)
+  [`standardize_se()`](https://gdrplatform.github.io/gDRutils/reference/standardize_se.md)
   and
-  [`standardize_mae()`](https://gdrplatform.github.io/gDRstyle/reference/standardize_mae.md)
+  [`standardize_mae()`](https://gdrplatform.github.io/gDRutils/reference/standardize_mae.md)
   still leak
 
 ## gDRutils 1.13.14 - 2026-12-08
 
 - update
-  [`get_testdata_codilution()`](https://gdrplatform.github.io/gDRstyle/reference/get_testdata_codilution.md)
+  [`get_testdata_codilution()`](https://gdrplatform.github.io/gDRutils/reference/get_testdata_codilution.md)
   and the tests for the co-dilution data of gDRtestData, now combination
   experiments
 
 ## gDRutils 1.13.13 - 2026-12-07
 
 - add
-  [`get_combo_layout()`](https://gdrplatform.github.io/gDRstyle/reference/get_combo_layout.md)
+  [`get_combo_layout()`](https://gdrplatform.github.io/gDRutils/reference/get_combo_layout.md)
   to label the drug pairs of combination data as matrix, co-treatment or
   co-dilution
 
@@ -171,7 +177,7 @@
 ## gDRutils 1.13.11 - 2026-12-01
 
 - fix the number of dilution steps in
-  [`.standardize_conc()`](https://gdrplatform.github.io/gDRstyle/reference/dot-standardize_conc.md),
+  [`.standardize_conc()`](https://gdrplatform.github.io/gDRutils/reference/dot-standardize_conc.md),
   which cut the series short for a top above 1
 
 ## gDRutils 1.13.10 - 2026-12-01
@@ -188,50 +194,50 @@
 - fix `get_env_identifiers(simplify = FALSE)` returning an empty list
   instead of every identifier when no key is given
 - fix
-  [`set_env_identifier()`](https://gdrplatform.github.io/gDRstyle/reference/identifiers.md)
+  [`set_env_identifier()`](https://gdrplatform.github.io/gDRutils/reference/identifiers.md)
   deleting the identifier when given `NULL`; it now stops on `NULL` or
   an empty vector
 
 ## gDRutils 1.13.7 - 2026-11-30
 
 - fix
-  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  [`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
   and
-  [`merge_assay()`](https://gdrplatform.github.io/gDRstyle/reference/merge_assay.md)
+  [`merge_assay()`](https://gdrplatform.github.io/gDRutils/reference/merge_assay.md)
   for inputs without a name, now named by their position
 - fix
-  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  [`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
   to keep the identifiers it was built with in the metadata
 
 ## gDRutils 1.13.6 - 2026-11-26
 
 - fix
-  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  [`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
   to stop when a `fit_source` comes from another function or solver of
   the same package
 
 ## gDRutils 1.13.5 - 2026-11-24
 
 - add
-  [`merge_compatibility()`](https://gdrplatform.github.io/gDRstyle/reference/merge_compatibility.md),
+  [`merge_compatibility()`](https://gdrplatform.github.io/gDRutils/reference/merge_compatibility.md),
   a report of what the inputs of
-  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  [`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
   have in common and where they differ
 - change
-  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  [`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
   to rename identifiers to the first input’s and keep every input’s
   provenance in `provenance$sources`
 - change
-  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  [`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
   and
-  [`merge_MAE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_MAE.md)
+  [`merge_MAE()`](https://gdrplatform.github.io/gDRutils/reference/merge_MAE.md)
   to stop on a `fit_source` fitted differently, unless
   `allow_mismatch = TRUE`
 
 ## gDRutils 1.13.4 - 2026-11-24
 
 - add a `fit_id` column (hash of fit source, function, settings) and
-  [`get_fit_recipe()`](https://gdrplatform.github.io/gDRstyle/reference/fit_provenance.md);
+  [`get_fit_recipe()`](https://gdrplatform.github.io/gDRutils/reference/fit_provenance.md);
   wide tables widen it
 - add a `fit_message` column (solver failure message, empty if none) and
   record the solver by its registry name
@@ -241,7 +247,7 @@
 ## gDRutils 1.13.3 - 2026-11-24
 
 - fix
-  [`solver_drc()`](https://gdrplatform.github.io/gDRstyle/reference/solver_drc.md)
+  [`solver_drc()`](https://gdrplatform.github.io/gDRutils/reference/solver_drc.md)
   reporting a failed drc fit as converged, so the curve gets
   `DRCInvalidFitResult`
 - make solvers take `control`, and warn with the error when a solver
@@ -250,17 +256,17 @@
 ## gDRutils 1.13.2 - 2026-11-24
 
 - add
-  [`local_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/local_identifiers.md);
+  [`local_identifiers()`](https://gdrplatform.github.io/gDRutils/reference/local_identifiers.md);
   SE entry points read with the SE’s own identifiers, ahead of the
   session’s
 - add
-  [`canonical_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/canonical_identifiers.md)
+  [`canonical_identifiers()`](https://gdrplatform.github.io/gDRutils/reference/canonical_identifiers.md)
   and
-  [`same_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/canonical_identifiers.md);
-  [`update_env_idfs_from_mae()`](https://gdrplatform.github.io/gDRstyle/reference/update_env_idfs_from_mae.md)
+  [`same_identifiers()`](https://gdrplatform.github.io/gDRutils/reference/canonical_identifiers.md);
+  [`update_env_idfs_from_mae()`](https://gdrplatform.github.io/gDRutils/reference/update_env_idfs_from_mae.md)
   checks every experiment
 - add a
-  [`validate_SE()`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md)
+  [`validate_SE()`](https://gdrplatform.github.io/gDRutils/reference/validate_SE.md)
   check that the SE’s identifiers name columns it has
 
 ## gDRutils 1.13.1 - 2026-11-24
@@ -277,11 +283,11 @@
 ## gDRutils 1.11.31 - 2026-11-23
 
 - deprecate
-  [`fit_curves()`](https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.md)
+  [`fit_curves()`](https://gdrplatform.github.io/gDRutils/reference/fit_curves-deprecated.md)
   and
-  [`logisticFit()`](https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.md)
+  [`logisticFit()`](https://gdrplatform.github.io/gDRutils/reference/fit_curves-deprecated.md)
   for one release, as wrappers over
-  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md)
+  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md)
 - fix the fit provenance dropping a function passed inside a list
   argument, e.g. a combination solver
 
@@ -293,20 +299,20 @@
 ## gDRutils 1.11.29 - 2026-11-23
 
 - fix
-  [`set_env_identifier()`](https://gdrplatform.github.io/gDRstyle/reference/identifiers.md)
+  [`set_env_identifier()`](https://gdrplatform.github.io/gDRutils/reference/identifiers.md)
   leaving the other identifiers unset when it is the first call in a
   session
 
 ## gDRutils 1.11.27 - 2026-11-22
 
 - add a `solver` argument to
-  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md),
+  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md),
   default
-  [`solver_drc()`](https://gdrplatform.github.io/gDRstyle/reference/solver_drc.md),
+  [`solver_drc()`](https://gdrplatform.github.io/gDRutils/reference/solver_drc.md),
   and a registry
-  ([`get_solver_info()`](https://gdrplatform.github.io/gDRstyle/reference/get_solver_info.md))
+  ([`get_solver_info()`](https://gdrplatform.github.io/gDRutils/reference/get_solver_info.md))
 - remove the second Hill fit
-  [`fit_curves()`](https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.md)/[`logisticFit()`](https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.md):
+  [`fit_curves()`](https://gdrplatform.github.io/gDRutils/reference/fit_curves-deprecated.md)/[`logisticFit()`](https://gdrplatform.github.io/gDRutils/reference/fit_curves-deprecated.md):
   every fit is `fit_drug_response_metrics(x_0 = )`
 - make a constant fit report `x_0` as the mean response, so its
   parameters describe the flat curve
@@ -314,40 +320,40 @@
 ## gDRutils 1.11.26 - 2026-11-12
 
 - add
-  [`fit_drug_response_metrics_xcx()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics_xcx.md),
+  [`fit_drug_response_metrics_xcx()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics_xcx.md),
   the pipeline’s fit plus the concentration at any inhibition level
 
 ## gDRutils 1.11.25 - 2026-11-09
 
 - add six alternative curve models for
-  [`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md):
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md):
   LL.3, LL.5, W1.4, W2.4, Gompertz, Brain-Cousens
 
 ## gDRutils 1.11.24 - 2026-11-08
 
 - add
-  [`register_fit_fn()`](https://gdrplatform.github.io/gDRstyle/reference/register_fit_fn.md),
-  [`get_fit_fns()`](https://gdrplatform.github.io/gDRstyle/reference/get_fit_fns.md)
+  [`register_fit_fn()`](https://gdrplatform.github.io/gDRutils/reference/register_fit_fn.md),
+  [`get_fit_fns()`](https://gdrplatform.github.io/gDRutils/reference/get_fit_fns.md)
   and
-  [`get_fit_fn()`](https://gdrplatform.github.io/gDRstyle/reference/get_fit_fn.md),
+  [`get_fit_fn()`](https://gdrplatform.github.io/gDRutils/reference/get_fit_fn.md),
   a registry for listing the available fit functions
 
 ## gDRutils 1.11.23 - 2026-11-02
 
 - fix
-  [`predict_smooth_from_combo()`](https://gdrplatform.github.io/gDRstyle/reference/predict_smooth_from_combo.md)
+  [`predict_smooth_from_combo()`](https://gdrplatform.github.io/gDRutils/reference/predict_smooth_from_combo.md)
   ignoring the co-dilution fits when there is more than one ratio
 
 ## gDRutils 1.11.22 - 2026-10-24
 
 - fix
-  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md)
+  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md)
   labelling too few concentrations as a flat curve, not
   `DRCTooFewPointsToFit`
 - fix a flat response, also one above the cap, being an invalid fit, and
   keep p-value and rss of a rejected fit
 - fix
-  [`fit_curves()`](https://gdrplatform.github.io/gDRstyle/reference/fit_curves-deprecated.md)
+  [`fit_curves()`](https://gdrplatform.github.io/gDRutils/reference/fit_curves-deprecated.md)
   stopping on a solver error, by labelling the curve
   `DRCInvalidFitResult`
 
@@ -359,20 +365,20 @@
 ## gDRutils 1.11.20 - 2026-10-21
 
 - fix
-  [`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
   dropping the output assay when a whole row or column of the SE has no
   successful fit
 - add
-  [`convert_dt_to_se()`](https://gdrplatform.github.io/gDRstyle/reference/convert_dt_to_se.md),
+  [`convert_dt_to_se()`](https://gdrplatform.github.io/gDRutils/reference/convert_dt_to_se.md),
   which builds an SE with one BumpyMatrix assay from a long table
 - document that a profile added with
-  [`register_fit_profile()`](https://gdrplatform.github.io/gDRstyle/reference/register_fit_profile.md)
+  [`register_fit_profile()`](https://gdrplatform.github.io/gDRutils/reference/register_fit_profile.md)
   lasts only for the current R session
 
 ## gDRutils 1.11.19 - 2026-10-19
 
 - add a `co-dilution` fit profile, so `fit_SE()` and
-  [`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
   accept co-dilution experiments
 - fix setting SE metadata over an entry that holds a `sessionInfo`,
   which failed every refit of a processed SE
@@ -380,20 +386,20 @@
 ## gDRutils 1.11.18 - 2026-10-13
 
 - add a provenance entry that
-  [`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
   and
-  [`apply_fits()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.md)
+  [`apply_fits()`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.md)
   fill and
-  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  [`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
   keeps, and
-  [`check_reproducibility()`](https://gdrplatform.github.io/gDRstyle/reference/check_reproducibility.md)
+  [`check_reproducibility()`](https://gdrplatform.github.io/gDRutils/reference/check_reproducibility.md)
 - add `fit_args`,
-  [`set_fit_fn_info()`](https://gdrplatform.github.io/gDRstyle/reference/set_fit_fn_info.md),
-  [`record_fit_provenance()`](https://gdrplatform.github.io/gDRstyle/reference/record_provenance.md)
+  [`set_fit_fn_info()`](https://gdrplatform.github.io/gDRutils/reference/set_fit_fn_info.md),
+  [`record_fit_provenance()`](https://gdrplatform.github.io/gDRutils/reference/record_provenance.md)
   and
-  [`record_processing_step()`](https://gdrplatform.github.io/gDRstyle/reference/record_provenance.md)
+  [`record_processing_step()`](https://gdrplatform.github.io/gDRutils/reference/record_provenance.md)
 - fix duplicated rows when
-  [`apply_fits()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.md)
+  [`apply_fits()`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.md)
   lists one multi-output function under several assays
 
 ## gDRutils 1.11.17 - 2026-10-08
@@ -418,7 +424,7 @@
   from code into the `fit_config` block, keyed by normalization type
 - ensure the fit configuration is read when the fitting layer is entered
   directly rather than through
-  [`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
 
 ## gDRutils 1.11.13 - 2026-09-21
 
@@ -428,12 +434,12 @@
 ## gDRutils 1.11.12 - 2026-09-19
 
 - move the generic fitting layer here from gDRcore:
-  [`apply_fit()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md),
-  [`apply_fits()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.md),
-  [`apply_fit_to_se()`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit_to_se.md),
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md),
+  [`apply_fits()`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.md),
+  [`apply_fit_to_se()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.md),
   the fit profile registry and the reference fit function
 - add
-  [`persist_fit_assay()`](https://gdrplatform.github.io/gDRstyle/reference/persist_fit_assay.md)
+  [`persist_fit_assay()`](https://gdrplatform.github.io/gDRutils/reference/persist_fit_assay.md)
   for writing fit results into a BumpyMatrix assay, shaped over the full
   SE dimensions and raising an error for row or column names the SE does
   not have

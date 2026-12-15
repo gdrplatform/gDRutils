@@ -41,7 +41,7 @@ apply_fits(
 
   character vector; `NULL` uses profile default. With several columns
   each combination of their values is one slice, as in
-  [`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md).
+  [`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md).
 
 - slicing_values:
 
@@ -77,13 +77,13 @@ apply_fits(
 updated `SummarizedExperiment` with one new (or updated) assay per entry
 in `fit_fns`, and the recipe of each fit in `metadata(se)$provenance`
 (see
-[`get_fit_provenance`](https://gdrplatform.github.io/gDRstyle/reference/fit_provenance.md)).
+[`get_fit_provenance`](https://gdrplatform.github.io/gDRutils/reference/fit_provenance.md)).
 
 ## Details
 
 `apply_fits()` is the performance-efficient alternative to chaining
 multiple
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
 calls when two or more fit functions operate on the **same input
 assay**. Instead of unsplitting the BumpyMatrix K times (once per
 function), it traverses each cell once and applies all functions in that
@@ -117,7 +117,7 @@ The functions are called once per slice of each cell. `slicing_values`
 selects the values of the first column of `slicing_cols`; every other
 slicing column present iterates over the values found in the data, `NA`
 included. See
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md).
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md).
 Earlier versions sliced on the first column only and silently pooled the
 other columns.
 

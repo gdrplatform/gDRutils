@@ -1,6 +1,6 @@
 # Compare the SummarizedExperiments that `merge_SE()` would combine
 
-[`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+[`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
 stacks the assays of its inputs. This reports what the inputs have in
 common and where they differ, before anything is stacked, so a merge
 that would mix things up can be seen first.
@@ -19,7 +19,7 @@ print(x, ...)
 - SElist:
 
   named list of `SummarizedExperiment`s, as for
-  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md).
+  [`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md).
 
 - x:
 
@@ -43,7 +43,7 @@ naming the input (the name in `SElist`):
 
   the column each input uses for every identifier, and whether it
   differs from the first input's.
-  [`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+  [`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
   renames the columns of the other inputs to the first input's.
 
 - `assays`:
@@ -72,7 +72,7 @@ A `"contradiction"` is the same `fit_source` in the same assay produced
 by different methods in different inputs: another fit function or
 another solver. The merged rows would carry one label for two methods,
 so
-[`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+[`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
 stops unless `allow_mismatch = TRUE`. The same method with other
 settings (`fit_args`, e.g. the concentration range, which depends on the
 data) or in another package version is reported as a `"difference"`,
@@ -84,7 +84,7 @@ merge.
 
 ## See also
 
-[`merge_SE`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+[`merge_SE`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
 
 ## Examples
 

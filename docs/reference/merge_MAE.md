@@ -39,7 +39,7 @@ merge_MAE(
 
   Logical; merge even when the inputs contradict each other, i.e. the
   same `fit_source` was produced by different fits (see
-  [`merge_compatibility`](https://gdrplatform.github.io/gDRstyle/reference/merge_compatibility.md)).
+  [`merge_compatibility`](https://gdrplatform.github.io/gDRutils/reference/merge_compatibility.md)).
   A warning then lists the contradictions.
 
 - title:

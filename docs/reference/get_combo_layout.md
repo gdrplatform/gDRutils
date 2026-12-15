@@ -32,7 +32,7 @@ get_combo_layout(
 
   data.table with the concentrations of both drugs, for example the
   `Averaged` assay of a combination experiment converted with
-  [`convert_se_assay_to_dt`](https://gdrplatform.github.io/gDRstyle/reference/convert_se_assay_to_dt.md)
+  [`convert_se_assay_to_dt`](https://gdrplatform.github.io/gDRutils/reference/convert_se_assay_to_dt.md)
 
 - max_ratios:
 

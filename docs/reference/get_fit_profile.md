@@ -37,7 +37,7 @@ Named list with the following fields:
   Informational: the column(s) that index rows *inside* each BumpyMatrix
   cell (i.e., what `fit_fn` receives as row structure). Values are the
   canonical default identifiers resolved by
-  [`get_env_identifiers()`](https://gdrplatform.github.io/gDRstyle/reference/identifiers.md)
+  [`get_env_identifiers()`](https://gdrplatform.github.io/gDRutils/reference/identifiers.md)
   at package load — they may differ if identifiers are customised at
   runtime.
 

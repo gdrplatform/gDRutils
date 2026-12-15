@@ -95,7 +95,7 @@ apply_fit(
   character string recorded in the `fit_source` column of every output
   row. Forms part of the upsert key. Every row also gets a `fit_id`,
   which names the recipe in the provenance that produced it (see
-  [`get_fit_recipe`](https://gdrplatform.github.io/gDRstyle/reference/fit_provenance.md)).
+  [`get_fit_recipe`](https://gdrplatform.github.io/gDRutils/reference/fit_provenance.md)).
 
 - fit_args:
 
@@ -151,9 +151,9 @@ which function produced it (package and version, or its source code when
 it does not come from a package), the arguments in `fit_args` and the
 call settings. Pass settings through `fit_args` rather than wrapping the
 function in a closure, so they are visible in the recipe. See
-[`get_fit_provenance`](https://gdrplatform.github.io/gDRstyle/reference/fit_provenance.md)
+[`get_fit_provenance`](https://gdrplatform.github.io/gDRutils/reference/fit_provenance.md)
 and
-[`check_reproducibility`](https://gdrplatform.github.io/gDRstyle/reference/check_reproducibility.md).
+[`check_reproducibility`](https://gdrplatform.github.io/gDRutils/reference/check_reproducibility.md).
 
 ## Examples
 

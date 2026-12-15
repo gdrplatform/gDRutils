@@ -38,7 +38,7 @@ A named list of verdicts, always a list, also when everything is valid:
 `mae` is the verdict of the MAE level and `experiment:<name>` the
 verdict of each experiment. Each verdict is `TRUE` or `FALSE` and
 carries the attributes of
-[`validate_json`](https://gdrplatform.github.io/gDRstyle/reference/validate_json.md).
+[`validate_json`](https://gdrplatform.github.io/gDRutils/reference/validate_json.md).
 The MAE and all its experiments are valid when every entry is `TRUE`,
 which `all(vapply(res, isTRUE, logical(1)))` tells for a result `res`.
 An input that is not a MAE, or a schema that cannot be read, is an
@@ -48,9 +48,9 @@ error.
 
 The `experiment_names` enum of the `mae` schema is the list of the file.
 An experiment type that is registered in the session (see
-[`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md))
+[`register_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.md))
 is added to it at run time, so that the schema file and
-[`validate_MAE`](https://gdrplatform.github.io/gDRstyle/reference/validate_MAE.md)
+[`validate_MAE`](https://gdrplatform.github.io/gDRutils/reference/validate_MAE.md)
 accept the same experiment names; with nothing registered the file is
 used as it is.
 

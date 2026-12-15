@@ -1,8 +1,8 @@
 # Record provenance from code that does not use apply_fit()
 
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
 and
-[`apply_fits`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.md)
+[`apply_fits`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.md)
 record their recipes themselves. Code that writes results another way
 uses these functions to add to the same `metadata(se)$provenance` entry.
 
@@ -89,7 +89,7 @@ record_processing_step(
 `record_fit_provenance()` is for a function of the whole SE that writes
 an assay, e.g. a combination scoring step. The recipe keeps the function
 and its arguments, so
-[`refit_from_provenance`](https://gdrplatform.github.io/gDRstyle/reference/refit_from_provenance.md)
+[`refit_from_provenance`](https://gdrplatform.github.io/gDRutils/reference/refit_from_provenance.md)
 can call it again as `fn(se, ...)`. Functions passed among the arguments
 (e.g. a score function) are stored as function records.
 

@@ -35,7 +35,7 @@ lists of strings, so it converts to JSON and back. Its fields are
 - `group`:
 
   The experiment group, see
-  [`get_experiment_groups`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_groups.md).
+  [`get_experiment_groups`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_groups.md).
 
 - `description`:
 
@@ -46,7 +46,7 @@ lists of strings, so it converts to JSON and back. Its fields are
   Identifier *roles* (keys of `names(get_default_identifiers())`) that
   index the rows inside each assay cell. A role is mapped to a column
   name by
-  [`get_env_identifiers`](https://gdrplatform.github.io/gDRstyle/reference/identifiers.md),
+  [`get_env_identifiers`](https://gdrplatform.github.io/gDRutils/reference/identifiers.md),
   so a record never holds a column name. For a built-in record the roles
   are the `nested_cols` of the first fit profile, with one exception:
   `time-course` lists the concentration and the duration, the roles of
@@ -59,7 +59,7 @@ lists of strings, so it converts to JSON and back. Its fields are
 
   `NULL`, or `attribute`, `values` and `per`: a label that tells apart
   layouts inside one experiment (for combination, the label of
-  [`get_combo_layout`](https://gdrplatform.github.io/gDRstyle/reference/get_combo_layout.md)).
+  [`get_combo_layout`](https://gdrplatform.github.io/gDRutils/reference/get_combo_layout.md)).
 
 - `assays`:
 
@@ -73,7 +73,7 @@ lists of strings, so it converts to JSON and back. Its fields are
   `invariant_exceptions`, which no built-in record uses). The built-in
   `time-course` record requires `RawTreated`, `Controls` and
   `LogFoldChange`, the assays
-  [`validate_SE`](https://gdrplatform.github.io/gDRstyle/reference/validate_SE.md)
+  [`validate_SE`](https://gdrplatform.github.io/gDRutils/reference/validate_SE.md)
   demands of a time-course SE. It also declares `Normalized`, `Averaged`
   and `Metrics`, which the standard pipeline makes; they are not
   required yet, because the stored time-course objects hold only the
@@ -91,7 +91,7 @@ lists of strings, so it converts to JSON and back. Its fields are
 - `fit_profiles`:
 
   Names of the fit profiles of the type, see
-  [`get_fit_profile`](https://gdrplatform.github.io/gDRstyle/reference/get_fit_profile.md).
+  [`get_fit_profile`](https://gdrplatform.github.io/gDRutils/reference/get_fit_profile.md).
   The `input_assay` of a profile is one of the declared `assays`. The
   first profile is the one the standard fit of the type uses (the record
   of `time-course` lists `time-course-standard`, which reads `Averaged`
@@ -123,7 +123,7 @@ lists of strings, so it converts to JSON and back. Its fields are
   (not declared, the default of a registered type; a unit is never
   assumed). Every slicing value of a fit profile of the type that slices
   by `normalization_type` is declared here. Use
-  [`get_experiment_normalizations`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_normalizations.md)
+  [`get_experiment_normalizations`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_normalizations.md)
   for the ids alone. A normalization that can be computed from
   alternative data lists in `requires` the data of the fallback and says
   in its `description` what the alternative is: `GR` uses the day 0
@@ -198,9 +198,9 @@ match its content is refused.
 
 ## See also
 
-[`get_experiment_types`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_types.md),
-[`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md),
-[`get_experiment_normalizations`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_normalizations.md)
+[`get_experiment_types`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_types.md),
+[`register_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.md),
+[`get_experiment_normalizations`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_normalizations.md)
 
 ## Examples
 

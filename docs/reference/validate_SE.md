@@ -29,7 +29,7 @@ validate_SE(se, expect_single_agent = FALSE, data_type = NULL)
 
   Deprecated: use `data_type = "single-agent"`. A logical; if `TRUE` the
   rules of the single-agent record (see
-  [`get_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_type.md))
+  [`get_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_type.md))
   apply on top of those of `data_type`, or alone when `data_type` is
   `NULL`, and the call warns. `FALSE`, the default, adds nothing and
   does not warn; it does not switch off the single-agent record that
@@ -38,14 +38,14 @@ validate_SE(se, expect_single_agent = FALSE, data_type = NULL)
 - data_type:
 
   string or `NULL`; the experiment type of `se`, one of
-  [`get_supported_experiments()`](https://gdrplatform.github.io/gDRstyle/reference/get_supported_experiments.md):
+  [`get_supported_experiments()`](https://gdrplatform.github.io/gDRutils/reference/get_supported_experiments.md):
   a built-in type or a type registered in the session. It selects the
   record whose required assays and metadata the SE must carry. For
   instance a time-course SE needs `RawTreated`, `Controls` and
   `LogFoldChange`, a single-agent SE needs `Normalized`, `Averaged` and
   `Metrics`. For a type registered in the session, the record that `se`
   carries governs when it has one (see
-  [`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md)).
+  [`register_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.md)).
   A time-course SE made by the standard pipeline also holds
   `Normalized`, `Averaged` and `Metrics`. They are *not* required yet,
   because stored time-course objects hold only the three assays above
@@ -53,7 +53,7 @@ validate_SE(se, expect_single_agent = FALSE, data_type = NULL)
   objects are regenerated. When one of them is present it is validated:
   its dimnames are those of the SE, its `normalization_type` values are
   among the normalizations of the `time-course` record
-  ([`get_experiment_normalizations`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_normalizations.md):
+  ([`get_experiment_normalizations`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_normalizations.md):
   `RV` and `GR`), it has the column `period`, the name of the time
   window each value belongs to (they have no `Duration`: RV and GR are
   values of a window), and `Metrics` also has `fit_source`. A `Duration`
@@ -70,9 +70,9 @@ if the SummarizedExperiment is not valid.
 The assays and the metadata an SE must carry are those that the record
 of its experiment type requires (`required_assays` and
 `required_metadata` in
-[`get_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_type.md)),
+[`get_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_type.md)),
 so a type registered with
-[`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md)
+[`register_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.md)
 is validated against what it declares, and the error names the missing
 assay. The same record sets two content checks. A record that has a
 `Metrics` table among its required assays (single-agent) also requires

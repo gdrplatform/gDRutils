@@ -37,7 +37,7 @@ merge_SE(
   logical; merge even when the inputs contradict each other, i.e. the
   same `fit_source` was produced by different fits in different inputs.
   A warning then lists the contradictions. See
-  [`merge_compatibility`](https://gdrplatform.github.io/gDRstyle/reference/merge_compatibility.md).
+  [`merge_compatibility`](https://gdrplatform.github.io/gDRutils/reference/merge_compatibility.md).
 
 ## Value
 
@@ -46,7 +46,7 @@ merged SummarizedExperiment object
 ## Details
 
 The inputs are first compared with
-[`merge_compatibility`](https://gdrplatform.github.io/gDRstyle/reference/merge_compatibility.md);
+[`merge_compatibility`](https://gdrplatform.github.io/gDRutils/reference/merge_compatibility.md);
 the report is kept in `metadata(se)$merge_report`. The identifiers of
 the first input are the identifiers of the result: a column another
 input names differently (e.g. its `drug` column) is renamed to the first

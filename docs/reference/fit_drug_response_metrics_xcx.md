@@ -1,7 +1,7 @@
 # The pipeline's fit, with the concentration at further response levels
 
 Runs
-[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md)
+[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md)
 and appends the concentration at each requested inhibition level —
 `xc90` for IC90, `xc75` for IC75, and so on.
 
@@ -28,7 +28,7 @@ fit_drug_response_metrics_xcx(
 - avg_dt:
 
   `data.table` for one drug, cell line and normalization type, as
-  [`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+  [`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
   supplies it.
 
 - x_col:
@@ -43,20 +43,20 @@ fit_drug_response_metrics_xcx(
   solver, solver_control:
 
   passed to
-  [`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md)
+  [`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md)
   unchanged.
 
 ## Value
 
 The named list
-[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md)
+[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md)
 returns, plus one element per requested level named `xc<level>`.
 
 ## Details
 
 The curve is not changed. This calls the pipeline's own fit with the
 arguments it is given, then inverts the resulting model with
-[`predict_conc_from_efficacy`](https://gdrplatform.github.io/gDRstyle/reference/predict_conc_from_efficacy.md)
+[`predict_conc_from_efficacy`](https://gdrplatform.github.io/gDRutils/reference/predict_conc_from_efficacy.md)
 at the requested levels. Use it when the fit is right and only `xc50` is
 too few points to read off it; use one of the alternative curve models
 when the *shape* is wrong.
@@ -77,13 +77,13 @@ same column name is honest on the GR scale, where "IC" is not.
 Levels that the curve never reaches come back as `Inf`, and levels that
 extrapolate more than `capping_fold` beyond the tested concentrations
 are capped to `±Inf` by
-[`cap_xc50`](https://gdrplatform.github.io/gDRstyle/reference/cap_xc50.md)
+[`cap_xc50`](https://gdrplatform.github.io/gDRutils/reference/cap_xc50.md)
 — the same treatment `xc50` already receives, not a parallel rule.
 
 The fit-control arguments are passed through so a dataset processed with
 non-default settings can be matched exactly. `fit_SE()` records those
 settings in the provenance recipe, so they can be read back with
-[`get_fit_provenance`](https://gdrplatform.github.io/gDRstyle/reference/fit_provenance.md)
+[`get_fit_provenance`](https://gdrplatform.github.io/gDRutils/reference/fit_provenance.md)
 and supplied here.
 
 ## Not registered for averaging
@@ -91,19 +91,19 @@ and supplied here.
 The new columns are concentrations, but they are not in
 `get_header("metric_average_fields")$geometric_mean`. Do not average or
 merge them as metrics:
-[`average_biological_replicates_dt`](https://gdrplatform.github.io/gDRstyle/reference/average_biological_replicates_dt.md)
+[`average_biological_replicates_dt`](https://gdrplatform.github.io/gDRutils/reference/average_biological_replicates_dt.md)
 derives its field list from every numeric column and would take an
 arithmetic mean of a quantity spanning orders of magnitude. Nothing
 inside gDR averages a custom assay, and
-[`merge_SE()`](https://gdrplatform.github.io/gDRstyle/reference/merge_SE.md)
+[`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
 fills with `NA` rather than averaging, so this is a limitation to
 respect rather than a trap already sprung.
 
 ## See also
 
-[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md),
-[`predict_conc_from_efficacy`](https://gdrplatform.github.io/gDRstyle/reference/predict_conc_from_efficacy.md),
-[`cap_xc50`](https://gdrplatform.github.io/gDRstyle/reference/cap_xc50.md)
+[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md),
+[`predict_conc_from_efficacy`](https://gdrplatform.github.io/gDRutils/reference/predict_conc_from_efficacy.md),
+[`cap_xc50`](https://gdrplatform.github.io/gDRutils/reference/cap_xc50.md)
 
 ## Examples
 

@@ -1,7 +1,7 @@
 # fit_drug_response_metrics_4p
 
 Variant of
-[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md)
+[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md)
 using a 4-parameter Hill model — `x_0` is fitted freely rather than
 fixed at 1. Useful when the upper asymptote is expected to deviate from
 1 (e.g. partial agonists, non-standard assay readouts).
@@ -41,7 +41,7 @@ fit_drug_response_metrics_4p(
 - capping_fold:
 
   numeric capping fold passed to
-  [`cap_xc50`](https://gdrplatform.github.io/gDRstyle/reference/cap_xc50.md)
+  [`cap_xc50`](https://gdrplatform.github.io/gDRutils/reference/cap_xc50.md)
 
 - range_conc:
 
@@ -71,9 +71,9 @@ fit_drug_response_metrics_4p(
 - solver:
 
   function fitting the Hill parameters, with the signature of
-  [`solver_drc`](https://gdrplatform.github.io/gDRstyle/reference/solver_drc.md)
+  [`solver_drc`](https://gdrplatform.github.io/gDRutils/reference/solver_drc.md)
   (the default). See
-  [`get_solvers`](https://gdrplatform.github.io/gDRstyle/reference/get_solvers.md).
+  [`get_solvers`](https://gdrplatform.github.io/gDRutils/reference/get_solvers.md).
 
 - solver_control:
 
@@ -88,7 +88,7 @@ success.
 
 ## See also
 
-[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md)
+[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md)
 for the default 3-parameter variant that matches `fit_SE()` output.
 
 ## Examples

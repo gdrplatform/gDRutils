@@ -2,10 +2,10 @@
 
 `fit_curves()` and `logisticFit()` were a second copy of the gDR Hill
 fit, with hard-coded priors. They are now thin wrappers over
-[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md),
+[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md),
 the single gDR Hill fit, whose priors and bounds come from
 `inst/extdata/fit_profiles.json` and whose optimiser is a parameter
-([`solver_drc`](https://gdrplatform.github.io/gDRstyle/reference/solver_drc.md)
+([`solver_drc`](https://gdrplatform.github.io/gDRutils/reference/solver_drc.md)
 by default). Responses at duplicated concentrations are capped at
 `x_0 + cap` (`1 + cap` when `x_0` is `NA`) and averaged, with a warning,
 before the fit. The old `logisticFit()` did the same; the old
@@ -67,7 +67,7 @@ logisticFit(
 - n_point_cutoff, range_conc, force_fit, pcutoff, cap, capping_fold:
 
   passed to
-  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md).
+  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md).
 
 - normalization_type:
 

@@ -21,7 +21,7 @@ df_to_bm_assay(data, discard_keys = NULL, precomputed_metadata = NULL)
 - precomputed_metadata:
 
   optional named list from a prior
-  [`split_SE_components`](https://gdrplatform.github.io/gDRstyle/reference/split_SE_components.md)
+  [`split_SE_components`](https://gdrplatform.github.io/gDRutils/reference/split_SE_components.md)
   call to avoid recomputation
 
 ## Value

@@ -1,7 +1,7 @@
 # Hill fit solver using drc
 
 The default solver of
-[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRstyle/reference/fit_drug_response_metrics.md):
+[`fit_drug_response_metrics`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md):
 [`drc::drm()`](https://rdrr.io/pkg/drc/man/drm.html) with
 [`drc::LL.3u()`](https://rdrr.io/pkg/drc/man/LL.3.html) (upper asymptote
 fixed) or [`drc::LL.4()`](https://rdrr.io/pkg/drc/man/LL.4.html) (upper

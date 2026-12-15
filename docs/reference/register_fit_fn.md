@@ -1,7 +1,7 @@
 # Register or update a fit function
 
 Adds a fit function to the registry read by
-[`get_fit_fns`](https://gdrplatform.github.io/gDRstyle/reference/get_fit_fns.md),
+[`get_fit_fns`](https://gdrplatform.github.io/gDRutils/reference/get_fit_fns.md),
 or overwrites an entry of the same name. The entry is available
 immediately in the current R session and is not saved anywhere: register
 it again after restarting R, or from the registering package's
@@ -36,7 +36,7 @@ register_fit_fn(name, package, fn_name = name, data_type, available = NULL)
 - available:
 
   function of no arguments returning a flag, or `NULL`. Evaluated by
-  [`get_fit_fns`](https://gdrplatform.github.io/gDRstyle/reference/get_fit_fns.md)
+  [`get_fit_fns`](https://gdrplatform.github.io/gDRutils/reference/get_fit_fns.md)
   to decide whether the function can run here — `musyc_available` for a
   fit needing Python, for instance. `NULL` means available whenever the
   package is installed.
@@ -48,13 +48,13 @@ Invisibly, the registered entry.
 ## Details
 
 Registering a function does not change how it is called.
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
 takes the function itself, with or without an entry here.
 
 ## See also
 
-[`get_fit_fns`](https://gdrplatform.github.io/gDRstyle/reference/get_fit_fns.md),
-[`register_fit_profile`](https://gdrplatform.github.io/gDRstyle/reference/register_fit_profile.md)
+[`get_fit_fns`](https://gdrplatform.github.io/gDRutils/reference/get_fit_fns.md),
+[`register_fit_profile`](https://gdrplatform.github.io/gDRutils/reference/register_fit_profile.md)
 
 ## Examples
 
@@ -74,7 +74,7 @@ get_fit_fn("fit_drug_response_metrics")
 #>         pcutoff = pcutoff, n_point_cutoff = n_point_cutoff, force_fit = force_fit, 
 #>         cap = cap, solver = solver, solver_control = solver_control)
 #> }
-#> <bytecode: 0x5a02ddd8e100>
+#> <bytecode: 0x630f0eacf870>
 #> <environment: namespace:gDRutils>
 #> attr(,"fit_fn_info")
 #> attr(,"fit_fn_info")$model

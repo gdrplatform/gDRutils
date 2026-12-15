@@ -23,7 +23,7 @@ list with experiment groups or string (if type not NULL)
 
 The groups are derived from the `group` of each record of the
 experiment-type registry, see
-[`get_experiment_types`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_types.md).
+[`get_experiment_types`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_types.md).
 
 ## Author
 

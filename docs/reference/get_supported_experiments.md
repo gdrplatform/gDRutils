@@ -22,9 +22,9 @@ charvec with supported experiment name(s)
 ## Details
 
 The experiments are the types of the experiment-type registry (see
-[`get_experiment_types`](https://gdrplatform.github.io/gDRstyle/reference/get_experiment_types.md)):
+[`get_experiment_types`](https://gdrplatform.github.io/gDRutils/reference/get_experiment_types.md)):
 the four built-in names and the types registered with
-[`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md).
+[`register_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.md).
 
 ## Author
 

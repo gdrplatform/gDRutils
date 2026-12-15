@@ -1,9 +1,9 @@
 # Get all registered fit profiles
 
 Returns the list of all experiment-type profiles used by
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
 and
-[`apply_fits`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.md)
+[`apply_fits`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.md)
 to resolve default slicing configuration.
 
 ## Usage

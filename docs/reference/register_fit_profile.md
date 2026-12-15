@@ -3,9 +3,9 @@
 Adds a new experiment-type profile or overwrites an existing one. The
 profile is available immediately in the current R session and is picked
 up by
-[`apply_fit`](https://gdrplatform.github.io/gDRstyle/reference/apply_fit.md)
+[`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
 and
-[`apply_fits`](https://gdrplatform.github.io/gDRstyle/reference/apply_fits.md).
+[`apply_fits`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.md).
 It is not saved anywhere: register it again after restarting R.
 
 ## Usage

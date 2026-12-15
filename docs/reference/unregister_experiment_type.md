@@ -1,7 +1,7 @@
 # Remove a registered experiment type
 
 Removes a type that was added with
-[`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md)
+[`register_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.md)
 from the registry of the session. The fit profiles of the type are left
 alone. The built-in types cannot be removed.
 
@@ -23,8 +23,8 @@ Invisibly, the record that was removed.
 
 ## See also
 
-[`register_experiment_type`](https://gdrplatform.github.io/gDRstyle/reference/register_experiment_type.md),
-[`with_experiment_types`](https://gdrplatform.github.io/gDRstyle/reference/local_experiment_types.md)
+[`register_experiment_type`](https://gdrplatform.github.io/gDRutils/reference/register_experiment_type.md),
+[`with_experiment_types`](https://gdrplatform.github.io/gDRutils/reference/local_experiment_types.md)
 
 ## Examples
 
