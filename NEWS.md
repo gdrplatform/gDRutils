@@ -1,3 +1,8 @@
+## gDRutils 1.13.35 - 2026-12-17
+* add `include_units` to `convert_se_assay_to_dt()` and `convert_mae_assay_to_dt()`: the unit of each drug as columns
+* add `format_unit()` for the text of a unit, with one micro sign, and `get_unit_columns()` for the column names
+* add `get_default_concentration_unit()` as the one assumed unit and the default target of `convert_concentration()`
+
 ## gDRutils 1.13.33 - 2026-12-15
 * add a `units` table to `merge_compatibility()`: assumed units are a difference, the print lists each input's units
 * make `merge_SE()`, `merge_MAE()`, `merge_assay()` stop for two units of a drug, also with other drug columns
