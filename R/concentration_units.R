@@ -392,12 +392,12 @@ set_drug_units <- function(se, units, source = "declared", converted_from = NULL
 # Internals
 ###############
 
-# Drug identifiers present in the object: the distinct values of the drug, drug2 and drug3
-# columns of the row data, in order of appearance, without NA, empty strings and untreated tags.
+# The row data column that holds each drug slot (drug, drug2, drug3) of the object, named by
+# the slot; a slot the row data has no column for is absent. An identifier can name several
+# alternative columns: the first one the row data has.
 #' @keywords internal
 #' @noRd
-.se_drug_ids <- function(se) {
-  rd <- SummarizedExperiment::rowData(se)
+.se_drug_columns <- function(se) {
   se_idfs <- S4Vectors::metadata(se)[["identifiers"]]
   role_column <- function(role) {
     if (identical(role, "drug")) {
@@ -408,20 +408,32 @@ set_drug_units <- function(se, units, source = "declared", converted_from = NULL
       IDENTIFIERS_LIST[[role]]
     }
   }
-  untreated <- se_idfs[["untreated_tag"]]
-  if (is.null(untreated)) {
-    untreated <- IDENTIFIERS_LIST[["untreated_tag"]]
-  }
-
-  ids <- character(0)
+  out <- character(0)
   for (role in c("drug", "drug2", "drug3")) {
-    # An identifier can name several alternative columns: the first one the row data has.
-    column <- intersect(role_column(role), colnames(rd))
-    if (length(column)) {
-      ids <- c(ids, as.character(rd[[column[[1L]]]]))
-    }
+    column <- intersect(role_column(role), colnames(SummarizedExperiment::rowData(se)))
+    if (length(column)) out[[role]] <- column[[1L]]
   }
-  ids <- unique(ids)
+  out
+}
+
+# The untreated tags of the object: its own, else the default ones.
+#' @keywords internal
+#' @noRd
+.se_untreated_tags <- function(se) {
+  untreated <- S4Vectors::metadata(se)[["identifiers"]][["untreated_tag"]]
+  if (is.null(untreated)) IDENTIFIERS_LIST[["untreated_tag"]] else untreated
+}
+
+# Drug identifiers present in the object: the distinct values of the drug, drug2 and drug3
+# columns of the row data, in order of appearance, without NA, empty strings and untreated tags.
+#' @keywords internal
+#' @noRd
+.se_drug_ids <- function(se) {
+  rd <- SummarizedExperiment::rowData(se)
+  untreated <- .se_untreated_tags(se)
+  ids <- unique(as.character(unlist(
+    lapply(.se_drug_columns(se), function(column) as.character(rd[[column]])), use.names = FALSE
+  )))
   ids[!is.na(ids) & nzchar(ids) & !ids %in% untreated]
 }
 
@@ -438,6 +450,11 @@ set_drug_units <- function(se, units, source = "declared", converted_from = NULL
     stop("the 'drug_units' record of the object is malformed: it is not a list", call. = FALSE)
   }
   version <- record[["schema_version"]]
+  if (is.null(version) && .is_per_input_record(record)) {
+    stop("the 'drug_units' record of the object is malformed: it holds one record per input, as merge_SE() ",
+         "of gDRutils 1.13.16 to 1.13.19 left it, and gives no single unit for a drug; remove it with ",
+         "metadata(se)$drug_units <- NULL and record the units with set_drug_units()", call. = FALSE)
+  }
   if (!(is.numeric(version) && length(version) == 1L && !is.na(version) && version >= 1L &&
         version == round(version))) {
     stop("the 'drug_units' record of the object is malformed: 'schema_version' must be a positive whole number",
@@ -484,6 +501,17 @@ set_drug_units <- function(se, units, source = "declared", converted_from = NULL
     )
   })
   out
+}
+
+# A record as merge_SE() of gDRutils 1.13.16 to 1.13.19 left it: the records of the inputs side by
+# side, named by input, each with its own schema_version (an input without a record is NULL).
+#' @keywords internal
+#' @noRd
+.is_per_input_record <- function(record) {
+  if (length(record) == 0L || is.null(names(record))) return(FALSE)
+  nested <- vapply(record, function(x) is.list(x) && !is.null(x[["schema_version"]]), logical(1))
+  empty <- vapply(record, is.null, logical(1))
+  any(nested) && all(nested | empty)
 }
 
 # Validate the arguments of set_drug_units(); one row per drug with the columns drug, unit,

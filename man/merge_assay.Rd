@@ -35,6 +35,13 @@ BumpyMatrix or list with data.table + BumpyMatrix
 \description{
 Merge assay data
 }
+\details{
+\code{merge_assay()} is a second layer behind \code{\link{merge_SE}}, for the callers that
+stack the assays themselves: it stops, like \code{merge_SE()}, when the same drug has
+different concentration units in different inputs (see \code{\link{merge_compatibility}}).
+There is no way around it, because the stacked values would be in two units. It checks the
+units only: the other contradictions that \code{merge_SE()} stops on are not checked here.
+}
 \examples{
 mae <- get_synthetic_data("finalMAE_combo_2dose_nonoise.qs2")
 

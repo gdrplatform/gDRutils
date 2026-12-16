@@ -631,7 +631,8 @@ record_processing_step <- function(se,
       identifiers = S4Vectors::metadata(se)[["identifiers"]],
       fit_parameters = tryCatch(get_SE_fit_parameters(se), error = function(e) NULL),
       date_processed = if (!is.null(processing$date_processed)) as.character(processing$date_processed),
-      versions = processing$versions
+      versions = processing$versions,
+      drug_units = S4Vectors::metadata(se)[["drug_units"]]
     ))
     prov
   })

@@ -63,12 +63,9 @@ test_that("a drug of a legacy object that is named but absent is an error, not a
   expect_error(suppressWarnings(get_drug_units(se, "G99999")), "not in the object")
 })
 
-# This test describes the merge as it is today: merge_compatibility() does not look at concentration
-# units yet. It will need updating together with the unit rule of merge_SE() and merge_compatibility()
-# (pull request 241): two legacy objects (both assumed uM) are then reported as a 'difference' in the
-# units table. The contradiction count below stays 0 and merge_SE() still does not stop, but the
-# report gains that row. Whichever of the two pull requests is merged second adapts this test and
-# completes and unskips the placeholder after it.
+# Two legacy objects (both assumed uM) are not in conflict: merge_compatibility() reports their
+# units as one 'difference' (never a 'contradiction') and merge_SE() does not stop. Neither input
+# is given a record by the merge: an assumed unit is never written as declared.
 test_that("merge of legacy with legacy does not stop", {
   se <- .legacy_se()
   other <- .legacy_se("finalMAE_small_no_noise")
@@ -80,14 +77,25 @@ test_that("merge of legacy with legacy does not stop", {
   expect_null(.legacy_record(merged))
 })
 
-test_that("merge of legacy with legacy is reported as a difference once merge handles units", {
-  skip(paste("the unit rule of merge_SE() and merge_compatibility() (pull request 241) is not merged yet:",
-             "complete and unskip this test together with it. It must show that two legacy objects",
-             "(both assumed uM) give a 'difference', never a 'contradiction', and that merge_SE() does not stop"))
+test_that("merge of legacy with legacy is reported as a difference in the units table", {
   se <- .legacy_se()
   other <- .legacy_se("finalMAE_small_no_noise")
   report <- merge_compatibility(list(a = se, b = other))
   expect_identical(sum(report$issues$severity == "contradiction"), 0L)
+  # exactly one issue: the assumed units, a difference, whatever the overlap of the drugs
+  expect_identical(NROW(report$issues), 1L)
+  expect_identical(report$issues$severity, "difference")
+  expect_identical(report$issues$topic, "units")
+  expect_match(
+    report$issues$detail,
+    paste0("^the concentration unit of [0-9]+ drugs \\(.*\\) is assumed to be uM ",
+           "in every input that has them \\(inputs: 'a', 'b'\\)")
+  )
+  expect_match(report$issues$detail, "set_drug_units()", fixed = TRUE)
+  # the units table has the assumed uM of both inputs
+  expect_setequal(report$units$data_source, c("a", "b"))
+  expect_true(all(report$units$unit == "uM"))
+  expect_true(all(report$units$unit_source == "assumed"))
   expect_no_error(suppressWarnings(merge_SE(list(a = se, b = other))))
 })
 
@@ -207,7 +215,7 @@ test_that("the record survives [ subsetting of rows and columns", {
 # an assumed uM when the first input does not list them. These tests pin that behaviour only so that
 # it stays visible; they are expected to change, not to be kept, when the limitation is lifted.
 # gDR's own way of combining experiments, merge_SE(), is the place where differing units are
-# handled: the unit rule of pull request 241 stops a merge that gives a drug two units. Calling
+# handled: the unit rule of merge_SE() stops a merge that gives a drug two units. Calling
 # rbind() or cbind() on the S4 objects directly does not go through that rule, so these two tests
 # stay as they are until a guard for that route (for example a warning in get_drug_units() when the
 # metadata holds more than one 'drug_units' entry) is added.
