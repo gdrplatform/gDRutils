@@ -432,7 +432,7 @@ print.merge_compatibility <- function(x, ...) {
     if (NROW(pairs) == 0L) return(NULL)
     out <- data.table::data.table(
       input = i, data_source = names(SElist)[[i]], drug = pairs$drug,
-      unit = "uM", unit_source = "assumed", converted_from = NA_character_
+      unit = get_default_concentration_unit(), unit_source = "assumed", converted_from = NA_character_
     )
     for (j in which(pairs$own %in% names(record))) {
       entry <- record[[pairs$own[[j]]]]
@@ -547,8 +547,9 @@ print.merge_compatibility <- function(x, ...) {
       )
     } else {
       sprintf(
-        "the concentration unit%s of drug%s %s %s assumed to be uM in some inputs: %s; %s",
-        s_if(many), s_if(many), .format_drugs(g$drugs), s_if(many, "is", "are"), g$inputs,
+        "the concentration unit%s of drug%s %s %s assumed to be %s in some inputs: %s; %s",
+        s_if(many), s_if(many), .format_drugs(g$drugs), s_if(many, "is", "are"),
+        get_default_concentration_unit(), g$inputs,
         "record the unit with set_drug_units() to declare it"
       )
     }
@@ -565,8 +566,9 @@ print.merge_compatibility <- function(x, ...) {
     lines <- c(lines, list(data.table::data.table(
       severity = "difference",
       detail = sprintf(
-        "the concentration unit of %s is assumed to be uM in every input that has %s (inputs: %s); %s",
-        drugs, if (n > 1L) "them" else "it", .format_drugs(inputs[inputs %in% assumed$inputs], 5L),
+        "the concentration unit of %s is assumed to be %s in every input that has %s (inputs: %s); %s",
+        drugs, get_default_concentration_unit(), if (n > 1L) "them" else "it",
+        .format_drugs(inputs[inputs %in% assumed$inputs], 5L),
         "record the unit with set_drug_units() to declare it"
       )
     )))

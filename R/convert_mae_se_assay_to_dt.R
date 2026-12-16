@@ -6,6 +6,11 @@
 #' function with the name of the assay holding data on controls.
 #' To extract the reference data in to same format as 'Averaged' use \code{convert_se_ref_assay_to_dt}.
 #'
+#' With \code{include_units = TRUE} the unit columns are named after the concentration identifiers of
+#' \code{se}, which can differ from those of the session: \code{\link{get_unit_columns}} gives the names for the
+#' identifiers that are active, so call it under the identifiers of \code{se}
+#' (for example within \code{with_SE_identifiers(se, ...)}) to find the columns by name.
+#'
 #' @param se A \linkS4class{SummarizedExperiment} object holding raw and/or processed dose-response data in its assays.
 #' @param assay_name String of name of the assay to transform within the \code{se}.
 #' @param include_metadata Boolean indicating whether or not to include \code{rowData(se)}
@@ -23,6 +28,11 @@
 #' @param drop_masked Boolean indicating whether to drop masked values; TRUE by default.
 #' @param merge_additional_variables Boolean indicating whether to merge additional variables identified by
 #' \code{get_additional_variables} into the \code{DrugName} column. Defaults to \code{FALSE}.
+#' @param include_units Boolean indicating whether to add the concentration unit of each drug, and its
+#' source, as columns of the returned data.table, read from \code{se} (see \code{\link{get_unit_columns}}
+#' for the names and the values of the columns). Defaults to \code{FALSE}, which leaves the table as
+#' it is without the option. An object without a unit record gives \code{uM} with the source \code{assumed} and the
+#' warning of \code{\link{get_drug_units}}; an object without a drug column in its row data is an error.
 #' @keywords convert
 #'
 #' @return data.table representation of the data in \code{assay_name}.
@@ -32,7 +42,13 @@
 #' se <- mae[[1]]
 #' convert_se_assay_to_dt(se, "Metrics")
 #'
-#' @seealso flatten
+#' # the unit of each drug, read from the object, as columns of the table
+#' drugs <- unique(SummarizedExperiment::rowData(se)$Gnumber)
+#' se <- set_drug_units(se, stats::setNames(rep("nM", length(drugs)), drugs))
+#' dt <- convert_se_assay_to_dt(se, "Metrics", include_units = TRUE)
+#' unique(dt[, unlist(get_unit_columns("concentration")), with = FALSE])
+#'
+#' @seealso flatten get_unit_columns get_drug_units
 #' @export
 convert_se_assay_to_dt <- function(se,
                                    assay_name,
@@ -41,7 +57,8 @@ convert_se_assay_to_dt <- function(se,
                                    wide_structure = FALSE,
                                    unify_metadata = FALSE,
                                    drop_masked = TRUE,
-                                   merge_additional_variables = FALSE) {
+                                   merge_additional_variables = FALSE,
+                                   include_units = FALSE) {
   checkmate::assert_class(se, "SummarizedExperiment")
   local_SE_identifiers(se)
   checkmate::assert_string(assay_name)
@@ -50,6 +67,7 @@ convert_se_assay_to_dt <- function(se,
   checkmate::assert_flag(wide_structure)
   checkmate::assert_flag(unify_metadata)
   checkmate::assert_flag(merge_additional_variables)
+  checkmate::assert_flag(include_units)
   validate_se_assay_name(se, assay_name)
   if (wide_structure) {
     # wide_structure works only with `normalization_type` column in the assay
@@ -67,10 +85,10 @@ convert_se_assay_to_dt <- function(se,
   }
   dt <- .convert_se_assay_to_dt(se, assay_name, retain_nested_rownames = retain_nested_rownames)
   if (NROW(dt) == 0L && include_metadata) {
-    return(.empty_dt_with_metadata(se, dt))
+    return(.with_unit_columns(.empty_dt_with_metadata(se, dt), se, include_units))
   }
   if (NROW(dt) == 0L) {
-    return(dt)
+    return(.with_unit_columns(dt, se, include_units))
   }
   if (drop_masked) {
     conc <- get_env_identifiers("concentration")
@@ -131,7 +149,7 @@ convert_se_assay_to_dt <- function(se,
     dt <- gDRutils::set_unique_drug_names_dt(dt)
     dt <- gDRutils::set_unique_cl_names_dt(dt)
   }
-  dt
+  .with_unit_columns(dt, se, include_units)
 }
 
 #' @keywords internal
@@ -227,6 +245,11 @@ convert_se_assay_to_dt <- function(se,
 #' @details NOTE: to extract information about 'Control' data, simply call the
 #' function with the name of the assay holding data on controls.
 #'
+#' With \code{include_units = TRUE} the unit columns are named after the concentration identifiers of each
+#' experiment, as in \code{\link{convert_se_assay_to_dt}}. An experiment without a unit record is read as
+#' \code{uM}, so stacking it with an experiment that records another unit for the same drug is an error;
+#' the message names the experiments, and \code{experiment_name} or \code{\link{set_drug_units}} resolves it.
+#'
 #' @param mae A \linkS4class{MultiAssayExperiment} object holding experiments with
 #' raw and/or processed dose-response data in its assays.
 #' @param assay_name String of name of the assay to transform within an experiment of the \code{mae}.
@@ -246,17 +269,31 @@ convert_se_assay_to_dt <- function(se,
 #' @param drop_masked Boolean indicating whether to drop masked values; TRUE by default.
 #' @param merge_additional_variables Boolean indicating whether to merge additional variables identified by
 #' \code{get_additional_variables} into the \code{DrugName} column. Defaults to \code{FALSE}.
+#' @param include_units Boolean indicating whether to add the concentration unit of each drug, and its
+#' source, as columns of the returned data.table, read from the experiment of each row (see
+#' \code{\link{get_unit_columns}} for the names and the values of the columns). Defaults to \code{FALSE},
+#' which leaves the table as it is without the option. The experiments that are stacked in the table must
+#' give each drug the same unit, as the experiments that \code{\link{merge_MAE}} stacks must: a drug with
+#' two units is an error, and \code{experiment_name} selects one experiment. An experiment without a unit record
+#' gives \code{uM} with the source \code{assumed} and the warning of \code{\link{get_drug_units}}.
 #' @keywords convert
 #'
 #' @author Bartosz Czech <czech.bartosz@@external.gene.com>
 #'
 #' @return data.table representation of the data in \code{assay_name}.
 #'
-#' @seealso flatten convert_se_assay_to_dt
+#' @seealso flatten convert_se_assay_to_dt get_unit_columns
 #'
 #' @examples
 #' mae <- get_synthetic_data("finalMAE_small.qs2")
 #' convert_mae_assay_to_dt(mae, "Metrics")
+#'
+#' # the unit of each drug, read from the experiments, as columns of the table
+#' se <- mae[[1]]
+#' drugs <- unique(SummarizedExperiment::rowData(se)$Gnumber)
+#' mae[[1]] <- set_drug_units(se, stats::setNames(rep("nM", length(drugs)), drugs))
+#' dt <- convert_mae_assay_to_dt(mae, "Metrics", include_units = TRUE)
+#' unique(dt[, unlist(get_unit_columns("concentration")), with = FALSE])
 #'
 #' @export
 convert_mae_assay_to_dt <- function(mae,
@@ -266,7 +303,8 @@ convert_mae_assay_to_dt <- function(mae,
                                     retain_nested_rownames = FALSE,
                                     wide_structure = FALSE,
                                     drop_masked = TRUE,
-                                    merge_additional_variables = FALSE) {
+                                    merge_additional_variables = FALSE,
+                                    include_units = FALSE) {
 
   # Assertions.
   checkmate::assert_class(mae, "MultiAssayExperiment")
@@ -276,9 +314,16 @@ convert_mae_assay_to_dt <- function(mae,
   checkmate::assert_flag(retain_nested_rownames)
   checkmate::assert_flag(wide_structure)
   checkmate::assert_flag(merge_additional_variables)
+  checkmate::assert_flag(include_units)
 
   if (is.null(experiment_name)) {
     experiment_name <- names(mae)
+  }
+
+  if (include_units) {
+    has_assay <- vapply(experiment_name, function(x) assay_name %in% assayNames(mae[[x]]), logical(1L))
+    stacked <- experiment_name[has_assay]
+    .assert_experiment_units_agree(stats::setNames(lapply(stacked, function(x) mae[[x]]), stacked))
   }
 
   dtList <- lapply(experiment_name, function(x) {
@@ -291,7 +336,8 @@ convert_mae_assay_to_dt <- function(mae,
                            retain_nested_rownames = retain_nested_rownames,
                            wide_structure = wide_structure,
                            drop_masked = drop_masked,
-                           merge_additional_variables = merge_additional_variables)
+                           merge_additional_variables = merge_additional_variables,
+                           include_units = include_units)
   })
   if (all(vapply(dtList, is.null, logical(1)))) {
     warning(sprintf("assay '%s' was not found in any of the following experiments: '%s'",

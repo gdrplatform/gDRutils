@@ -12,7 +12,8 @@ convert_mae_assay_to_dt(
   retain_nested_rownames = FALSE,
   wide_structure = FALSE,
   drop_masked = TRUE,
-  merge_additional_variables = FALSE
+  merge_additional_variables = FALSE,
+  include_units = FALSE
 )
 }
 \arguments{
@@ -42,6 +43,14 @@ in \code{convert_se_assay_to_dt} function}
 
 \item{merge_additional_variables}{Boolean indicating whether to merge additional variables identified by
 \code{get_additional_variables} into the \code{DrugName} column. Defaults to \code{FALSE}.}
+
+\item{include_units}{Boolean indicating whether to add the concentration unit of each drug, and its
+source, as columns of the returned data.table, read from the experiment of each row (see
+\code{\link{get_unit_columns}} for the names and the values of the columns). Defaults to \code{FALSE},
+which leaves the table as it is without the option. The experiments that are stacked in the table must
+give each drug the same unit, as the experiments that \code{\link{merge_MAE}} stacks must: a drug with
+two units is an error, and \code{experiment_name} selects one experiment. An experiment without a unit record
+gives \code{uM} with the source \code{assumed} and the warning of \code{\link{get_drug_units}}.}
 }
 \value{
 data.table representation of the data in \code{assay_name}.
@@ -53,14 +62,26 @@ to a long data.table.
 \details{
 NOTE: to extract information about 'Control' data, simply call the
 function with the name of the assay holding data on controls.
+
+With \code{include_units = TRUE} the unit columns are named after the concentration identifiers of each
+experiment, as in \code{\link{convert_se_assay_to_dt}}. An experiment without a unit record is read as
+\code{uM}, so stacking it with an experiment that records another unit for the same drug is an error;
+the message names the experiments, and \code{experiment_name} or \code{\link{set_drug_units}} resolves it.
 }
 \examples{
 mae <- get_synthetic_data("finalMAE_small.qs2")
 convert_mae_assay_to_dt(mae, "Metrics")
 
+# the unit of each drug, read from the experiments, as columns of the table
+se <- mae[[1]]
+drugs <- unique(SummarizedExperiment::rowData(se)$Gnumber)
+mae[[1]] <- set_drug_units(se, stats::setNames(rep("nM", length(drugs)), drugs))
+dt <- convert_mae_assay_to_dt(mae, "Metrics", include_units = TRUE)
+unique(dt[, unlist(get_unit_columns("concentration")), with = FALSE])
+
 }
 \seealso{
-flatten convert_se_assay_to_dt
+flatten convert_se_assay_to_dt get_unit_columns
 }
 \author{
 Bartosz Czech \href{mailto:czech.bartosz@external.gene.com}{czech.bartosz@external.gene.com}
