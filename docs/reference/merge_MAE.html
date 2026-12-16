@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.32</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.33</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,9 @@ during creating BumpyMatrix object.</p></dd>
 <dt id="arg-allow-mismatch">allow_mismatch<a class="anchor" aria-label="anchor" href="#arg-allow-mismatch"></a></dt>
 <dd><p>Logical; merge even when the inputs contradict each other,
 i.e. the same <code>fit_source</code> was produced by different fits (see
-<code><a href="merge_compatibility.html">merge_compatibility</a></code>). A warning then lists the contradictions.</p></dd>
+<code><a href="merge_compatibility.html">merge_compatibility</a></code>). A warning then lists the contradictions. It does not
+apply to concentration units: a drug that has different units in the experiments of the
+inputs always stops the merge.</p></dd>
 
 
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
@@ -99,6 +101,15 @@ If NULL, uses "merged_dataset".</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Merged MultiAssayExperiment object.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Each experiment is merged with <code><a href="merge_SE.html">merge_SE</a></code>; a message from it names the
+experiment. Before that, the concentration unit of every drug is compared over all the
+experiments of all inputs, because <code><a href="convert_mae_assay_to_dt.html">convert_mae_assay_to_dt()</a></code> binds the experiments
+into one table: a drug that has different units in the experiments of the inputs (see
+<code><a href="merge_compatibility.html">merge_compatibility</a></code>) stops the merge, and the message names the input and the
+experiment of each unit.</p>
     </div>
 
     <div class="section level2">

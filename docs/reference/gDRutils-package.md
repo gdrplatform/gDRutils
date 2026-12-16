@@ -12,7 +12,7 @@ package help page
 ## Note
 
 To learn more about functions start with
-[`help(package = "gDRutils")`](https://gdrplatform.github.io/gDRstyle/reference)
+[`help(package = "gDRutils")`](https://gdrplatform.github.io/gDRutils/reference)
 
 ## See also
 

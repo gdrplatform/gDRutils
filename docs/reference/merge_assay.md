@@ -46,6 +46,20 @@ merge_assay(
 
 BumpyMatrix or list with data.table + BumpyMatrix
 
+## Details
+
+`merge_assay()` is a second layer behind
+[`merge_SE`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md),
+for the callers that stack the assays themselves: it stops, like
+[`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md),
+when the same drug has different concentration units in different inputs
+(see
+[`merge_compatibility`](https://gdrplatform.github.io/gDRutils/reference/merge_compatibility.md)).
+There is no way around it, because the stacked values would be in two
+units. It checks the units only: the other contradictions that
+[`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
+stops on are not checked here.
+
 ## Examples
 
 ``` r

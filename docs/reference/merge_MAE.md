@@ -40,7 +40,9 @@ merge_MAE(
   Logical; merge even when the inputs contradict each other, i.e. the
   same `fit_source` was produced by different fits (see
   [`merge_compatibility`](https://gdrplatform.github.io/gDRutils/reference/merge_compatibility.md)).
-  A warning then lists the contradictions.
+  A warning then lists the contradictions. It does not apply to
+  concentration units: a drug that has different units in the
+  experiments of the inputs always stops the merge.
 
 - title:
 
@@ -65,6 +67,20 @@ merge_MAE(
 ## Value
 
 Merged MultiAssayExperiment object.
+
+## Details
+
+Each experiment is merged with
+[`merge_SE`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md);
+a message from it names the experiment. Before that, the concentration
+unit of every drug is compared over all the experiments of all inputs,
+because
+[`convert_mae_assay_to_dt()`](https://gdrplatform.github.io/gDRutils/reference/convert_mae_assay_to_dt.md)
+binds the experiments into one table: a drug that has different units in
+the experiments of the inputs (see
+[`merge_compatibility`](https://gdrplatform.github.io/gDRutils/reference/merge_compatibility.md))
+stops the merge, and the message names the input and the experiment of
+each unit.
 
 ## Examples
 

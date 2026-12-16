@@ -59,6 +59,22 @@ naming the input (the name in `SElist`):
   the fits recorded in each input's provenance: assay, `fit_source`,
   `fit_id`, function and solver.
 
+- `units`:
+
+  the concentration unit of each drug in each input, one row per input
+  and drug: `unit` and `unit_source` (see
+  [`get_drug_units`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md)).
+  The drug is the drug as
+  [`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
+  stacks it: the value in the drug column of the first input's
+  identifiers, which an input with other drug columns is renamed to,
+  with the batch part of the id removed
+  ([`remove_drug_batch`](https://gdrplatform.github.io/gDRutils/reference/remove_drug_batch.md)),
+  in whichever drug slot it stands; the unit is the one the input
+  records for the id of that row in its own drug column. An input
+  without a unit record, or a drug the record does not list, reads as
+  `uM`, assumed.
+
 - `fit_parameters`, `versions`:
 
   the fit parameters and the package versions each input was processed
@@ -82,6 +98,30 @@ assays, other normalization types, other fit parameters or versions, an
 input without provenance) is a `"difference"` too and does not stop the
 merge.
 
+The units are compared for each drug that is in two or more inputs; a
+drug that is in one input never conflicts, unless the batches of the
+drug in that input have different units (they are stacked as one drug).
+Two different units for the same drug, whether declared, read or
+converted, are a `"contradiction"`, and so is a unit that is assumed in
+one input against a declared unit other than `uM` in another (the
+stacked concentrations would be in two units under one label). Mass
+concentrations count as units of their own: they agree only when they
+are equal. The same unit, of which some inputs only assume that it is
+`uM` (an input without a unit record, or a drug the record does not
+list), is a `"difference"`: the merge goes on and the report says that
+the unit is assumed. The drugs whose unit is assumed in every input that
+has them are summarised in one line (their number and the first few).
+Unlike the other contradictions, a unit contradiction is never merged
+anyway: `allow_mismatch` does not apply to it, because the stacked
+values would be in two units and no merged record could say which.
+Values are not rescaled at merge. If a unit is wrong or only assumed,
+record the right one with
+[`set_drug_units`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md);
+if the values really are in different units, convert the concentrations
+of the input
+([`convert_concentration`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md))
+and import it again, as nothing converts an object that exists.
+
 ## See also
 
 [`merge_SE`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md)
@@ -92,5 +132,8 @@ merge.
 se <- get_synthetic_data("finalMAE_small.qs2")[[1]]
 merge_compatibility(list(a = se, b = se))
 #> Merge compatibility of 2 inputs
-#>   no differences
+#>   [difference] units: the concentration unit of 10 drugs ('G00002', 'G00003', 'G00004', 'G00005', 'G00006', 'G00007', 'G00008', 'G00009', 'G00010', 'G00011') is assumed to be uM in every input that has them (inputs: 'a', 'b'); record the unit with set_drug_units() to declare it
+#>   units per input (number of drugs):
+#>     a: uM (assumed) x 10
+#>     b: uM (assumed) x 10
 ```

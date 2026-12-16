@@ -1,5 +1,18 @@
 # Changelog
 
+## gDRutils 1.13.33 - 2026-12-15
+
+- add a `units` table to
+  [`merge_compatibility()`](https://gdrplatform.github.io/gDRutils/reference/merge_compatibility.md):
+  assumed units are a difference, the print lists each input’s units
+- make
+  [`merge_SE()`](https://gdrplatform.github.io/gDRutils/reference/merge_SE.md),
+  [`merge_MAE()`](https://gdrplatform.github.io/gDRutils/reference/merge_MAE.md),
+  [`merge_assay()`](https://gdrplatform.github.io/gDRutils/reference/merge_assay.md)
+  stop for two units of a drug, also with other drug columns
+- set the unit record of a merged object per drug; keep each input’s in
+  the provenance; stop for a malformed record
+
 ## gDRutils 1.13.32 - 2026-12-15
 
 - remove the unused Dockerfile, which wrote a GitHub token into an image

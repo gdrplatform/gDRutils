@@ -38,6 +38,9 @@ merge_SE(
   same `fit_source` was produced by different fits in different inputs.
   A warning then lists the contradictions. See
   [`merge_compatibility`](https://gdrplatform.github.io/gDRutils/reference/merge_compatibility.md).
+  It does not apply to concentration units: a drug that has different
+  units in the inputs always stops the merge, because the stacked values
+  would be in two units.
 
 ## Value
 
@@ -47,14 +50,30 @@ merged SummarizedExperiment object
 
 The inputs are first compared with
 [`merge_compatibility`](https://gdrplatform.github.io/gDRutils/reference/merge_compatibility.md);
-the report is kept in `metadata(se)$merge_report`. The identifiers of
-the first input are the identifiers of the result: a column another
-input names differently (e.g. its `drug` column) is renamed to the first
-input's before the inputs are stacked. The session identifiers are not
-changed. The provenance of every input, with its identifiers, fit
-parameters and package versions, is kept under
-`metadata(se)$provenance$sources`, named as in `SElist`; an input
-without provenance is listed there with `recorded = FALSE`.
+the report is kept in `metadata(se)$merge_report`. Two inputs that give
+the same drug different concentration units are not merged, with or
+without `allow_mismatch`: the values are not rescaled. If a unit is
+wrong or only assumed, record the right one with
+[`set_drug_units`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md);
+if the values really are in different units, convert the concentrations
+of the input
+([`convert_concentration`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md))
+and import it again. The identifiers of the first input are the
+identifiers of the result: a column another input names differently
+(e.g. its `drug` column) is renamed to the first input's before the
+inputs are stacked. The session identifiers are not changed. The
+provenance of every input, with its identifiers, fit parameters and
+package versions, is kept under `metadata(se)$provenance$sources`, named
+as in `SElist`; an input without provenance is listed there with
+`recorded = FALSE`.
+
+The concentration unit of each drug
+([`get_drug_units`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md))
+is derived over all inputs: the unit the inputs share, with the source
+`assumed` if any input only assumed it, otherwise the strongest of
+`declared`, `read` and `converted` (in this order); a drug that is in
+one input keeps its entry; a drug of an input without a record is `uM`,
+assumed. The record of each input is kept under `provenance$sources`.
 
 ## Examples
 

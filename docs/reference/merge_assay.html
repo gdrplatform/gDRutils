@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.32</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.33</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,6 +82,14 @@ takes the identifiers of the first input.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>BumpyMatrix or list with data.table + BumpyMatrix</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p><code>merge_assay()</code> is a second layer behind <code><a href="merge_SE.html">merge_SE</a></code>, for the callers that
+stack the assays themselves: it stops, like <code><a href="merge_SE.html">merge_SE()</a></code>, when the same drug has
+different concentration units in different inputs (see <code><a href="merge_compatibility.html">merge_compatibility</a></code>).
+There is no way around it, because the stacked values would be in two units. It checks the
+units only: the other contradictions that <code><a href="merge_SE.html">merge_SE()</a></code> stops on are not checked here.</p>
     </div>
 
     <div class="section level2">

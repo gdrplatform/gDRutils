@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.32</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.33</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,9 @@ during creating BumpyMatrix object</p></dd>
 <dt id="arg-allow-mismatch">allow_mismatch<a class="anchor" aria-label="anchor" href="#arg-allow-mismatch"></a></dt>
 <dd><p>logical; merge even when the inputs contradict each other,
 i.e. the same <code>fit_source</code> was produced by different fits in different
-inputs. A warning then lists the contradictions. See <code><a href="merge_compatibility.html">merge_compatibility</a></code>.</p></dd>
+inputs. A warning then lists the contradictions. See <code><a href="merge_compatibility.html">merge_compatibility</a></code>.
+It does not apply to concentration units: a drug that has different units in the inputs
+always stops the merge, because the stacked values would be in two units.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -82,13 +84,23 @@ inputs. A warning then lists the contradictions. See <code><a href="merge_compat
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The inputs are first compared with <code><a href="merge_compatibility.html">merge_compatibility</a></code>; the report
-is kept in <code>metadata(se)$merge_report</code>. The identifiers of the first input are
-the identifiers of the result: a column another input names differently (e.g. its
-<code>drug</code> column) is renamed to the first input's before the inputs are stacked.
+is kept in <code>metadata(se)$merge_report</code>. Two inputs that give the same drug different
+concentration units are not merged, with or without <code>allow_mismatch</code>: the values are
+not rescaled. If a unit is wrong or only assumed, record the right one with
+<code><a href="drug_units.html">set_drug_units</a></code>; if the values really are in different units, convert the
+concentrations of the input (<code><a href="concentration_units.html">convert_concentration</a></code>) and import it again.
+The identifiers of the first input are the identifiers of the result: a column another input
+names differently (e.g. its <code>drug</code> column) is renamed to the first input's before the
+inputs are stacked.
 The session identifiers are not changed. The provenance of every input, with its
 identifiers, fit parameters and package versions, is kept under
 <code>metadata(se)$provenance$sources</code>, named as in <code>SElist</code>; an input without
 provenance is listed there with <code>recorded = FALSE</code>.</p>
+<p>The concentration unit of each drug (<code><a href="drug_units.html">get_drug_units</a></code>) is derived over all
+inputs: the unit the inputs share, with the source <code>assumed</code> if any input only assumed
+it, otherwise the strongest of <code>declared</code>, <code>read</code> and <code>converted</code> (in this
+order); a drug that is in one input keeps its entry; a drug of an input without a record is
+<code>uM</code>, assumed. The record of each input is kept under <code>provenance$sources</code>.</p>
     </div>
 
     <div class="section level2">
