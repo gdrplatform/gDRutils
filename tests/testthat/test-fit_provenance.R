@@ -282,6 +282,30 @@ test_that("refit_from_provenance warns when the recorded function changed", {
 })
 
 
+test_that("refit_from_provenance records the info of the installed function", {
+  se <- suppressWarnings(apply_fit(
+    se_prov[1:2, 1:2], gompertz_fit_fn, "single-agent",
+    output_assay = "gomp", fit_source = "g"
+  ))
+  # an object fitted while the Gompertz was G.4 (gDRutils 1.11.25 to 1.13.20)
+  prov <- get_SE_provenance(se)
+  g_id <- get_fit_provenance(se, "gomp", "g")$fit_id
+  prov$fits$gomp[[g_id]]$fn$info$model <- "G.4"
+  S4Vectors::metadata(se)$provenance <- prov
+  refit <- suppressWarnings(refit_from_provenance(se, "gomp", "g"))
+  recipe <- get_fit_provenance(refit, "gomp", "g")
+  expect_identical(recipe$fn$info$model, "W1.4")
+  expect_identical(recipe$fn$name, "gompertz_fit_fn")
+
+  # a function stored as source code keeps the info it was recorded with
+  described <- set_fit_fn_info(mean_fn, model = "mean of x")
+  se <- apply_fit(se_prov[1:2, 1:2], described, "single-agent",
+                  output_assay = "custom", fit_source = "user")
+  refit <- refit_from_provenance(se, "custom", "user", allow_source = TRUE)
+  expect_identical(get_fit_provenance(refit, "custom", "user")$fn$info$model, "mean of x")
+})
+
+
 test_that("the provenance is plain data, small, and survives qs2 and merge_SE", {
   se <- suppressWarnings(apply_fit(
     se_prov, fit_drug_response_metrics, "single-agent",

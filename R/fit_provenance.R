@@ -298,7 +298,10 @@ refit_from_provenance <- function(se, assay, fit_source = NULL, allow_source = F
   }
 
   # The new recipe describes the rebuilt function, which no longer carries the
-  # name it was called by or its runtime hook; keep those from the original.
+  # name it was called by or its runtime hook; keep those from the original. Its info
+  # is kept only when the rebuilt function has none: a function taken from its package
+  # carries the info of the installed code, which is the model that ran (e.g. W1.4 for
+  # a Gompertz fit recorded as G.4).
   # Re-fitting with other code or settings gives another fit_id; the old recipe goes
   # once none of its rows is left.
   ids_after <- .recipes_for(get_SE_provenance(se), output_assay, fit_source)
@@ -307,7 +310,9 @@ refit_from_provenance <- function(se, assay, fit_source = NULL, allow_source = F
   if (!is.null(new_recipe)) {
     for (slot in c("fn", "summary_fn")) {
       for (field in c("name", "env", "info")) {
-        if (!is.null(recipe[[slot]][[field]])) new_recipe[[slot]][[field]] <- recipe[[slot]][[field]]
+        if (is.null(recipe[[slot]][[field]])) next
+        if (field == "info" && !is.null(new_recipe[[slot]][[field]])) next
+        new_recipe[[slot]][[field]] <- recipe[[slot]][[field]]
       }
     }
     S4Vectors::metadata(se)$provenance$fits[[output_assay]][[new_id]] <- new_recipe
