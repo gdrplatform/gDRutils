@@ -131,6 +131,13 @@ standardize_se <- function(se, use_default = TRUE) {
 
 #' Rename DFrame
 #'
+#' A column mapped to several destination names (e.g. one column holding both
+#' the cell line id and its name) is renamed to the first of them and copied to
+#' the others, or kept and copied when one of them is its own name; a column
+#' the DFrame already has is not overwritten by a copy. When several columns map
+#' to one destination name, the first one is renamed and the others keep their
+#' names.
+#'
 #' @param df a DFrame object
 #' @param mapping_vector a named vector for mapping old and new values.
 #' The names of the character vector indicate the source names, and the
@@ -147,8 +154,25 @@ standardize_se <- function(se, use_default = TRUE) {
 #'
 rename_DFrame <- function(df, mapping_vector) {
   checkmate::assert_class(df, "DFrame")
-  names(df)[names(df) %in% names(mapping_vector)] <-
-    mapping_vector[names(df)[names(df) %in% names(mapping_vector)]]
+  hit <- names(mapping_vector) %in% names(df)
+  from <- names(mapping_vector)[hit]
+  to <- unname(mapping_vector)[hit]
+  first <- !duplicated(to)
+  from <- from[first]
+  to <- to[first]
+
+  new_names <- names(df)
+  copies <- list()
+  for (src in unique(from)) {
+    dsts <- to[from == src]
+    renamed <- if (src %in% dsts) src else dsts[[1L]]
+    new_names[names(df) == src] <- renamed
+    for (dst in setdiff(dsts, renamed)) copies[[dst]] <- df[[src]]
+  }
+  names(df) <- new_names
+  for (dst in setdiff(names(copies), names(df))) {
+    df[[dst]] <- copies[[dst]]
+  }
   df
 }
 
