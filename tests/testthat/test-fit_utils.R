@@ -611,6 +611,31 @@ test_that("fit_drug_response_metrics errors informatively on missing x_col", {
 })
 
 
+test_that("fit_drug_response_metrics warns about repeated concentrations and fits every point", {
+  dt <- data.table::data.table(
+    Concentration = c(0.001, 0.01, 0.1, 1, 10, 0.1, 1, 0),
+    x = c(0.95, 0.8, 0.5, 0.2, 0.1, 0.45, 0.25, 1),
+    normalization_type = "RV"
+  )
+  expect_warning(res <- fit_drug_response_metrics(dt), "has 2 repeated concentration\\(s\\)")
+  expect_equal(res$N_conc, 5L)
+  expect_warning(fit_drug_response_metrics_4p(dt), "repeated concentration")
+
+  # the points are not averaged: the fit differs from the one on averaged input
+  avg <- dt[Concentration != 0, list(x = mean(x)), by = c("Concentration", "normalization_type")]
+  res_avg <- expect_no_warning(fit_drug_response_metrics(avg), message = "repeated concentration")
+  expect_false(isTRUE(all.equal(res$rss, res_avg$rss)))
+
+  # concentrations dropped by the fit (NA response, NA or zero concentration) do not count
+  dt_na <- data.table::data.table(
+    Concentration = c(0.001, 0.01, 0.1, 1, 10, 10, NA, NA, 0, 0),
+    x = c(0.95, 0.8, 0.5, 0.2, 0.1, NA, 0.3, 0.4, 1, 1),
+    normalization_type = "RV"
+  )
+  expect_no_warning(fit_drug_response_metrics(dt_na), message = "repeated concentration")
+})
+
+
 ####
 # apply_fit
 ####
