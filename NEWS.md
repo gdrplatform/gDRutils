@@ -1,3 +1,6 @@
+## gDRutils 1.13.36 - 2026-12-17
+* fix `refit_from_provenance()` to keep the model info of the installed fit function, not of the stored recipe
+
 ## gDRutils 1.13.35 - 2026-12-17
 * add `include_units` to `convert_se_assay_to_dt()` and `convert_mae_assay_to_dt()`: the unit of each drug as columns
 * add `format_unit()` for the text of a unit, with one micro sign, and `get_unit_columns()` for the column names
