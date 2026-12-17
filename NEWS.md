@@ -3,6 +3,9 @@
 * add `format_unit()` for the text of a unit, with one micro sign, and `get_unit_columns()` for the column names
 * add `get_default_concentration_unit()` as the one assumed unit and the default target of `convert_concentration()`
 
+## gDRutils 1.13.34 - 2026-12-16
+* add a warning to `fit_drug_response_metrics()` for repeated concentrations, which it fits as separate points
+
 ## gDRutils 1.13.33 - 2026-12-15
 * add a `units` table to `merge_compatibility()`: assumed units are a difference, the print lists each input's units
 * make `merge_SE()`, `merge_MAE()`, `merge_assay()` stop for two units of a drug, also with other drug columns
