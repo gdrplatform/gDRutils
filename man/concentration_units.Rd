@@ -5,6 +5,8 @@
 \alias{normalize_unit}
 \alias{unit_family}
 \alias{unit_to_uM_factor}
+\alias{get_default_concentration_unit}
+\alias{format_unit}
 \alias{convert_concentration}
 \title{Concentration units}
 \usage{
@@ -14,7 +16,11 @@ unit_family(unit)
 
 unit_to_uM_factor(unit)
 
-convert_concentration(x, from, to = "uM")
+get_default_concentration_unit()
+
+format_unit(unit, plotmath = FALSE)
+
+convert_concentration(x, from, to = get_default_concentration_unit())
 }
 \arguments{
 \item{x}{\code{character} vector of unit spellings (\code{normalize_unit()}) or
@@ -22,8 +28,12 @@ convert_concentration(x, from, to = "uM")
 
 \item{unit}{\code{character} vector of units (any spelling that \code{normalize_unit()} accepts).}
 
+\item{plotmath}{\code{logical}, whether \code{format_unit()} returns an \code{expression}
+vector for plotmath instead of \code{character} text. Defaults to \code{FALSE}.}
+
 \item{from, to}{\code{character}, the unit of \code{x} and the unit to convert to; length one,
-or as long as \code{x}.}
+or as long as \code{x}. \code{to} is \code{get_default_concentration_unit()} when it is
+not given.}
 }
 \value{
 \code{normalize_unit()}: \code{character} vector of canonical units.
@@ -31,6 +41,9 @@ or as long as \code{x}.}
 \code{unit_to_uM_factor()}: \code{numeric} vector, the factor that takes the unit to uM,
 \code{NA} for a mass concentration.
 \code{convert_concentration()}: \code{numeric} vector, \code{x} in the unit \code{to}.
+\code{get_default_concentration_unit()}: the default unit, a string.
+\code{format_unit()}: \code{character} vector of the length of \code{unit}, or with
+\code{plotmath = TRUE} an \code{expression} vector of that length.
 }
 \description{
 Helpers for the unit of a drug concentration: the spelling table, the family of a unit and
@@ -54,6 +67,20 @@ spellings \code{mol/L}, \code{mmol/L}, \code{umol/L} and the like, and \code{ml}
 a millimetre or a millimolar. A string that is not a known spelling, an empty string and
 \code{NA} are an error that lists the known units.
 
+\code{get_default_concentration_unit()} is the one default unit of the package: the unit that
+\code{get_drug_units()} assumes for a drug with no recorded unit, and the unit that
+\code{convert_concentration()} converts to when \code{to} is not given.
+
+\code{format_unit()} gives the text of a unit as it is shown on an axis, in a legend or in a
+table: the canonical spelling with the prefix \code{u} written as the micro sign (U+00B5), so
+that \code{uM} and \code{ug/mL} are shown with the micro sign in place of the \code{u}; every
+other unit is shown as it is. It is the one rule of the gDR packages for the micro sign. Any
+spelling that \code{normalize_unit()} accepts is read first, so \code{"UM"} and the Greek mu
+give the same text, and a missing value gives a missing value. With \code{plotmath = TRUE} the
+result is an \code{expression} vector with one element per unit, to be drawn by plotmath: the
+prefix is the symbol \code{mu} followed by the rest of the unit as a string
+(\code{mu * "M"}), and every other unit is a string.
+
 \code{convert_concentration()} converts between molar units only. A mass concentration, or
 an unknown unit, on either side is an error. A value that a user typed (a decimal number
 with at most 15 significant digits) is converted to the double nearest to the exact decimal
@@ -72,6 +99,10 @@ unit_family(c("nM", "ug/mL"))
 unit_to_uM_factor(c("nM", "mM", "ug/mL"))
 convert_concentration(c(0.5, 10, 1000), from = "nM", to = "uM")
 convert_concentration(c(0.5, 10), from = "uM", to = "nM")
+get_default_concentration_unit()
+format_unit(c("uM", "nM", "ug/mL"))
+format_unit("uM", plotmath = TRUE)
+label <- bquote(Concentration ~ "[" * .(format_unit("nM", plotmath = TRUE)[[1L]]) * "]")
 
 }
 \keyword{concentration_units}

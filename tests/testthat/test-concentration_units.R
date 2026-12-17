@@ -620,3 +620,101 @@ test_that("the unit table, the factors and the spellings agree", {
   expect_identical(.POWERS_OF_TEN, as.numeric(paste0("1e", 0:22)))
   expect_lte(diff(range(molar$exponent)), length(.POWERS_OF_TEN) - 1L)
 })
+
+test_that("the default concentration unit is a canonical unit that the readers and the converter use", {
+  default <- get_default_concentration_unit()
+  expect_identical(default, "uM")
+  expect_identical(normalize_unit(default), default)
+  expect_identical(unit_family(default), "molar")
+  # convert_concentration() converts to it when it is not told
+  expect_identical(convert_concentration(c(1, 250), "nM"), convert_concentration(c(1, 250), "nM", default))
+  expect_identical(formals(convert_concentration)$to, quote(get_default_concentration_unit()))
+
+  # get_drug_units() assumes it, and says so in the warning
+  .reset_units_warning()
+  se <- .units_single_se()
+  expect_warning(out <- get_drug_units(se), paste0("read as ", default), fixed = TRUE)
+  expect_true(all(out$unit == default))
+  expect_true(all(out$unit_source == "assumed"))
+
+  # all of them follow the one default
+  testthat::local_mocked_bindings(get_default_concentration_unit = function() "nM", .package = "gDRutils")
+  .reset_units_warning()
+  expect_warning(out <- get_drug_units(se), "read as nM", fixed = TRUE)
+  expect_true(all(out$unit == "nM"))
+  expect_identical(convert_concentration(c(1, 250), "uM"), c(1000, 250000))
+})
+
+test_that("the merge report assumes the default unit", {
+  testthat::local_mocked_bindings(get_default_concentration_unit = function() "nM", .package = "gDRutils")
+  se <- .units_single_se()
+  drugs <- unique(as.character(SummarizedExperiment::rowData(se)$Gnumber))[1:3]
+  other <- set_drug_units(se, stats::setNames(rep("nM", 3L), drugs))
+  report <- merge_compatibility(list(a = se, b = other))
+  expect_true(any(grepl("assumed to be nM", report$issues$detail, fixed = TRUE)))
+  expect_false(any(grepl("assumed to be uM", report$issues$detail, fixed = TRUE)))
+})
+
+test_that("format_unit shows a unit with one form of the micro sign", {
+  micro <- "\u00b5"
+  expect_identical(
+    format_unit(c("uM", "nM", "M", "mM", "pM", "fM")),
+    c(paste0(micro, "M"), "nM", "M", "mM", "pM", "fM")
+  )
+  expect_identical(
+    format_unit(c("ug/mL", "mg/mL", "g/mL", "ng/mL", "pg/mL")),
+    c(paste0(micro, "g/mL"), "mg/mL", "g/mL", "ng/mL", "pg/mL")
+  )
+  # every spelling of the micromolar gives the same text, with the micro sign U+00B5
+  shown <- format_unit(c("uM", "UM", "um", "\u00b5M", "\u03bcM", "microM", "micromolar", "umol/L"))
+  expect_identical(unique(shown), paste0(micro, "M"))
+  expect_identical(utf8ToInt(shown[[1L]])[[1L]], 181L)
+  # the spellings of the other units are read as normalize_unit() reads them
+  expect_identical(format_unit(c("NM", "nanoM", "mg/ml", "UG/ML")), c("nM", "nM", "mg/mL", paste0(micro, "g/mL")))
+  # only the canonical units that start with u have the micro sign: the others are not rewritten
+  all_units <- .UNIT_TABLE$unit
+  starts_u <- startsWith(all_units, "u")
+  expect_identical(all_units[starts_u], c("uM", "ug/mL"))
+  expect_identical(format_unit(all_units)[!starts_u], all_units[!starts_u])
+  expect_false(any(startsWith(format_unit(all_units), "u")))
+  expect_identical(format_unit(all_units), ifelse(starts_u, paste0(micro, substring(all_units, 2L)), all_units))
+})
+
+test_that("format_unit keeps the length, the missing values and the type", {
+  micro <- "\u00b5"
+  expect_identical(format_unit(character(0)), character(0))
+  expect_identical(format_unit(c("uM", NA, "nM")), c(paste0(micro, "M"), NA, "nM"))
+  expect_identical(format_unit(NA_character_), NA_character_)
+  expect_identical(format_unit(factor(c("nM", "uM", "nM"))), c("nM", paste0(micro, "M"), "nM"))
+  expect_identical(format_unit(c(a = "uM", b = "nM")), c(paste0(micro, "M"), "nM"))
+  expect_identical(format_unit(rep("uM", 3L)), rep(paste0(micro, "M"), 3L))
+  expect_type(format_unit("uM"), "character")
+})
+
+test_that("format_unit refuses what is not a unit", {
+  expect_error(format_unit("furlong"), "unknown concentration unit")
+  expect_error(format_unit(c("uM", "furlong")), "'furlong'")
+  expect_error(format_unit(1), "character")
+  expect_error(format_unit(NULL))
+  expect_error(format_unit("uM", plotmath = NA))
+  expect_error(format_unit("uM", plotmath = "yes"))
+})
+
+test_that("format_unit gives plotmath expressions with the symbol mu for the prefix", {
+  out <- format_unit(c("uM", "nM", "ug/mL"), plotmath = TRUE)
+  expect_type(out, "expression")
+  expect_length(out, 3L)
+  expect_identical(out[[1L]], quote(mu * "M"))
+  expect_identical(out[[2L]], "nM")
+  expect_identical(out[[3L]], quote(mu * "g/mL"))
+  # an expression of a unit is a valid element of a label
+  label <- bquote(Concentration ~ "[" * .(out[[1L]]) * "]")
+  expect_identical(deparse(label), "Concentration ~ \"[\" * (mu * \"M\") * \"]\"")
+  expect_length(format_unit(character(0), plotmath = TRUE), 0L)
+  expect_type(format_unit(character(0), plotmath = TRUE), "expression")
+  # the rest of the unit is a string, so that a slash is not read as a division
+  expect_false(any(all.names(out[[3L]]) == "/"))
+  na <- format_unit(c("uM", NA), plotmath = TRUE)
+  expect_length(na, 2L)
+  expect_true(is.na(na[[2L]]))
+})

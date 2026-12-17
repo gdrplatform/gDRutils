@@ -38,7 +38,7 @@ well_position:
   description: "Position in the wells"
   example: "[A, 1]"
 concentration:
-  description: "Concentration of the drug used (uM)"
+  description: "Concentration of the drug used; its unit is given by the Concentration_unit column of the converted tables when requested"
   exammple: "3.333"
 template:
   description: "Treatment layout template"
@@ -56,7 +56,7 @@ drug_moa2:
   description: "Drug 2 mechanism of action"
   example: "EGFR"
 concentration2:
-  description: "Concentration of Drug 2 used (uM)"
+  description: "Concentration of Drug 2 used; its unit is given by the Concentration_2_unit column of the converted tables when requested"
   example: "1.111"
 drug_3:
   description: "Drug 3 identifier"

@@ -1,3 +1,8 @@
+## gDRutils 1.13.35 - 2026-12-17
+* add `include_units` to `convert_se_assay_to_dt()` and `convert_mae_assay_to_dt()`: the unit of each drug as columns
+* add `format_unit()` for the text of a unit, with one micro sign, and `get_unit_columns()` for the column names
+* add `get_default_concentration_unit()` as the one assumed unit and the default target of `convert_concentration()`
+
 ## gDRutils 1.13.34 - 2026-12-16
 * add a warning to `fit_drug_response_metrics()` for repeated concentrations, which it fits as separate points
 

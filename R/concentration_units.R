@@ -23,6 +23,11 @@
 
 .UNITS_SCHEMA_VERSION <- 1L
 
+# The unit that is assumed for a drug without a recorded unit, and the unit that
+# convert_concentration() converts to when it is not told. Read it through
+# get_default_concentration_unit(), not by typing it.
+.DEFAULT_CONCENTRATION_UNIT <- "uM"
+
 # Canonical units, in the order they are listed in messages. `exponent` is the power of ten
 # that takes the unit to uM (molar units only). Mass concentrations have no conversion.
 .UNIT_TABLE <- data.frame(
@@ -90,6 +95,20 @@
 #' a millimetre or a millimolar. A string that is not a known spelling, an empty string and
 #' \code{NA} are an error that lists the known units.
 #'
+#' \code{get_default_concentration_unit()} is the one default unit of the package: the unit that
+#' \code{get_drug_units()} assumes for a drug with no recorded unit, and the unit that
+#' \code{convert_concentration()} converts to when \code{to} is not given.
+#'
+#' \code{format_unit()} gives the text of a unit as it is shown on an axis, in a legend or in a
+#' table: the canonical spelling with the prefix \code{u} written as the micro sign (U+00B5), so
+#' that \code{uM} and \code{ug/mL} are shown with the micro sign in place of the \code{u}; every
+#' other unit is shown as it is. It is the one rule of the gDR packages for the micro sign. Any
+#' spelling that \code{normalize_unit()} accepts is read first, so \code{"UM"} and the Greek mu
+#' give the same text, and a missing value gives a missing value. With \code{plotmath = TRUE} the
+#' result is an \code{expression} vector with one element per unit, to be drawn by plotmath: the
+#' prefix is the symbol \code{mu} followed by the rest of the unit as a string
+#' (\code{mu * "M"}), and every other unit is a string.
+#'
 #' \code{convert_concentration()} converts between molar units only. A mass concentration, or
 #' an unknown unit, on either side is an error. A value that a user typed (a decimal number
 #' with at most 15 significant digits) is converted to the double nearest to the exact decimal
@@ -106,7 +125,10 @@
 #'   \code{numeric} vector of concentrations (\code{convert_concentration()}).
 #' @param unit \code{character} vector of units (any spelling that \code{normalize_unit()} accepts).
 #' @param from,to \code{character}, the unit of \code{x} and the unit to convert to; length one,
-#'   or as long as \code{x}.
+#'   or as long as \code{x}. \code{to} is \code{get_default_concentration_unit()} when it is
+#'   not given.
+#' @param plotmath \code{logical}, whether \code{format_unit()} returns an \code{expression}
+#'   vector for plotmath instead of \code{character} text. Defaults to \code{FALSE}.
 #'
 #' @return
 #' \code{normalize_unit()}: \code{character} vector of canonical units.
@@ -114,6 +136,9 @@
 #' \code{unit_to_uM_factor()}: \code{numeric} vector, the factor that takes the unit to uM,
 #' \code{NA} for a mass concentration.
 #' \code{convert_concentration()}: \code{numeric} vector, \code{x} in the unit \code{to}.
+#' \code{get_default_concentration_unit()}: the default unit, a string.
+#' \code{format_unit()}: \code{character} vector of the length of \code{unit}, or with
+#' \code{plotmath = TRUE} an \code{expression} vector of that length.
 #'
 #' @examples
 #' normalize_unit(c("\u00b5M", "UM", "nm", "mg/ml"))
@@ -121,6 +146,10 @@
 #' unit_to_uM_factor(c("nM", "mM", "ug/mL"))
 #' convert_concentration(c(0.5, 10, 1000), from = "nM", to = "uM")
 #' convert_concentration(c(0.5, 10), from = "uM", to = "nM")
+#' get_default_concentration_unit()
+#' format_unit(c("uM", "nM", "ug/mL"))
+#' format_unit("uM", plotmath = TRUE)
+#' label <- bquote(Concentration ~ "[" * .(format_unit("nM", plotmath = TRUE)[[1L]]) * "]")
 #'
 #' @keywords concentration_units
 #' @name concentration_units
@@ -166,7 +195,42 @@ unit_to_uM_factor <- function(unit) {
 
 #' @rdname concentration_units
 #' @export
-convert_concentration <- function(x, from, to = "uM") {
+get_default_concentration_unit <- function() {
+  .DEFAULT_CONCENTRATION_UNIT
+}
+
+# The micro sign, U+00B5: the one form of the prefix u in the text of a unit.
+.MICRO_SIGN <- "\u00b5"
+
+#' @rdname concentration_units
+#' @export
+format_unit <- function(unit, plotmath = FALSE) {
+  if (is.factor(unit)) {
+    unit <- as.character(unit)
+  }
+  checkmate::assert_character(unit, .var.name = "unit")
+  checkmate::assert_flag(plotmath)
+  shown <- rep(NA_character_, length(unit))
+  known <- !is.na(unit)
+  shown[known] <- normalize_unit(unit[known])
+  # only the canonical units that start with u (uM, ug/mL) have the micro prefix
+  micro <- !is.na(shown) & startsWith(shown, "u")
+  if (!plotmath) {
+    shown[micro] <- paste0(.MICRO_SIGN, substring(shown[micro], 2L))
+    return(shown)
+  }
+  as.expression(lapply(seq_along(shown), function(i) {
+    if (micro[[i]]) {
+      call("*", quote(mu), substring(shown[[i]], 2L))
+    } else {
+      shown[[i]]
+    }
+  }))
+}
+
+#' @rdname concentration_units
+#' @export
+convert_concentration <- function(x, from, to = get_default_concentration_unit()) {
   checkmate::assert_numeric(x)
   from <- normalize_unit(from)
   to <- normalize_unit(to)
@@ -339,7 +403,7 @@ get_drug_units <- function(se, drugs = NULL) {
   record <- .read_drug_units_record(se)
   out <- data.table::data.table(
     drug = present,
-    unit = "uM",
+    unit = get_default_concentration_unit(),
     unit_source = "assumed",
     converted_from = NA_character_
   )
@@ -386,6 +450,156 @@ set_drug_units <- function(se, units, source = "declared", converted_from = NULL
   # when it overwrites an entry.
   S4Vectors::metadata(se)[["drug_units"]] <- NULL
   .set_SE_metadata(se, name = "drug_units", value)
+}
+
+###############
+# Unit columns of a table
+###############
+
+# The concentration identifier of each drug slot of an object.
+.CONC_ROLES <- c(drug = "concentration", drug2 = "concentration2", drug3 = "concentration3")
+
+#' Columns that carry the concentration unit of each drug in a table
+#'
+#' \code{convert_se_assay_to_dt()} and \code{convert_mae_assay_to_dt()} with
+#' \code{include_units = TRUE} state in every row the unit of the concentrations of each drug and
+#' where the unit comes from, read from the same object as the values. The columns are named after
+#' the concentration column of the drug slot, with the suffixes \code{_unit} and
+#' \code{_unit_source}. With the default identifiers they are
+#' \itemize{
+#'   \item \code{Concentration_unit} and \code{Concentration_unit_source} for the first drug
+#'     (the identifier role \code{concentration});
+#'   \item \code{Concentration_2_unit} and \code{Concentration_2_unit_source} for the second drug
+#'     (\code{concentration2});
+#'   \item \code{Concentration_3_unit} and \code{Concentration_3_unit_source} for the third drug
+#'     (\code{concentration3}).
+#' }
+#' A table has the columns of the drug slots that its object has: a single-agent table has the
+#' first pair, a combination table the first two. The unit columns describe the concentration
+#' of the drug, whether or not the table has the concentration column itself: the table of
+#' an assay without one (for example the response metrics) states the unit of its \code{xc50}.
+#'
+#' The unit is the unit of the drug of the row as \code{\link{get_drug_units}} reads it from the
+#' object, and the source is one of \code{declared}, \code{read}, \code{converted} and
+#' \code{assumed}. A drug without a recorded unit, and every drug of an object stored before
+#' units were recorded, is the default unit with the source \code{assumed}, with the warning that
+#' \code{get_drug_units()} gives once per R session. The unit and its source are \code{NA} in a
+#' row whose drug slot holds an untreated tag (for example \code{vehicle}), a missing value or an
+#' empty string: there is no drug and no concentration.
+#'
+#' \code{get_unit_columns()} gives the names of the columns for the identifiers that are active:
+#' those of the session, and inside \code{convert_se_assay_to_dt()} those of the object.
+#'
+#' @param roles \code{character}, the identifier roles of the concentrations: \code{concentration},
+#'   \code{concentration2} and \code{concentration3}, by default all three.
+#'
+#' @return A \code{list} of two named \code{character} vectors, \code{unit} and
+#' \code{unit_source}, with one column name per role, named by the role.
+#'
+#' @examples
+#' get_unit_columns()
+#' get_unit_columns("concentration2")$unit
+#'
+#' mae <- get_synthetic_data("finalMAE_combo_matrix_small.qs2")
+#' se <- mae[["combination"]]
+#' rd <- SummarizedExperiment::rowData(se)
+#' drugs <- unique(c(rd$Gnumber, rd$Gnumber_2))
+#' se <- set_drug_units(se, stats::setNames(rep(c("nM", "uM"), length.out = length(drugs)), drugs))
+#' dt <- convert_se_assay_to_dt(se, "Averaged", include_units = TRUE)
+#' cols <- get_unit_columns(c("concentration", "concentration2"))
+#' unique(dt[, unlist(cols), with = FALSE])
+#'
+#' @seealso \code{\link{convert_se_assay_to_dt}}, \code{\link{get_drug_units}},
+#'   \code{\link{format_unit}}
+#' @keywords concentration_units
+#' @export
+get_unit_columns <- function(roles = c("concentration", "concentration2", "concentration3")) {
+  checkmate::assert_character(roles, any.missing = FALSE, min.len = 1L, unique = TRUE)
+  checkmate::assert_subset(roles, .CONC_ROLES)
+  roles <- unname(roles)
+  conc <- vapply(roles, function(role) get_env_identifiers(role), character(1L))
+  list(
+    unit = stats::setNames(paste0(conc, "_unit"), roles),
+    unit_source = stats::setNames(paste0(conc, "_unit_source"), roles)
+  )
+}
+
+# The columns of the units of the drugs of `se` added to `dt` (by reference), one pair for each
+# drug slot the object has, read per row through the row id `rId`, which is the row name of `se`.
+# The units are those of get_drug_units(): the drug of a row has the unit of its id, an id that is
+# an untreated tag, missing or empty has none (NA). Called inside convert_se_assay_to_dt(), so
+# that the concentration identifiers are the object's own.
+#' @keywords internal
+#' @noRd
+.add_unit_columns <- function(dt, se) {
+  columns <- .se_drug_columns(se)
+  if (length(columns) == 0L) {
+    stop(sprintf(
+      "the object has no drug column in its row data (looked for %s), so the unit of a drug cannot be read",
+      toString(get_env_identifiers("drug"))
+    ), call. = FALSE)
+  }
+  units <- get_drug_units(se)
+  rd <- SummarizedExperiment::rowData(se)
+  # a table that was copied or reassigned on the way can have lost its room for new columns
+  dt <- data.table::setalloccol(dt)
+  if (NROW(dt) == 0L) {
+    row_of <- integer(0)
+  } else if ("rId" %in% names(dt)) {
+    row_of <- match(as.character(dt[["rId"]]), rownames(se))
+  } else {
+    stop("the table has no 'rId' column, so the rows cannot be tied to the drugs of the object", call. = FALSE)
+  }
+  for (slot in names(columns)) {
+    cols <- get_unit_columns(.CONC_ROLES[[slot]])
+    taken <- intersect(c(cols$unit, cols$unit_source), names(dt))
+    if (length(taken)) {
+      stop(sprintf("the table has the column %s already, so it cannot take the unit columns",
+                   toString(sprintf("'%s'", taken))), call. = FALSE)
+    }
+    at <- match(as.character(rd[[columns[[slot]]]]), units$drug)
+    data.table::set(dt, j = cols$unit, value = units$unit[at][row_of])
+    data.table::set(dt, j = cols$unit_source, value = units$unit_source[at][row_of])
+  }
+  dt
+}
+
+# `dt` with the unit columns when asked for, as it is otherwise.
+#' @keywords internal
+#' @noRd
+.with_unit_columns <- function(dt, se, include_units) {
+  if (include_units) {
+    return(.add_unit_columns(dt, se))
+  }
+  dt
+}
+
+# The experiments of a MultiAssayExperiment that are stacked in one table must agree on the unit
+# of a drug: the rule of the merge applies (a drug with two units is a contradiction), because
+# the table has one concentration column per drug slot and its rows would carry numbers in two
+# units. A unit that is only assumed in some experiments and equal in the others is not one.
+#' @keywords internal
+#' @noRd
+.assert_experiment_units_agree <- function(ses) {
+  units <- data.table::rbindlist(lapply(seq_along(ses), function(i) {
+    u <- get_drug_units(ses[[i]])
+    u[, `:=`(input = i, data_source = names(ses)[[i]])]
+    u
+  }), use.names = TRUE)
+  if (NROW(units) == 0L) {
+    return(invisible(NULL))
+  }
+  issues <- .unit_issues(units)
+  issues <- issues[issues$severity == "contradiction", ]
+  if (NROW(issues)) {
+    stop(sprintf(
+      paste0("the experiments of the object give a drug different concentration units, ",
+             "so a table cannot state one unit per drug: %s; ",
+             "convert one experiment at a time with 'experiment_name'"),
+      paste(issues$detail, collapse = "; ")
+    ), call. = FALSE)
+  }
+  invisible(NULL)
 }
 
 ###############
@@ -618,9 +832,9 @@ set_drug_units <- function(se, units, source = "declared", converted_from = NULL
     "the concentration-unit record of the object has no entry for some of its drugs"
   }
   msg <- sprintf(
-    paste0("%s: the concentrations of %s are read as uM (assumed, not declared). ",
+    paste0("%s: the concentrations of %s are read as %s (assumed, not declared). ",
            "Give the unit with set_drug_units() to record it. This warning is given once per R session."),
-    what, .format_drugs(drugs)
+    what, .format_drugs(drugs), get_default_concentration_unit()
   )
   warning(structure(
     class = c("gDR_units_legacy_assumed", "gDR_units_assumed", "warning", "condition"),

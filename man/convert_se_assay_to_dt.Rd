@@ -12,7 +12,8 @@ convert_se_assay_to_dt(
   wide_structure = FALSE,
   unify_metadata = FALSE,
   drop_masked = TRUE,
-  merge_additional_variables = FALSE
+  merge_additional_variables = FALSE,
+  include_units = FALSE
 )
 }
 \arguments{
@@ -40,6 +41,12 @@ and CellLineNames are shared by more than one Gnumber and/or clid within the exp
 
 \item{merge_additional_variables}{Boolean indicating whether to merge additional variables identified by
 \code{get_additional_variables} into the \code{DrugName} column. Defaults to \code{FALSE}.}
+
+\item{include_units}{Boolean indicating whether to add the concentration unit of each drug, and its
+source, as columns of the returned data.table, read from \code{se} (see \code{\link{get_unit_columns}}
+for the names and the values of the columns). Defaults to \code{FALSE}, which leaves the table as
+it is without the option. An object without a unit record gives \code{uM} with the source \code{assumed} and the
+warning of \code{\link{get_drug_units}}; an object without a drug column in its row data is an error.}
 }
 \value{
 data.table representation of the data in \code{assay_name}.
@@ -51,14 +58,25 @@ Convert an assay within a \linkS4class{SummarizedExperiment} object to a long da
 NOTE: to extract information about 'Control' data, simply call the
 function with the name of the assay holding data on controls.
 To extract the reference data in to same format as 'Averaged' use \code{convert_se_ref_assay_to_dt}.
+
+With \code{include_units = TRUE} the unit columns are named after the concentration identifiers of
+\code{se}, which can differ from those of the session: \code{\link{get_unit_columns}} gives the names for the
+identifiers that are active, so call it under the identifiers of \code{se}
+(for example within \code{with_SE_identifiers(se, ...)}) to find the columns by name.
 }
 \examples{
 mae <- get_synthetic_data("finalMAE_small.qs2")
 se <- mae[[1]]
 convert_se_assay_to_dt(se, "Metrics")
 
+# the unit of each drug, read from the object, as columns of the table
+drugs <- unique(SummarizedExperiment::rowData(se)$Gnumber)
+se <- set_drug_units(se, stats::setNames(rep("nM", length(drugs)), drugs))
+dt <- convert_se_assay_to_dt(se, "Metrics", include_units = TRUE)
+unique(dt[, unlist(get_unit_columns("concentration")), with = FALSE])
+
 }
 \seealso{
-flatten
+flatten get_unit_columns get_drug_units
 }
 \keyword{convert}
