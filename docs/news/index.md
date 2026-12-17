@@ -1,5 +1,11 @@
 # Changelog
 
+## gDRutils 1.13.34 - 2026-12-16
+
+- add a warning to
+  [`fit_drug_response_metrics()`](https://gdrplatform.github.io/gDRutils/reference/fit_drug_response_metrics.md)
+  for repeated concentrations, which it fits as separate points
+
 ## gDRutils 1.13.33 - 2026-12-15
 
 - add a `units` table to

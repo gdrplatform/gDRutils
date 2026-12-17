@@ -37,7 +37,8 @@ fit_drug_response_metrics(
   `data.table` of averaged data for one (drug x cell line x
   normalization_type) triplet. Should contain columns `Concentration`,
   the response column named by `x_col`, `normalization_type`, and
-  optionally `x_std` (used for `x_sd_avg`).
+  optionally `x_std` (used for `x_sd_avg`). One row per concentration:
+  repeated concentrations are fitted as separate points, with a warning.
 
 - x_col:
 

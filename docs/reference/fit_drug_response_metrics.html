@@ -21,7 +21,7 @@ apply_fit."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.33</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.34</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,8 @@ signature can replace it. For use with <code><a href="apply_fit_to_se.html">appl
 (drug x cell line x normalization_type) triplet.  Should contain
 columns <code>Concentration</code>, the response column named by <code>x_col</code>,
 <code>normalization_type</code>, and optionally <code>x_std</code>
-(used for <code>x_sd_avg</code>).</p></dd>
+(used for <code>x_sd_avg</code>). One row per concentration: repeated
+concentrations are fitted as separate points, with a warning.</p></dd>
 
 
 <dt id="arg-x-col">x_col<a class="anchor" aria-label="anchor" href="#arg-x-col"></a></dt>

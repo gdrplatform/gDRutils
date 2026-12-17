@@ -2,6 +2,8 @@
 
 ``` r
 library(gDRutils)
+#> Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by
+#> 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'
 suppressPackageStartupMessages(library(MultiAssayExperiment))
 ```
 
@@ -571,7 +573,7 @@ sessionInfo()
 #>  [5] Seqinfo_1.5.0               IRanges_2.49.0             
 #>  [7] S4Vectors_0.53.1            BiocGenerics_0.61.1        
 #>  [9] generics_0.1.4              MatrixGenerics_1.27.0      
-#> [11] matrixStats_1.6.0           gDRutils_1.13.33           
+#> [11] matrixStats_1.6.0           gDRutils_1.13.34           
 #> [13] BiocStyle_2.43.0           
 #> 
 #> loaded via a namespace (and not attached):
@@ -583,7 +585,7 @@ sessionInfo()
 #> [16] BiocManager_1.30.27 textshaping_1.1.0   jquerylib_0.1.4    
 #> [19] abind_1.4-8         cli_3.6.6           rlang_1.3.0        
 #> [22] XVector_0.55.0      cachem_1.1.0        DelayedArray_0.41.0
-#> [25] yaml_2.3.12         otel_0.3.0          S4Arrays_1.15.3    
+#> [25] yaml_2.3.12         otel_0.3.0          S4Arrays_1.15.4    
 #> [28] tools_4.6.2         checkmate_2.3.4     vctrs_0.7.4        
 #> [31] R6_2.6.1            lifecycle_1.0.5     stringr_1.6.0      
 #> [34] fs_2.1.0            BumpyMatrix_1.23.0  ragg_1.6.0         
