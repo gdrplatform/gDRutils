@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.34</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.35</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,8 @@
 <span>  wide_structure <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  unify_metadata <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  drop_masked <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  merge_additional_variables <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  merge_additional_variables <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  include_units <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -96,6 +97,14 @@ and CellLineNames are shared by more than one Gnumber and/or clid within the exp
 <dd><p>Boolean indicating whether to merge additional variables identified by
 <code>get_additional_variables</code> into the <code>DrugName</code> column. Defaults to <code>FALSE</code>.</p></dd>
 
+
+<dt id="arg-include-units">include_units<a class="anchor" aria-label="anchor" href="#arg-include-units"></a></dt>
+<dd><p>Boolean indicating whether to add the concentration unit of each drug, and its
+source, as columns of the returned data.table, read from <code>se</code> (see <code><a href="get_unit_columns.html">get_unit_columns</a></code>
+for the names and the values of the columns). Defaults to <code>FALSE</code>, which leaves the table as
+it is without the option. An object without a unit record gives <code>uM</code> with the source <code>assumed</code> and the
+warning of <code><a href="drug_units.html">get_drug_units</a></code>; an object without a drug column in its row data is an error.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -106,10 +115,14 @@ and CellLineNames are shared by more than one Gnumber and/or clid within the exp
     <p>NOTE: to extract information about 'Control' data, simply call the
 function with the name of the assay holding data on controls.
 To extract the reference data in to same format as 'Averaged' use <code>convert_se_ref_assay_to_dt</code>.</p>
+<p>With <code>include_units = TRUE</code> the unit columns are named after the concentration identifiers of
+<code>se</code>, which can differ from those of the session: <code><a href="get_unit_columns.html">get_unit_columns</a></code> gives the names for the
+identifiers that are active, so call it under the identifiers of <code>se</code>
+(for example within <code>with_SE_identifiers(se, ...)</code>) to find the columns by name.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p>flatten</p></div>
+    <div class="dont-index"><p>flatten get_unit_columns get_drug_units</p></div>
     </div>
 
     <div class="section level2">
@@ -195,6 +208,15 @@ To extract the reference data in to same format as 'Averaged' use <code>convert_
 <span class="r-out co"><span class="r-pr">#&gt;</span> 198: CL00020  cellline_KB tissue_z                    62</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 199: CL00020  cellline_KB tissue_z                    62</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 200: CL00020  cellline_KB tissue_z                    62</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># the unit of each drug, read from the object, as columns of the table</span></span></span>
+<span class="r-in"><span><span class="va">drugs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span><span class="op">$</span><span class="va">Gnumber</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">se</span> <span class="op">&lt;-</span> <span class="fu"><a href="drug_units.html">set_drug_units</a></span><span class="op">(</span><span class="va">se</span>, <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"nM"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">drugs</span><span class="op">)</span><span class="op">)</span>, <span class="va">drugs</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">dt</span> <span class="op">&lt;-</span> <span class="fu">convert_se_assay_to_dt</span><span class="op">(</span><span class="va">se</span>, <span class="st">"Metrics"</span>, include_units <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">dt</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="get_unit_columns.html">get_unit_columns</a></span><span class="op">(</span><span class="st">"concentration"</span><span class="op">)</span><span class="op">)</span>, with <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Concentration_unit Concentration_unit_source</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                &lt;char&gt;                    &lt;char&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:                 nM                  declared</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

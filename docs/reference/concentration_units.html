@@ -9,7 +9,7 @@ the conversion between molar units."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.34</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.35</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,7 +49,11 @@ the conversion between molar units.</p>
 <span></span>
 <span><span class="fu">unit_to_uM_factor</span><span class="op">(</span><span class="va">unit</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">convert_concentration</span><span class="op">(</span><span class="va">x</span>, <span class="va">from</span>, to <span class="op">=</span> <span class="st">"uM"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">get_default_concentration_unit</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">format_unit</span><span class="op">(</span><span class="va">unit</span>, plotmath <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">convert_concentration</span><span class="op">(</span><span class="va">x</span>, <span class="va">from</span>, to <span class="op">=</span> <span class="fu">get_default_concentration_unit</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -65,9 +69,15 @@ the conversion between molar units.</p>
 <dd><p><code>character</code> vector of units (any spelling that <code>normalize_unit()</code> accepts).</p></dd>
 
 
+<dt id="arg-plotmath">plotmath<a class="anchor" aria-label="anchor" href="#arg-plotmath"></a></dt>
+<dd><p><code>logical</code>, whether <code>format_unit()</code> returns an <code>expression</code>
+vector for plotmath instead of <code>character</code> text. Defaults to <code>FALSE</code>.</p></dd>
+
+
 <dt id="arg-from-to">from, to<a class="anchor" aria-label="anchor" href="#arg-from-to"></a></dt>
 <dd><p><code>character</code>, the unit of <code>x</code> and the unit to convert to; length one,
-or as long as <code>x</code>.</p></dd>
+or as long as <code>x</code>. <code>to</code> is <code>get_default_concentration_unit()</code> when it is
+not given.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -76,7 +86,10 @@ or as long as <code>x</code>.</p></dd>
 <code>unit_family()</code>: <code>character</code> vector, <code>"molar"</code> or <code>"mass"</code>.
 <code>unit_to_uM_factor()</code>: <code>numeric</code> vector, the factor that takes the unit to uM,
 <code>NA</code> for a mass concentration.
-<code>convert_concentration()</code>: <code>numeric</code> vector, <code>x</code> in the unit <code>to</code>.</p>
+<code>convert_concentration()</code>: <code>numeric</code> vector, <code>x</code> in the unit <code>to</code>.
+<code>get_default_concentration_unit()</code>: the default unit, a string.
+<code>format_unit()</code>: <code>character</code> vector of the length of <code>unit</code>, or with
+<code>plotmath = TRUE</code> an <code>expression</code> vector of that length.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -92,6 +105,18 @@ spellings <code>mol/L</code>, <code>mmol/L</code>, <code>umol/L</code> and the l
 <code>mM</code>: <code>m</code>, <code>mm</code> and <code>MM</code> are refused, because they could be a metre,
 a millimetre or a millimolar. A string that is not a known spelling, an empty string and
 <code>NA</code> are an error that lists the known units.</p>
+<p><code>get_default_concentration_unit()</code> is the one default unit of the package: the unit that
+<code><a href="drug_units.html">get_drug_units()</a></code> assumes for a drug with no recorded unit, and the unit that
+<code>convert_concentration()</code> converts to when <code>to</code> is not given.</p>
+<p><code>format_unit()</code> gives the text of a unit as it is shown on an axis, in a legend or in a
+table: the canonical spelling with the prefix <code>u</code> written as the micro sign (U+00B5), so
+that <code>uM</code> and <code>ug/mL</code> are shown with the micro sign in place of the <code>u</code>; every
+other unit is shown as it is. It is the one rule of the gDR packages for the micro sign. Any
+spelling that <code>normalize_unit()</code> accepts is read first, so <code>"UM"</code> and the Greek mu
+give the same text, and a missing value gives a missing value. With <code>plotmath = TRUE</code> the
+result is an <code>expression</code> vector with one element per unit, to be drawn by plotmath: the
+prefix is the symbol <code>mu</code> followed by the rest of the unit as a string
+(<code>mu * "M"</code>), and every other unit is a string.</p>
 <p><code>convert_concentration()</code> converts between molar units only. A mass concentration, or
 an unknown unit, on either side is an error. A value that a user typed (a decimal number
 with at most 15 significant digits) is converted to the double nearest to the exact decimal
@@ -117,6 +142,13 @@ tolerance.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5e-04 1e-02 1e+00</span>
 <span class="r-in"><span><span class="fu">convert_concentration</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">10</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"uM"</span>, to <span class="op">=</span> <span class="st">"nM"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1]   500 10000</span>
+<span class="r-in"><span><span class="fu">get_default_concentration_unit</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "uM"</span>
+<span class="r-in"><span><span class="fu">format_unit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"uM"</span>, <span class="st">"nM"</span>, <span class="st">"ug/mL"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "µM"    "nM"    "µg/mL"</span>
+<span class="r-in"><span><span class="fu">format_unit</span><span class="op">(</span><span class="st">"uM"</span>, plotmath <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> expression(mu * "M")</span>
+<span class="r-in"><span><span class="va">label</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/bquote.html" class="external-link">bquote</a></span><span class="op">(</span><span class="va">Concentration</span> <span class="op">~</span> <span class="st">"["</span> <span class="op">*</span> <span class="fu">.</span><span class="op">(</span><span class="fu">format_unit</span><span class="op">(</span><span class="st">"nM"</span>, plotmath <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[[</span><span class="fl">1L</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="st">"]"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -136,7 +136,7 @@ get_identifiers_dt()
 #> 
 #> $concentration
 #> $concentration$description
-#> [1] "Concentration of the drug used (uM)"
+#> [1] "Concentration of the drug used; its unit is given by the Concentration_unit column of the converted tables when requested"
 #> 
 #> $concentration$exammple
 #> [1] "3.333"
@@ -184,7 +184,7 @@ get_identifiers_dt()
 #> 
 #> $concentration2
 #> $concentration2$description
-#> [1] "Concentration of Drug 2 used (uM)"
+#> [1] "Concentration of Drug 2 used; its unit is given by the Concentration_2_unit column of the converted tables when requested"
 #> 
 #> $concentration2$example
 #> [1] "1.111"

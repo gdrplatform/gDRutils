@@ -14,7 +14,8 @@ convert_mae_assay_to_dt(
   retain_nested_rownames = FALSE,
   wide_structure = FALSE,
   drop_masked = TRUE,
-  merge_additional_variables = FALSE
+  merge_additional_variables = FALSE,
+  include_units = FALSE
 )
 ```
 
@@ -66,6 +67,22 @@ convert_mae_assay_to_dt(
   `get_additional_variables` into the `DrugName` column. Defaults to
   `FALSE`.
 
+- include_units:
+
+  Boolean indicating whether to add the concentration unit of each drug,
+  and its source, as columns of the returned data.table, read from the
+  experiment of each row (see
+  [`get_unit_columns`](https://gdrplatform.github.io/gDRutils/reference/get_unit_columns.md)
+  for the names and the values of the columns). Defaults to `FALSE`,
+  which leaves the table as it is without the option. The experiments
+  that are stacked in the table must give each drug the same unit, as
+  the experiments that
+  [`merge_MAE`](https://gdrplatform.github.io/gDRutils/reference/merge_MAE.md)
+  stacks must: a drug with two units is an error, and `experiment_name`
+  selects one experiment. An experiment without a unit record gives `uM`
+  with the source `assumed` and the warning of
+  [`get_drug_units`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md).
+
 ## Value
 
 data.table representation of the data in `assay_name`.
@@ -75,9 +92,18 @@ data.table representation of the data in `assay_name`.
 NOTE: to extract information about 'Control' data, simply call the
 function with the name of the assay holding data on controls.
 
+With `include_units = TRUE` the unit columns are named after the
+concentration identifiers of each experiment, as in
+[`convert_se_assay_to_dt`](https://gdrplatform.github.io/gDRutils/reference/convert_se_assay_to_dt.md).
+An experiment without a unit record is read as `uM`, so stacking it with
+an experiment that records another unit for the same drug is an error;
+the message names the experiments, and `experiment_name` or
+[`set_drug_units`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md)
+resolves it.
+
 ## See also
 
-flatten convert_se_assay_to_dt
+flatten convert_se_assay_to_dt get_unit_columns
 
 ## Author
 
@@ -166,4 +192,14 @@ convert_mae_assay_to_dt(mae, "Metrics")
 #> 198: CL00020  cellline_KB tissue_z                    62
 #> 199: CL00020  cellline_KB tissue_z                    62
 #> 200: CL00020  cellline_KB tissue_z                    62
+
+# the unit of each drug, read from the experiments, as columns of the table
+se <- mae[[1]]
+drugs <- unique(SummarizedExperiment::rowData(se)$Gnumber)
+mae[[1]] <- set_drug_units(se, stats::setNames(rep("nM", length(drugs)), drugs))
+dt <- convert_mae_assay_to_dt(mae, "Metrics", include_units = TRUE)
+unique(dt[, unlist(get_unit_columns("concentration")), with = FALSE])
+#>    Concentration_unit Concentration_unit_source
+#>                <char>                    <char>
+#> 1:                 nM                  declared
 ```

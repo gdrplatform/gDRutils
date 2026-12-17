@@ -1,5 +1,22 @@
 # Changelog
 
+## gDRutils 1.13.35 - 2026-12-17
+
+- add `include_units` to
+  [`convert_se_assay_to_dt()`](https://gdrplatform.github.io/gDRutils/reference/convert_se_assay_to_dt.md)
+  and
+  [`convert_mae_assay_to_dt()`](https://gdrplatform.github.io/gDRutils/reference/convert_mae_assay_to_dt.md):
+  the unit of each drug as columns
+- add
+  [`format_unit()`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md)
+  for the text of a unit, with one micro sign, and
+  [`get_unit_columns()`](https://gdrplatform.github.io/gDRutils/reference/get_unit_columns.md)
+  for the column names
+- add
+  [`get_default_concentration_unit()`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md)
+  as the one assumed unit and the default target of
+  [`convert_concentration()`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md)
+
 ## gDRutils 1.13.34 - 2026-12-16
 
 - add a warning to

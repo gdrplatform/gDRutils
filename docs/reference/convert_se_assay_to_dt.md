@@ -14,7 +14,8 @@ convert_se_assay_to_dt(
   wide_structure = FALSE,
   unify_metadata = FALSE,
   drop_masked = TRUE,
-  merge_additional_variables = FALSE
+  merge_additional_variables = FALSE,
+  include_units = FALSE
 )
 ```
 
@@ -64,6 +65,18 @@ convert_se_assay_to_dt(
   `get_additional_variables` into the `DrugName` column. Defaults to
   `FALSE`.
 
+- include_units:
+
+  Boolean indicating whether to add the concentration unit of each drug,
+  and its source, as columns of the returned data.table, read from `se`
+  (see
+  [`get_unit_columns`](https://gdrplatform.github.io/gDRutils/reference/get_unit_columns.md)
+  for the names and the values of the columns). Defaults to `FALSE`,
+  which leaves the table as it is without the option. An object without
+  a unit record gives `uM` with the source `assumed` and the warning of
+  [`get_drug_units`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md);
+  an object without a drug column in its row data is an error.
+
 ## Value
 
 data.table representation of the data in `assay_name`.
@@ -75,9 +88,17 @@ function with the name of the assay holding data on controls. To extract
 the reference data in to same format as 'Averaged' use
 `convert_se_ref_assay_to_dt`.
 
+With `include_units = TRUE` the unit columns are named after the
+concentration identifiers of `se`, which can differ from those of the
+session:
+[`get_unit_columns`](https://gdrplatform.github.io/gDRutils/reference/get_unit_columns.md)
+gives the names for the identifiers that are active, so call it under
+the identifiers of `se` (for example within
+`with_SE_identifiers(se, ...)`) to find the columns by name.
+
 ## See also
 
-flatten
+flatten get_unit_columns get_drug_units
 
 ## Examples
 
@@ -163,4 +184,13 @@ convert_se_assay_to_dt(se, "Metrics")
 #> 198: CL00020  cellline_KB tissue_z                    62
 #> 199: CL00020  cellline_KB tissue_z                    62
 #> 200: CL00020  cellline_KB tissue_z                    62
+
+# the unit of each drug, read from the object, as columns of the table
+drugs <- unique(SummarizedExperiment::rowData(se)$Gnumber)
+se <- set_drug_units(se, stats::setNames(rep("nM", length(drugs)), drugs))
+dt <- convert_se_assay_to_dt(se, "Metrics", include_units = TRUE)
+unique(dt[, unlist(get_unit_columns("concentration")), with = FALSE])
+#>    Concentration_unit Concentration_unit_source
+#>                <char>                    <char>
+#> 1:                 nM                  declared
 ```
