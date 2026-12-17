@@ -167,6 +167,20 @@
   }
 }
 
+# Runs expr, muffling the warning of the fit about repeated concentrations, which a slice
+# that pools frames gives; expects at least one.
+.expect_repeated_conc <- function(expr) {
+  n <- 0L
+  out <- withCallingHandlers(expr, warning = function(w) {
+    if (grepl("repeated concentration", conditionMessage(w))) {
+      n <<- n + 1L
+      invokeRestart("muffleWarning")
+    }
+  })
+  expect_gt(n, 0L)
+  out
+}
+
 .cheap_fn <- function(dt) list(n = NROW(dt), x_mean = mean(dt[["x"]], na.rm = TRUE))
 
 .apply_fit_legacy <- function(...) {
@@ -257,15 +271,15 @@ test_that("one slicing column on a time-course-like cell still pools the other k
   # documents what a single column does, so that the several-column tests below
   # have a visible contrast: one row per normalization_type, all frames in one fit
   se <- .tc_se()
-  out <- apply_fit(se, fit_drug_response_metrics, "single-agent",
+  out <- .expect_repeated_conc(apply_fit(se, fit_drug_response_metrics, "single-agent",
                    slicing_cols = "normalization_type", slicing_values = c("GR", "RV"),
-                   output_assay = "Metrics", fit_source = "gDR")
+                   output_assay = "Metrics", fit_source = "gDR"))
   m <- .assay_dt(out, "Metrics")
   expect_identical(NROW(m), 4L)  # 2 drugs x 2 normalization types
   expect_false(any(c("Duration", "period") %in% names(m)))
-  old <- .apply_fit_legacy(se, fit_drug_response_metrics, "single-agent",
+  old <- .expect_repeated_conc(.apply_fit_legacy(se, fit_drug_response_metrics, "single-agent",
                            slicing_cols = "normalization_type", slicing_values = c("GR", "RV"),
-                           output_assay = "Metrics", fit_source = "gDR")
+                           output_assay = "Metrics", fit_source = "gDR"))
   expect_identical(.norm_assay(out, "Metrics"), .norm_assay(old, "Metrics"))
 })
 
@@ -275,9 +289,10 @@ test_that("two slicing columns (normalization_type, Duration): one Metrics row p
   input <- .tc_table()
   se <- .tc_se(data.table::copy(input))
   cols <- c("normalization_type", "Duration")
-  out <- apply_fit(se, fit_drug_response_metrics, "single-agent",
+  # the GR 96 h slice pools two windows
+  out <- .expect_repeated_conc(apply_fit(se, fit_drug_response_metrics, "single-agent",
                    slicing_cols = cols, slicing_values = c("GR", "RV"),
-                   output_assay = "Metrics", fit_source = "gDR")
+                   output_assay = "Metrics", fit_source = "gDR"))
   m <- .assay_dt(out, "Metrics")
   # RV at 24, 48, 72 and GR at 48, 96 (the two windows ending at 96 h share a slice here)
   expect_identical(NROW(m), 2L * 5L)
@@ -287,7 +302,7 @@ test_that("two slicing columns (normalization_type, Duration): one Metrics row p
     c("GR 48", "GR 96", "RV 24", "RV 48", "RV 72")
   )
   expect_false(anyDuplicated(paste(m$row, m$normalization_type, m$Duration)) > 0L)
-  .expect_rows_equal_direct(m, input, cols)
+  .expect_repeated_conc(.expect_rows_equal_direct(m, input, cols))
 })
 
 test_that("three slicing columns (period with NA): one Metrics row per slice, equal to a direct fit", {
@@ -311,9 +326,9 @@ test_that("three slicing columns (period with NA): one Metrics row per slice, eq
 
   # the pooled fit is a different number: this is what a single column used to give
   # without a word (probe: xc50 of RV 0.169 against 0.100 at 48 h)
-  pooled <- apply_fit(se, fit_drug_response_metrics, "single-agent",
+  pooled <- .expect_repeated_conc(apply_fit(se, fit_drug_response_metrics, "single-agent",
                       slicing_cols = "normalization_type", slicing_values = "RV",
-                      output_assay = "Metrics", fit_source = "gDR")
+                      output_assay = "Metrics", fit_source = "gDR"))
   pm <- .assay_dt(pooled, "Metrics")
   per_frame <- m[normalization_type == "RV" & Duration == 48 & row == "DrugA", xc50]
   expect_length(per_frame, 1L)

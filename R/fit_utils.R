@@ -581,7 +581,8 @@ apply_fits <- function(se,
 #'   (drug x cell line x normalization_type) triplet.  Should contain
 #'   columns \code{Concentration}, the response column named by \code{x_col},
 #'   \code{normalization_type}, and optionally \code{x_std}
-#'   (used for \code{x_sd_avg}).
+#'   (used for \code{x_sd_avg}). One row per concentration: repeated
+#'   concentrations are fitted as separate points, with a warning.
 #' @param x_col string; name of the response column in \code{avg_dt}.
 #'   Defaults to \code{"x"} (the standard \code{Averaged} assay column name).
 #'   Set to e.g. \code{"NormalizedGrowthRate"} when fitting time-course
@@ -803,6 +804,12 @@ fit_drug_response_metrics_4p <- set_fit_fn_info(
   x_std <- x_std[keep]
   x <- x[keep]
   conc <- conc[keep]
+  n_repeated <- sum(duplicated(conc))
+  if (n_repeated > 0L) {
+    warning(sprintf(paste("'avg_dt' has %d repeated concentration(s); they are fitted as separate",
+                          "points: average them first to fit one point per concentration"),
+                    n_repeated), call. = FALSE)
+  }
 
   # Cap x values (pmin to x_0 + cap) before anything is decided
   # or summarized from them: a flat response above the cap is then one value, and

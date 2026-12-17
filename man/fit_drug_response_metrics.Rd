@@ -23,7 +23,8 @@ fit_drug_response_metrics(
 (drug x cell line x normalization_type) triplet.  Should contain
 columns \code{Concentration}, the response column named by \code{x_col},
 \code{normalization_type}, and optionally \code{x_std}
-(used for \code{x_sd_avg}).}
+(used for \code{x_sd_avg}). One row per concentration: repeated
+concentrations are fitted as separate points, with a warning.}
 
 \item{x_col}{string; name of the response column in \code{avg_dt}.
 Defaults to \code{"x"} (the standard \code{Averaged} assay column name).
