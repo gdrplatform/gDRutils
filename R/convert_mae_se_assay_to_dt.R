@@ -31,8 +31,9 @@
 #' @param include_units Boolean indicating whether to add the concentration unit of each drug, and its
 #' source, as columns of the returned data.table, read from \code{se} (see \code{\link{get_unit_columns}}
 #' for the names and the values of the columns). Defaults to \code{FALSE}, which leaves the table as
-#' it is without the option. An object without a unit record gives \code{uM} with the source \code{assumed} and the
-#' warning of \code{\link{get_drug_units}}; an object without a drug column in its row data is an error.
+#' it is without the option. An object without a unit record gives the default unit
+#' (\code{\link{get_default_concentration_unit}}) with the source \code{assumed} and the warning of
+#' \code{\link{get_drug_units}}; an object without a drug column in its row data is an error.
 #' @keywords convert
 #'
 #' @return data.table representation of the data in \code{assay_name}.
@@ -246,8 +247,9 @@ convert_se_assay_to_dt <- function(se,
 #' function with the name of the assay holding data on controls.
 #'
 #' With \code{include_units = TRUE} the unit columns are named after the concentration identifiers of each
-#' experiment, as in \code{\link{convert_se_assay_to_dt}}. An experiment without a unit record is read as
-#' \code{uM}, so stacking it with an experiment that records another unit for the same drug is an error;
+#' experiment, as in \code{\link{convert_se_assay_to_dt}}. An experiment without a unit record is read in
+#' the default unit (\code{\link{get_default_concentration_unit}}), so stacking it with an experiment that records
+#' another unit for the same drug is an error;
 #' the message names the experiments, and \code{experiment_name} or \code{\link{set_drug_units}} resolves it.
 #'
 #' @param mae A \linkS4class{MultiAssayExperiment} object holding experiments with
@@ -275,7 +277,8 @@ convert_se_assay_to_dt <- function(se,
 #' which leaves the table as it is without the option. The experiments that are stacked in the table must
 #' give each drug the same unit, as the experiments that \code{\link{merge_MAE}} stacks must: a drug with
 #' two units is an error, and \code{experiment_name} selects one experiment. An experiment without a unit record
-#' gives \code{uM} with the source \code{assumed} and the warning of \code{\link{get_drug_units}}.
+#' gives the default unit (\code{\link{get_default_concentration_unit}}) with the source \code{assumed} and the
+#' warning of \code{\link{get_drug_units}}.
 #' @keywords convert
 #'
 #' @author Bartosz Czech <czech.bartosz@@external.gene.com>
