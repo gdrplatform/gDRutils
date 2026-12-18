@@ -596,7 +596,7 @@ get_unit_columns <- function(roles = c("concentration", "concentration2", "conce
     stop(sprintf(
       paste0("the experiments of the object give a drug different concentration units, ",
              "so a table cannot state one unit per drug: %s. ",
-             "Set the unit of the experiment with set_drug_units(). ",
+             "If a recorded unit is wrong, correct it with set_drug_units(). ",
              "Convert one experiment at a time with 'experiment_name'."),
       paste(issues$detail, collapse = "; ")
     ), call. = FALSE)
