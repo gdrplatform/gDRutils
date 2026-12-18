@@ -271,7 +271,7 @@ test_that("allow_mismatch does not merge units that contradict each other", {
 
   # a contradiction of the fits is what allow_mismatch is for: it still merges, with a warning
   fit_with <- function(se, fn) {
-    suppressWarnings(apply_fit(se, fn, "single-agent", output_assay = "hill", fit_source = "gDR"))
+    suppressWarnings(apply_fit(se, fn, "single-agent", output_assay = "hill", fit_source = "gDR", native = TRUE))
   }
   other_fn <- function(dt) list(x_mean = mean(dt$x, na.rm = TRUE))
   environment(other_fn) <- list2env(list(), parent = globalenv())
@@ -447,8 +447,9 @@ test_that("merge_assay stops for different units, as a second layer", {
   other_fn <- function(dt) list(x_mean = mean(dt$x, na.rm = TRUE))
   environment(other_fn) <- list2env(list(), parent = globalenv())
   a <- suppressWarnings(apply_fit(uM, fit_drug_response_metrics, "single-agent", output_assay = "hill",
-                                  fit_source = "gDR"))
-  b <- suppressWarnings(apply_fit(uM, other_fn, "single-agent", output_assay = "hill", fit_source = "gDR"))
+                                  fit_source = "gDR", native = TRUE))
+  b <- suppressWarnings(apply_fit(uM, other_fn, "single-agent", output_assay = "hill", fit_source = "gDR",
+                                  native = TRUE))
   expect_error(merge_SE(list(a = a, b = b)), "fitted differently")
   expect_no_error(merge_assay(list(a = a, b = b), "Metrics"))
 })
@@ -533,7 +534,7 @@ test_that("a message of merge_SE() under merge_MAE() names the experiment", {
   e <- "single-agent"
   fit_with <- function(fn) {
     out <- mae
-    se <- suppressWarnings(apply_fit(mae[[e]], fn, e, output_assay = "hill", fit_source = "gDR"))
+    se <- suppressWarnings(apply_fit(mae[[e]], fn, e, output_assay = "hill", fit_source = "gDR", native = TRUE))
     MultiAssayExperiment::experiments(out)[[e]] <- se
     out
   }

@@ -17,7 +17,8 @@ apply_fit(
   merge = "merge",
   on_error = "warn",
   fit_source,
-  fit_args = list()
+  fit_args = list(),
+  native = FALSE
 )
 }
 \arguments{
@@ -48,7 +49,8 @@ Any assay name is accepted, including the native \code{"Metrics"} assay.
 With \code{merge = "merge"} (default), existing rows keyed by
 \code{fit_source} are replaced while all other rows are preserved —
 safe for co-existing alongside native gDR metrics.
-With \code{merge = "replace"}, the entire assay is overwritten.}
+With \code{merge = "replace"}, the entire assay is overwritten, except the
+rows of \code{fit_source = "gDR"} when another \code{fit_source} is written.}
 
 \item{summary_fn}{optional function(\code{data.table}) → named list called
 once per (row x column) cell on all rows returned by \code{fit_fn} for
@@ -59,7 +61,8 @@ Required when \code{summary_fn} is provided.}
 
 \item{merge}{\code{"merge"} (idempotent upsert keyed by \code{fit_source}
 \itemize{
-\item \code{slicing_cols}) or \code{"replace"} (overwrite the whole assay).
+\item \code{slicing_cols}) or \code{"replace"} (overwrite the whole assay,
+keeping the native gDR rows unless \code{fit_source} is \code{"gDR"}).
 }}
 
 \item{on_error}{\code{"warn"} (skip failed cells with a warning) or
@@ -68,10 +71,14 @@ Required when \code{summary_fn} is provided.}
 \item{fit_source}{character string recorded in the \code{fit_source} column
 of every output row.  Forms part of the upsert key. Every row also gets a
 \code{fit_id}, which names the recipe in the provenance that produced it
-(see \code{\link{get_fit_recipe}}).}
+(see \code{\link{get_fit_recipe}}). \code{"gDR"} is reserved for the fits
+of the gDR pipeline and needs \code{native = TRUE}.}
 
 \item{fit_args}{named list of extra arguments passed to \code{fit_fn} after
 the data, e.g. \code{list(pcutoff = 0.1)}.  Recorded in the provenance.}
+
+\item{native}{logical; \code{TRUE} only for gDR's own pipeline. Allows
+writing under \code{fit_source = "gDR"}.}
 }
 \value{
 updated \code{SummarizedExperiment} with \code{output_assay} (and

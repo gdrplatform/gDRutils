@@ -15,7 +15,7 @@ S4Vectors::metadata(se_id)$provenance <- NULL
   suppressWarnings(apply_fit(
     se, fit_drug_response_metrics, "single-agent",
     output_assay = "hill", fit_source = fit_source,
-    slicing_values = slicing_values, fit_args = fit_args, ...
+    slicing_values = slicing_values, fit_args = fit_args, native = identical(fit_source, "gDR"), ...
   ))
 }
 
@@ -175,7 +175,7 @@ test_that("rows written without apply_fit stand for their recipe by fit_source",
   # and a later apply_fit into the same assay does not drop it
   se <- suppressWarnings(apply_fit(
     se, fit_drug_response_metrics, "single-agent", output_assay = "prism_like",
-    fit_source = "gDR"
+    fit_source = "gDR", native = TRUE
   ))
   expect_true("PRISM" %in% names(get_SE_provenance(se)$fits$prism_like))
   expect_equal(length(get_SE_provenance(se)$fits$prism_like), 2L)

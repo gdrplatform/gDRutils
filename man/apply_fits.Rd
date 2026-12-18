@@ -14,7 +14,8 @@ apply_fits(
   merge = "merge",
   on_error = "warn",
   fit_source,
-  fit_args = list()
+  fit_args = list(),
+  native = FALSE
 )
 }
 \arguments{
@@ -37,16 +38,20 @@ iterate over the values present in the data.}
 
 \item{input_assay}{string; \code{NULL} uses profile default.}
 
-\item{merge}{\code{"merge"} or \code{"replace"}.}
+\item{merge}{\code{"merge"} or \code{"replace"}, as in \code{\link{apply_fit}}.}
 
 \item{on_error}{\code{"warn"} or \code{"stop"}.}
 
 \item{fit_source}{character string stamped as \code{fit_source} in every
-output row, with a \code{fit_id} naming the recipe that produced it.}
+output row, with a \code{fit_id} naming the recipe that produced it.
+\code{"gDR"} needs \code{native = TRUE}.}
 
 \item{fit_args}{named list of argument lists, keyed by names of
 \code{fit_fns}, e.g. \code{list(custom_bliss = list(q = 0.9))}.  Each list
 is passed to its function after the data and recorded in the provenance.}
+
+\item{native}{logical; \code{TRUE} only for gDR's own pipeline (see
+\code{\link{apply_fit}}).}
 }
 \value{
 updated \code{SummarizedExperiment} with one new (or updated) assay

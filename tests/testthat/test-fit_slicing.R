@@ -254,11 +254,11 @@ test_that("one slicing column: the gDR curve fit is unchanged on the small golde
   # the golden data hold flat curves, for which the fit warns (NaNs produced)
   suppressWarnings({
     new <- apply_fit(se_small, fit_drug_response_metrics, "single-agent",
-                     input_assay = "Averaged", output_assay = "M", fit_source = "gDR")
+                     input_assay = "Averaged", output_assay = "M", fit_source = "gDR", native = TRUE)
     old <- .apply_fit_legacy(se_small, fit_drug_response_metrics, "single-agent",
-                             input_assay = "Averaged", output_assay = "M", fit_source = "gDR")
+                             input_assay = "Averaged", output_assay = "M", fit_source = "gDR", native = TRUE)
     new_s <- apply_fits(se_small, list(M = fit_drug_response_metrics), "single-agent",
-                        fit_source = "gDR")
+                        fit_source = "gDR", native = TRUE)
   })
   expect_identical(.norm_assay(new, "M"), .norm_assay(old, "M"))
   expect_identical(.norm_assay(new_s, "M"), .norm_assay(old, "M"))
@@ -273,13 +273,13 @@ test_that("one slicing column on a time-course-like cell still pools the other k
   se <- .tc_se()
   out <- .expect_repeated_conc(apply_fit(se, fit_drug_response_metrics, "single-agent",
                    slicing_cols = "normalization_type", slicing_values = c("GR", "RV"),
-                   output_assay = "Metrics", fit_source = "gDR"))
+                   output_assay = "Metrics", fit_source = "gDR", native = TRUE))
   m <- .assay_dt(out, "Metrics")
   expect_identical(NROW(m), 4L)  # 2 drugs x 2 normalization types
   expect_false(any(c("Duration", "period") %in% names(m)))
   old <- .expect_repeated_conc(.apply_fit_legacy(se, fit_drug_response_metrics, "single-agent",
                            slicing_cols = "normalization_type", slicing_values = c("GR", "RV"),
-                           output_assay = "Metrics", fit_source = "gDR"))
+                           output_assay = "Metrics", fit_source = "gDR", native = TRUE))
   expect_identical(.norm_assay(out, "Metrics"), .norm_assay(old, "Metrics"))
 })
 
@@ -292,7 +292,7 @@ test_that("two slicing columns (normalization_type, Duration): one Metrics row p
   # the GR 96 h slice pools two windows
   out <- .expect_repeated_conc(apply_fit(se, fit_drug_response_metrics, "single-agent",
                    slicing_cols = cols, slicing_values = c("GR", "RV"),
-                   output_assay = "Metrics", fit_source = "gDR"))
+                   output_assay = "Metrics", fit_source = "gDR", native = TRUE))
   m <- .assay_dt(out, "Metrics")
   # RV at 24, 48, 72 and GR at 48, 96 (the two windows ending at 96 h share a slice here)
   expect_identical(NROW(m), 2L * 5L)
@@ -311,7 +311,7 @@ test_that("three slicing columns (period with NA): one Metrics row per slice, eq
   cols <- c("normalization_type", "Duration", "period")
   out <- apply_fit(se, fit_drug_response_metrics, "single-agent",
                    slicing_cols = cols, slicing_values = c("GR", "RV"),
-                   output_assay = "Metrics", fit_source = "gDR")
+                   output_assay = "Metrics", fit_source = "gDR", native = TRUE)
   m <- .assay_dt(out, "Metrics")
   expect_identical(NROW(m), 2L * 6L)
   expect_true(all(cols %in% names(m)))
@@ -328,7 +328,7 @@ test_that("three slicing columns (period with NA): one Metrics row per slice, eq
   # without a word (probe: xc50 of RV 0.169 against 0.100 at 48 h)
   pooled <- .expect_repeated_conc(apply_fit(se, fit_drug_response_metrics, "single-agent",
                       slicing_cols = "normalization_type", slicing_values = "RV",
-                      output_assay = "Metrics", fit_source = "gDR"))
+                      output_assay = "Metrics", fit_source = "gDR", native = TRUE))
   pm <- .assay_dt(pooled, "Metrics")
   per_frame <- m[normalization_type == "RV" & Duration == 48 & row == "DrugA", xc50]
   expect_length(per_frame, 1L)
@@ -340,10 +340,10 @@ test_that("apply_fits slices on several columns as apply_fit does", {
   cols <- c("normalization_type", "Duration", "period")
   one <- apply_fit(se, fit_drug_response_metrics, "single-agent",
                    slicing_cols = cols, slicing_values = c("GR", "RV"),
-                   output_assay = "Metrics", fit_source = "gDR")
+                   output_assay = "Metrics", fit_source = "gDR", native = TRUE)
   many <- apply_fits(se, list(Metrics = fit_drug_response_metrics), "single-agent",
                      slicing_cols = cols, slicing_values = c("GR", "RV"),
-                     fit_source = "gDR")
+                     fit_source = "gDR", native = TRUE)
   expect_identical(NROW(.assay_dt(many, "Metrics")), 12L)
   expect_identical(.norm_assay(many, "Metrics"), .norm_assay(one, "Metrics"))
 
@@ -591,7 +591,7 @@ test_that("a several-column fit can be reproduced from its provenance", {
   se <- .tc_se()
   cols <- c("normalization_type", "Duration", "period")
   out <- apply_fit(se, fit_drug_response_metrics, "single-agent", slicing_cols = cols,
-                   slicing_values = c("GR", "RV"), output_assay = "Metrics", fit_source = "gDR")
+                   slicing_values = c("GR", "RV"), output_assay = "Metrics", fit_source = "gDR", native = TRUE)
   recipe <- get_fit_provenance(out, "Metrics", "gDR")
   expect_identical(recipe$slicing_cols, cols)
   refit <- refit_from_provenance(out, "Metrics", "gDR")
