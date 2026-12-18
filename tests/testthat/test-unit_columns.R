@@ -574,11 +574,13 @@ test_that("experiments that give one drug two units are not stacked with the uni
   expect_match(err, "experiment_name", fixed = TRUE)
   # the conversion has its own two remedies, as two sentences, and nothing of the merge
   tail_of_conversion <- paste0(
-    ". Set the unit of the experiment with set_drug_units(). ",
+    ". If a recorded unit is wrong, correct it with set_drug_units(). ",
     "Convert one experiment at a time with 'experiment_name'."
   )
   expect_true(endsWith(err, tail_of_conversion))
   expect_false(grepl("rescaled|import it again|convert_concentration", err))
+  # the first remedy carries its condition: it is not an instruction to every user of the error
+  expect_false(grepl("Set the unit of the experiment", err, fixed = TRUE))
   expect_identical(lengths(regmatches(err, gregexpr("set_drug_units()", err, fixed = TRUE))), 1L)
   # a mass concentration against a molar one: the same tail, and not the line of the merge
   mass <- units
