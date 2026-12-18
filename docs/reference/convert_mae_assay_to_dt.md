@@ -79,7 +79,9 @@ convert_mae_assay_to_dt(
   the experiments that
   [`merge_MAE`](https://gdrplatform.github.io/gDRutils/reference/merge_MAE.md)
   stacks must: a drug with two units is an error, and `experiment_name`
-  selects one experiment. An experiment without a unit record gives `uM`
+  selects one experiment. An experiment without a unit record gives the
+  default unit
+  ([`get_default_concentration_unit`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md))
   with the source `assumed` and the warning of
   [`get_drug_units`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md).
 
@@ -95,9 +97,11 @@ function with the name of the assay holding data on controls.
 With `include_units = TRUE` the unit columns are named after the
 concentration identifiers of each experiment, as in
 [`convert_se_assay_to_dt`](https://gdrplatform.github.io/gDRutils/reference/convert_se_assay_to_dt.md).
-An experiment without a unit record is read as `uM`, so stacking it with
-an experiment that records another unit for the same drug is an error;
-the message names the experiments, and `experiment_name` or
+An experiment without a unit record is read in the default unit
+([`get_default_concentration_unit`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md)),
+so stacking it with an experiment that records another unit for the same
+drug is an error; the message names the experiments, and
+`experiment_name` or
 [`set_drug_units`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md)
 resolves it.
 

@@ -9,7 +9,7 @@ to a long data.table."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.35</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.36</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -110,7 +110,8 @@ source, as columns of the returned data.table, read from the experiment of each 
 which leaves the table as it is without the option. The experiments that are stacked in the table must
 give each drug the same unit, as the experiments that <code><a href="merge_MAE.html">merge_MAE</a></code> stacks must: a drug with
 two units is an error, and <code>experiment_name</code> selects one experiment. An experiment without a unit record
-gives <code>uM</code> with the source <code>assumed</code> and the warning of <code><a href="drug_units.html">get_drug_units</a></code>.</p></dd>
+gives the default unit (<code><a href="concentration_units.html">get_default_concentration_unit</a></code>) with the source <code>assumed</code> and the
+warning of <code><a href="drug_units.html">get_drug_units</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -122,8 +123,9 @@ gives <code>uM</code> with the source <code>assumed</code> and the warning of <c
     <p>NOTE: to extract information about 'Control' data, simply call the
 function with the name of the assay holding data on controls.</p>
 <p>With <code>include_units = TRUE</code> the unit columns are named after the concentration identifiers of each
-experiment, as in <code><a href="convert_se_assay_to_dt.html">convert_se_assay_to_dt</a></code>. An experiment without a unit record is read as
-<code>uM</code>, so stacking it with an experiment that records another unit for the same drug is an error;
+experiment, as in <code><a href="convert_se_assay_to_dt.html">convert_se_assay_to_dt</a></code>. An experiment without a unit record is read in
+the default unit (<code><a href="concentration_units.html">get_default_concentration_unit</a></code>), so stacking it with an experiment that records
+another unit for the same drug is an error;
 the message names the experiments, and <code>experiment_name</code> or <code><a href="drug_units.html">set_drug_units</a></code> resolves it.</p>
     </div>
     <div class="section level2">

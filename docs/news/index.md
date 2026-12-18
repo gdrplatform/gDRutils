@@ -1,5 +1,15 @@
 # Changelog
 
+## gDRutils 1.13.36 - 2026-12-17
+
+- change the error of
+  [`convert_mae_assay_to_dt()`](https://gdrplatform.github.io/gDRutils/reference/convert_mae_assay_to_dt.md)
+  for experiments that give a drug two units to state its own remedies
+- use
+  [`get_default_concentration_unit()`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md)
+  in the manual pages that name the assumed unit, in place of the typed
+  unit
+
 ## gDRutils 1.13.35 - 2026-12-17
 
 - add `include_units` to

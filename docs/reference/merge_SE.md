@@ -72,7 +72,9 @@ The concentration unit of each drug
 is derived over all inputs: the unit the inputs share, with the source
 `assumed` if any input only assumed it, otherwise the strongest of
 `declared`, `read` and `converted` (in this order); a drug that is in
-one input keeps its entry; a drug of an input without a record is `uM`,
+one input keeps its entry; a drug of an input without a record is the
+default unit
+([`get_default_concentration_unit`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md)),
 assumed. The record of each input is kept under `provenance$sources`.
 
 ## Examples

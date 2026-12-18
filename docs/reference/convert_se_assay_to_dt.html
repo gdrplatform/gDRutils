@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.35</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.36</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,8 +102,9 @@ and CellLineNames are shared by more than one Gnumber and/or clid within the exp
 <dd><p>Boolean indicating whether to add the concentration unit of each drug, and its
 source, as columns of the returned data.table, read from <code>se</code> (see <code><a href="get_unit_columns.html">get_unit_columns</a></code>
 for the names and the values of the columns). Defaults to <code>FALSE</code>, which leaves the table as
-it is without the option. An object without a unit record gives <code>uM</code> with the source <code>assumed</code> and the
-warning of <code><a href="drug_units.html">get_drug_units</a></code>; an object without a drug column in its row data is an error.</p></dd>
+it is without the option. An object without a unit record gives the default unit
+(<code><a href="concentration_units.html">get_default_concentration_unit</a></code>) with the source <code>assumed</code> and the warning of
+<code><a href="drug_units.html">get_drug_units</a></code>; an object without a drug column in its row data is an error.</p></dd>
 
 </dl></div>
     <div class="section level2">

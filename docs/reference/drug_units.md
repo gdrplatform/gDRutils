@@ -72,7 +72,7 @@ The record is
 
 - `assumed`:
 
-  nothing was given and uM was assumed
+  nothing was given and the default unit was assumed
 
 An assumed unit is never recorded as declared.
 
@@ -83,10 +83,12 @@ Subsetting an object keeps the whole record, so the record can hold more
 drugs than the object has; the getter returns only the drugs that are
 left. A drug that is present but has no entry in the record, and every
 drug of an object without a record (an object stored before units
-existed), reads as `uM` with the source `assumed`, and the getter warns
-once per R session (condition classes `gDR_units_legacy_assumed` and
-`gDR_units_assumed`). The warning is the visible trace of the
-assumption; the library does not refuse a missing unit.
+existed), reads as the default unit
+([`get_default_concentration_unit()`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md))
+with the source `assumed`, and the getter warns once per R session
+(condition classes `gDR_units_legacy_assumed` and `gDR_units_assumed`).
+The warning is the visible trace of the assumption; the library does not
+refuse a missing unit.
 
 `set_drug_units()` validates every unit with
 [`normalize_unit`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md)

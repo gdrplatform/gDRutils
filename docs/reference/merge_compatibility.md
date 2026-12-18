@@ -73,7 +73,9 @@ naming the input (the name in `SElist`):
   in whichever drug slot it stands; the unit is the one the input
   records for the id of that row in its own drug column. An input
   without a unit record, or a drug the record does not list, reads as
-  `uM`, assumed.
+  the default unit
+  ([`get_default_concentration_unit`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md)),
+  assumed.
 
 - `fit_parameters`, `versions`:
 
@@ -103,19 +105,19 @@ drug that is in one input never conflicts, unless the batches of the
 drug in that input have different units (they are stacked as one drug).
 Two different units for the same drug, whether declared, read or
 converted, are a `"contradiction"`, and so is a unit that is assumed in
-one input against a declared unit other than `uM` in another (the
-stacked concentrations would be in two units under one label). Mass
+one input against a declared unit other than the default unit in another
+(the stacked concentrations would be in two units under one label). Mass
 concentrations count as units of their own: they agree only when they
 are equal. The same unit, of which some inputs only assume that it is
-`uM` (an input without a unit record, or a drug the record does not
-list), is a `"difference"`: the merge goes on and the report says that
-the unit is assumed. The drugs whose unit is assumed in every input that
-has them are summarised in one line (their number and the first few).
-Unlike the other contradictions, a unit contradiction is never merged
-anyway: `allow_mismatch` does not apply to it, because the stacked
-values would be in two units and no merged record could say which.
-Values are not rescaled at merge. If a unit is wrong or only assumed,
-record the right one with
+the default unit (an input without a unit record, or a drug the record
+does not list), is a `"difference"`: the merge goes on and the report
+says that the unit is assumed. The drugs whose unit is assumed in every
+input that has them are summarised in one line (their number and the
+first few). Unlike the other contradictions, a unit contradiction is
+never merged anyway: `allow_mismatch` does not apply to it, because the
+stacked values would be in two units and no merged record could say
+which. Values are not rescaled at merge. If a unit is wrong or only
+assumed, record the right one with
 [`set_drug_units`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md);
 if the values really are in different units, convert the concentrations
 of the input

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.35</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.36</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,7 +100,8 @@ provenance is listed there with <code>recorded = FALSE</code>.</p>
 inputs: the unit the inputs share, with the source <code>assumed</code> if any input only assumed
 it, otherwise the strongest of <code>declared</code>, <code>read</code> and <code>converted</code> (in this
 order); a drug that is in one input keeps its entry; a drug of an input without a record is
-<code>uM</code>, assumed. The record of each input is kept under <code>provenance$sources</code>.</p>
+the default unit (<code><a href="concentration_units.html">get_default_concentration_unit</a></code>), assumed. The record of each
+input is kept under <code>provenance$sources</code>.</p>
     </div>
 
     <div class="section level2">

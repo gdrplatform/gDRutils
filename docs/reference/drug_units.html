@@ -15,7 +15,7 @@ drugs between the slots."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.35</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.36</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,7 +108,7 @@ converted), one row per drug of the object.
 <dd><p>a conversion changed it; <code>converted_from</code> keeps the original</p></dd>
 
 <dt><code>assumed</code></dt>
-<dd><p>nothing was given and uM was assumed</p></dd>
+<dd><p>nothing was given and the default unit was assumed</p></dd>
 
 
 </dl><p>An assumed unit is never recorded as declared.</p>
@@ -117,10 +117,11 @@ of the drug identifiers in the row data, without missing values and without the 
 tags (for example <code>vehicle</code>). Subsetting an object keeps the whole record, so the
 record can hold more drugs than the object has; the getter returns only the drugs that are
 left. A drug that is present but has no entry in the record, and every drug of an object
-without a record (an object stored before units existed), reads as <code>uM</code> with the source
-<code>assumed</code>, and the getter warns once per R session (condition classes
-<code>gDR_units_legacy_assumed</code> and <code>gDR_units_assumed</code>). The warning is the
-visible trace of the assumption; the library does not refuse a missing unit.</p>
+without a record (an object stored before units existed), reads as the default unit
+(<code><a href="concentration_units.html">get_default_concentration_unit()</a></code>) with the source <code>assumed</code>, and the getter
+warns once per R session (condition classes <code>gDR_units_legacy_assumed</code> and
+<code>gDR_units_assumed</code>). The warning is the visible trace of the assumption; the library
+does not refuse a missing unit.</p>
 <p><code>set_drug_units()</code> validates every unit with <code><a href="concentration_units.html">normalize_unit</a></code> and stores
 the canonical spelling. The units of the drugs that are not named are kept; a named drug
 replaces its entry. A record with a <code>schema_version</code> higher than this version of

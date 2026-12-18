@@ -73,7 +73,9 @@ convert_se_assay_to_dt(
   [`get_unit_columns`](https://gdrplatform.github.io/gDRutils/reference/get_unit_columns.md)
   for the names and the values of the columns). Defaults to `FALSE`,
   which leaves the table as it is without the option. An object without
-  a unit record gives `uM` with the source `assumed` and the warning of
+  a unit record gives the default unit
+  ([`get_default_concentration_unit`](https://gdrplatform.github.io/gDRutils/reference/concentration_units.md))
+  with the source `assumed` and the warning of
   [`get_drug_units`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md);
   an object without a drug column in its row data is an error.
 
