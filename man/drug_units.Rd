@@ -48,7 +48,7 @@ The record is
 \item{\code{declared}}{the user gave it (per well, per drug, per plate or by argument)}
 \item{\code{read}}{a file states it}
 \item{\code{converted}}{a conversion changed it; \code{converted_from} keeps the original}
-\item{\code{assumed}}{nothing was given and uM was assumed}
+\item{\code{assumed}}{nothing was given and the default unit was assumed}
 }
 An assumed unit is never recorded as declared.
 
@@ -57,10 +57,11 @@ of the drug identifiers in the row data, without missing values and without the 
 tags (for example \code{vehicle}). Subsetting an object keeps the whole record, so the
 record can hold more drugs than the object has; the getter returns only the drugs that are
 left. A drug that is present but has no entry in the record, and every drug of an object
-without a record (an object stored before units existed), reads as \code{uM} with the source
-\code{assumed}, and the getter warns once per R session (condition classes
-\code{gDR_units_legacy_assumed} and \code{gDR_units_assumed}). The warning is the
-visible trace of the assumption; the library does not refuse a missing unit.
+without a record (an object stored before units existed), reads as the default unit
+(\code{get_default_concentration_unit()}) with the source \code{assumed}, and the getter
+warns once per R session (condition classes \code{gDR_units_legacy_assumed} and
+\code{gDR_units_assumed}). The warning is the visible trace of the assumption; the library
+does not refuse a missing unit.
 
 \code{set_drug_units()} validates every unit with \code{\link{normalize_unit}} and stores
 the canonical spelling. The units of the drugs that are not named are kept; a named drug

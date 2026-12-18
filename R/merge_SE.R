@@ -194,7 +194,8 @@ merge_MAE <- function(MAElist,
 #' inputs: the unit the inputs share, with the source \code{assumed} if any input only assumed
 #' it, otherwise the strongest of \code{declared}, \code{read} and \code{converted} (in this
 #' order); a drug that is in one input keeps its entry; a drug of an input without a record is
-#' \code{uM}, assumed. The record of each input is kept under \code{provenance$sources}.
+#' the default unit (\code{\link{get_default_concentration_unit}}), assumed. The record of each
+#' input is kept under \code{provenance$sources}.
 #'
 #' @examples
 #' se1 <- get_synthetic_data("finalMAE_small.qs2")[[1]]
