@@ -1,5 +1,13 @@
 # Changelog
 
+## gDRutils 1.13.37 - 2026-12-18
+
+- make the error of
+  [`convert_mae_assay_to_dt()`](https://gdrplatform.github.io/gDRutils/reference/convert_mae_assay_to_dt.md)
+  for contradicting units name
+  [`set_drug_units()`](https://gdrplatform.github.io/gDRutils/reference/drug_units.md)
+  only for a wrong unit
+
 ## gDRutils 1.13.36 - 2026-12-17
 
 - change the error of
