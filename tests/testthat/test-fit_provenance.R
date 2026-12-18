@@ -49,7 +49,7 @@ test_that("fitting the same data twice gives an identical object", {
   fit_twice <- lapply(seq_len(2L), function(i) {
     suppressWarnings(apply_fit(
       se_prov, fit_drug_response_metrics, "single-agent",
-      output_assay = "Metrics", fit_source = "gDR", fit_args = list(pcutoff = 0.1)
+      output_assay = "Metrics", fit_source = "gDR", native = TRUE, fit_args = list(pcutoff = 0.1)
     ))
   })
   expect_identical(fit_twice[[1]], fit_twice[[2]])
@@ -285,7 +285,7 @@ test_that("refit_from_provenance warns when the recorded function changed", {
 test_that("the provenance is plain data, small, and survives qs2 and merge_SE", {
   se <- suppressWarnings(apply_fit(
     se_prov, fit_drug_response_metrics, "single-agent",
-    output_assay = "Metrics", fit_source = "gDR"
+    output_assay = "Metrics", fit_source = "gDR", native = TRUE
   ))
   se <- apply_fit(se, mean_fn, "single-agent", output_assay = "custom", fit_source = "user")
   prov <- get_SE_provenance(se)
@@ -488,4 +488,14 @@ test_that("fit_id ignores version, git sha and code hash of a package function, 
   other_state <- session
   other_state$fn$captured <- list(a = 2)
   expect_false(identical(.recipe_id(other_state, "gDR"), .recipe_id(session, "gDR")))
+})
+
+
+test_that("refit_from_provenance replays a native gDR fit", {
+  se <- suppressWarnings(apply_fit(
+    se_prov, fit_drug_response_metrics, "single-agent",
+    output_assay = "Metrics", fit_source = "gDR", native = TRUE
+  ))
+  refit <- suppressWarnings(refit_from_provenance(se, "Metrics", "gDR"))
+  expect_identical(.rows(refit, "Metrics", "gDR"), .rows(se, "Metrics", "gDR"))
 })

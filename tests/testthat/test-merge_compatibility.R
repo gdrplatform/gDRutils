@@ -21,7 +21,8 @@ suppressWarnings(
 
 .fit_mc <- function(se, fit_source, fn = fit_drug_response_metrics, fit_args = list()) {
   suppressWarnings(apply_fit(
-    se, fn, "single-agent", output_assay = "hill", fit_source = fit_source, fit_args = fit_args
+    se, fn, "single-agent", output_assay = "hill", fit_source = fit_source, fit_args = fit_args,
+    native = identical(fit_source, "gDR")
   ))
 }
 

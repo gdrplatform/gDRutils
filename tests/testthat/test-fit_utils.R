@@ -258,18 +258,61 @@ test_that("apply_fit_to_se merge='merge' preserves rows with a different fit_sou
 })
 
 
-test_that("apply_fit_to_se merge='replace' overwrites the entire Metrics assay", {
-  suppressWarnings(result_se <- apply_fit_to_se(se_small, simple_fit_fn,
-    merge = "replace", fit_source = "replace_fit"))
+test_that("apply_fit_to_se merge='replace' overwrites the Metrics assay but its gDR rows", {
+  suppressWarnings({
+    with_other <- apply_fit_to_se(se_small, simple_fit_fn, fit_source = "other_fit")
+    result_se <- apply_fit_to_se(with_other, simple_fit_fn, merge = "replace", fit_source = "replace_fit")
+  })
 
   metrics_df <- BumpyMatrix::unsplitAsDataFrame(
     SummarizedExperiment::assay(result_se, "Metrics"),
     row.field = "row", column.field = "column"
   )
-  # Only the new fit_source should appear — old "gDR" rows gone
+  # the rows of the other custom fit are gone, the native gDR rows stay
   fit_sources <- unique(metrics_df[["fit_source"]])
-  expect_false("gDR" %in% fit_sources)
-  expect_true("replace_fit" %in% fit_sources)
+  expect_setequal(fit_sources, c("gDR", "replace_fit"))
+  before <- BumpyMatrix::unsplitAsDataFrame(SummarizedExperiment::assay(se_small, "Metrics"))
+  expect_identical(sum(metrics_df[["fit_source"]] == "gDR"), sum(before[["fit_source"]] == "gDR"))
+})
+
+
+test_that("fit_source 'gDR' is reserved for the native fits", {
+  msg <- "reserved for the fits of the gDR pipeline"
+  expect_error(apply_fit(se_small, simple_fit_fn, "single-agent", output_assay = "Metrics", fit_source = "gDR"),
+               msg)
+  expect_error(apply_fits(se_small, list(Metrics = simple_fit_fn), "single-agent", fit_source = "gDR"), msg)
+  expect_error(apply_fit_to_se(se_small, simple_fit_fn, fit_source = "gDR"), msg)
+  expect_error(apply_fit(se_small, simple_fit_fn, "single-agent", output_assay = "Metrics", fit_source = "x",
+                         native = NA), "native")
+
+  # the pipeline writes them with native = TRUE
+  out <- suppressWarnings(apply_fit(se_small, simple_fit_fn, "single-agent", output_assay = "Metrics",
+                                    merge = "replace", fit_source = "gDR", native = TRUE))
+  dt <- BumpyMatrix::unsplitAsDataFrame(SummarizedExperiment::assay(out, "Metrics"))
+  expect_identical(unique(dt[["fit_source"]]), "gDR")
+})
+
+
+test_that("a replace by a custom fit keeps the native rows and their recipe", {
+  native <- suppressWarnings(apply_fit(se_small, simple_fit_fn, "single-agent", output_assay = "Metrics",
+                                       merge = "replace", fit_source = "gDR", native = TRUE))
+  native_id <- unique(BumpyMatrix::unsplitAsDataFrame(SummarizedExperiment::assay(native, "Metrics"))$fit_id)
+  custom_fn <- function(dt) list(x_mean = 0)
+  out <- suppressWarnings(apply_fit(native, custom_fn, "single-agent", output_assay = "Metrics",
+                                    merge = "replace", fit_source = "custom"))
+  dt <- data.table::as.data.table(BumpyMatrix::unsplitAsDataFrame(SummarizedExperiment::assay(out, "Metrics")))
+  expect_setequal(unique(dt$fit_source), c("gDR", "custom"))
+  expect_identical(unique(dt[fit_source == "gDR", fit_id]), native_id)
+  expect_true(native_id %in% names(get_SE_provenance(out)$fits$Metrics))
+  expect_identical(get_fit_recipe(out, "Metrics", native_id)$fit_source, "gDR")
+
+  # a native replace overwrites the whole assay, the custom rows and their recipe included
+  again <- suppressWarnings(apply_fit(out, simple_fit_fn, "single-agent", output_assay = "Metrics",
+                                      merge = "replace", fit_source = "gDR", native = TRUE))
+  dt2 <- BumpyMatrix::unsplitAsDataFrame(SummarizedExperiment::assay(again, "Metrics"))
+  expect_identical(unique(dt2$fit_source), "gDR")
+  recipes <- get_SE_provenance(again)$fits$Metrics
+  expect_identical(unique(vapply(recipes, `[[`, character(1), "fit_source")), "gDR")
 })
 
 
