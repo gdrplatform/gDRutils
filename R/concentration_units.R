@@ -335,7 +335,7 @@ convert_concentration <- function(x, from, to = get_default_concentration_unit()
 #'   \item{\code{declared}}{the user gave it (per well, per drug, per plate or by argument)}
 #'   \item{\code{read}}{a file states it}
 #'   \item{\code{converted}}{a conversion changed it; \code{converted_from} keeps the original}
-#'   \item{\code{assumed}}{nothing was given and uM was assumed}
+#'   \item{\code{assumed}}{nothing was given and the default unit was assumed}
 #' }
 #' An assumed unit is never recorded as declared.
 #'
@@ -344,10 +344,11 @@ convert_concentration <- function(x, from, to = get_default_concentration_unit()
 #' tags (for example \code{vehicle}). Subsetting an object keeps the whole record, so the
 #' record can hold more drugs than the object has; the getter returns only the drugs that are
 #' left. A drug that is present but has no entry in the record, and every drug of an object
-#' without a record (an object stored before units existed), reads as \code{uM} with the source
-#' \code{assumed}, and the getter warns once per R session (condition classes
-#' \code{gDR_units_legacy_assumed} and \code{gDR_units_assumed}). The warning is the
-#' visible trace of the assumption; the library does not refuse a missing unit.
+#' without a record (an object stored before units existed), reads as the default unit
+#' (\code{get_default_concentration_unit()}) with the source \code{assumed}, and the getter
+#' warns once per R session (condition classes \code{gDR_units_legacy_assumed} and
+#' \code{gDR_units_assumed}). The warning is the visible trace of the assumption; the library
+#' does not refuse a missing unit.
 #'
 #' \code{set_drug_units()} validates every unit with \code{\link{normalize_unit}} and stores
 #' the canonical spelling. The units of the drugs that are not named are kept; a named drug
@@ -589,13 +590,14 @@ get_unit_columns <- function(roles = c("concentration", "concentration2", "conce
   if (NROW(units) == 0L) {
     return(invisible(NULL))
   }
-  issues <- .unit_issues(units)
+  issues <- .unit_issues(units, remedy = FALSE)
   issues <- issues[issues$severity == "contradiction", ]
   if (NROW(issues)) {
     stop(sprintf(
       paste0("the experiments of the object give a drug different concentration units, ",
-             "so a table cannot state one unit per drug: %s; ",
-             "convert one experiment at a time with 'experiment_name'"),
+             "so a table cannot state one unit per drug: %s. ",
+             "If a recorded unit is wrong, correct it with set_drug_units(). ",
+             "Convert one experiment at a time with 'experiment_name'."),
       paste(issues$detail, collapse = "; ")
     ), call. = FALSE)
   }

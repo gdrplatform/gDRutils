@@ -45,8 +45,9 @@ and CellLineNames are shared by more than one Gnumber and/or clid within the exp
 \item{include_units}{Boolean indicating whether to add the concentration unit of each drug, and its
 source, as columns of the returned data.table, read from \code{se} (see \code{\link{get_unit_columns}}
 for the names and the values of the columns). Defaults to \code{FALSE}, which leaves the table as
-it is without the option. An object without a unit record gives \code{uM} with the source \code{assumed} and the
-warning of \code{\link{get_drug_units}}; an object without a drug column in its row data is an error.}
+it is without the option. An object without a unit record gives the default unit
+(\code{\link{get_default_concentration_unit}}) with the source \code{assumed} and the warning of
+\code{\link{get_drug_units}}; an object without a drug column in its row data is an error.}
 }
 \value{
 data.table representation of the data in \code{assay_name}.

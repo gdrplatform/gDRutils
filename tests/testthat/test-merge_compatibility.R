@@ -154,6 +154,21 @@ test_that("a contradiction names the drug and both units, and a remedy that exis
   expect_match(issues$detail, "a = uM (declared)", fixed = TRUE)
   expect_match(issues$detail, "b = nM (declared)", fixed = TRUE)
   expect_match(issues$detail, "not rescaled")
+  # the remedies of a merge end the line, in the wording of a merge
+  expect_true(endsWith(issues$detail, paste0("; ", .UNIT_REMEDY)))
+  expect_identical(
+    .UNIT_REMEDY,
+    paste0("values are not rescaled at merge: if a unit is wrong or only assumed, record the right one with ",
+           "set_drug_units(); if the values really are in different units, convert the concentrations of the ",
+           "input (convert_concentration()) and import it again")
+  )
+  # merge_SE() stops with the line of the merge
+  err <- tryCatch(merge_SE(list(a = se_declared, b = nM)), error = conditionMessage)
+  expect_true(grepl(paste0("b = nM (declared); ", .UNIT_REMEDY), err, fixed = TRUE))
+  # without the remedies the line ends with the units of the inputs
+  bare <- .unit_issues(.input_drug_units(list(a = se_declared, b = nM)), remedy = FALSE)
+  expect_true(endsWith(bare$detail, "b = nM (declared)"))
+  expect_false(grepl("rescaled|set_drug_units", bare$detail))
   # the message names what can be done with the code that exists, and nothing that does not
   expect_match(issues$detail, "set_drug_units()", fixed = TRUE)
   expect_match(issues$detail, "convert_concentration()", fixed = TRUE)
