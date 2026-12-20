@@ -1,5 +1,12 @@
-## gDRutils 1.13.36 - 2026-12-17
+## gDRutils 1.13.38 - 2026-12-20
 * fix `standardize_se()` and `rename_DFrame()` to copy a column shared by two identifiers instead of dropping one
+
+## gDRutils 1.13.37 - 2026-12-18
+* make the error of `convert_mae_assay_to_dt()` for contradicting units name `set_drug_units()` only for a wrong unit
+
+## gDRutils 1.13.36 - 2026-12-17
+* change the error of `convert_mae_assay_to_dt()` for experiments that give a drug two units to state its own remedies
+* use `get_default_concentration_unit()` in the manual pages that name the assumed unit, in place of the typed unit
 
 ## gDRutils 1.13.35 - 2026-12-17
 * add `include_units` to `convert_se_assay_to_dt()` and `convert_mae_assay_to_dt()`: the unit of each drug as columns

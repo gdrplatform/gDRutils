@@ -23,7 +23,7 @@
 #'     the batch part of the id removed (\code{\link{remove_drug_batch}}), in whichever drug
 #'     slot it stands; the unit is the one the input records for the id of that row in its own
 #'     drug column. An input without a unit record, or a drug the record does not list, reads as
-#'     \code{uM}, assumed.}
+#'     the default unit (\code{\link{get_default_concentration_unit}}), assumed.}
 #'   \item{\code{fit_parameters}, \code{versions}}{the fit parameters and the package
 #'     versions each input was processed with.}
 #'   \item{\code{issues}}{what the others add up to, with a \code{severity}.}
@@ -44,10 +44,10 @@
 #' one input never conflicts, unless the batches of the drug in that input have different
 #' units (they are stacked as one drug). Two different units for the same drug, whether
 #' declared, read or converted, are a \code{"contradiction"}, and so is a unit that is assumed
-#' in one input against a declared unit other than \code{uM} in another (the stacked
+#' in one input against a declared unit other than the default unit in another (the stacked
 #' concentrations would be in two units under one label). Mass concentrations count as units of
 #' their own: they agree only when they are equal. The same unit, of which some inputs only
-#' assume that it is \code{uM} (an input without a unit record, or a drug the record does not
+#' assume that it is the default unit (an input without a unit record, or a drug the record does not
 #' list), is a \code{"difference"}: the merge goes on and the report says that the unit is
 #' assumed. The drugs whose unit is assumed in every input that has them are summarised in one
 #' line (their number and the first few). Unlike the other contradictions, a unit contradiction
@@ -502,10 +502,11 @@ print.merge_compatibility <- function(x, ...) {
 # difference. The drugs whose inputs say the same are listed in one line (at most 10 named); the
 # drugs whose unit is assumed in every input that has them are one line in all, however the
 # inputs overlap (a merge of many old objects would otherwise print a line per combination).
-# Returns a data.table with the columns severity and detail.
+# A contradiction ends with the remedies of a merge; remedy = FALSE leaves them out for a caller
+# that is not a merge and gives its own. Returns a data.table with the columns severity and detail.
 #' @keywords internal
 #' @noRd
-.unit_issues <- function(units) {
+.unit_issues <- function(units, remedy = TRUE) {
   none <- data.table::data.table(severity = character(0), detail = character(0))
   per_drug <- split(units, factor(units$drug, levels = unique(units$drug)))
   groups <- list()
@@ -535,14 +536,18 @@ print.merge_compatibility <- function(x, ...) {
   lines <- lapply(unname(groups), function(g) {
     many <- length(g$drugs) > 1L
     detail <- if (g$severity == "contradiction") {
-      sprintf(
-        "the concentration unit%s of drug%s %s differ%s: %s; %s",
-        s_if(many), s_if(many), .format_drugs(g$drugs), s_if(many, "s", ""), g$inputs,
-        if (g$mass) {
-          paste0("a mass concentration is never converted, so the inputs must share the unit; ",
+      paste0(
+        sprintf(
+          "the concentration unit%s of drug%s %s differ%s: %s",
+          s_if(many), s_if(many), .format_drugs(g$drugs), s_if(many, "s", ""), g$inputs
+        ),
+        if (!remedy) {
+          ""
+        } else if (g$mass) {
+          paste0("; a mass concentration is never converted, so the inputs must share the unit; ",
                  "if a recorded unit is wrong, correct it with set_drug_units()")
         } else {
-          .UNIT_REMEDY
+          paste0("; ", .UNIT_REMEDY)
         }
       )
     } else {
