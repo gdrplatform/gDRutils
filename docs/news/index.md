@@ -1,5 +1,12 @@
 # Changelog
 
+## gDRutils 1.13.38 - 2026-12-20
+
+- fix
+  [`refit_from_provenance()`](https://gdrplatform.github.io/gDRutils/reference/refit_from_provenance.md)
+  to keep the model info of the installed fit function, not of the
+  stored recipe
+
 ## gDRutils 1.13.37 - 2026-12-18
 
 - make the error of
