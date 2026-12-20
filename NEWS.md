@@ -1,4 +1,4 @@
-## gDRutils 1.13.38 - 2026-12-18
+## gDRutils 1.13.40 - 2026-12-20
 * add `native` to `apply_fit()`, `apply_fits()` and `apply_fit_to_se()`: fit_source "gDR" is reserved for the gDR pipeline
 * change merge = "replace" by another fit_source to keep the native gDR rows of the assay and their recipes
 
