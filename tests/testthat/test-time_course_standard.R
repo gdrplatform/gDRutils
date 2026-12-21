@@ -76,7 +76,7 @@
     if ("Metrics" %in% assays) {
       se_avg <- suppressWarnings(apply_fit(
         se_avg, fit_drug_response_metrics, data_type = "time-course-standard",
-        output_assay = "Metrics", fit_source = "gDR"
+        output_assay = "Metrics", fit_source = "gDR", native = TRUE
       ))
     }
     for (a in intersect(c("Averaged", "Metrics"), assays)) {

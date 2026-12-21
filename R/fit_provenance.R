@@ -278,7 +278,8 @@ refit_from_provenance <- function(se, assay, fit_source = NULL, allow_source = F
       input_assay = recipe$input_assay,
       merge = "merge",
       fit_args = stats::setNames(list(fit_args), output_assay),
-      fit_source = fit_source
+      fit_source = fit_source,
+      native = identical(fit_source, "gDR")
     )
   } else {
     apply_fit(
@@ -293,7 +294,8 @@ refit_from_provenance <- function(se, assay, fit_source = NULL, allow_source = F
       summary_assay = recipe$summary_assay,
       merge = "merge",
       fit_args = fit_args,
-      fit_source = fit_source
+      fit_source = fit_source,
+      native = identical(fit_source, "gDR")
     )
   }
 
@@ -585,10 +587,11 @@ record_processing_step <- function(se,
 
 
 # Store a recipe under fits[[assay]][[fit_id]]. merge = "replace" overwrote the
-# whole assay, so the recipes of the other fits in it no longer apply.
+# whole assay, so the recipes of the other fits in it no longer apply; with keep_native, those
+# of the native gDR rows that apply_fit() keeps when another fit_source replaces the assay stay.
 #' @keywords internal
 .record_fit <- function(se, assay, fit_id, fit_source, recipe, replace = FALSE,
-                        summary_assay = NULL) {
+                        summary_assay = NULL, keep_native = FALSE) {
   prov <- S4Vectors::metadata(se)[["provenance"]]
   if (is.null(prov)) {
     prov <- list(schema_version = .provenance_schema_version, fits = list(), steps = list())
@@ -596,7 +599,13 @@ record_processing_step <- function(se,
   # an object from before schema 2 keys its recipes by fit_source; name them as they are read
   prov <- .normalize_provenance(prov)
   prov$schema_version <- .provenance_schema_version
-  if (replace || is.null(prov$fits[[assay]])) prov$fits[[assay]] <- list()
+  if (is.null(prov$fits[[assay]])) {
+    prov$fits[[assay]] <- list()
+  } else if (replace) {
+    kept <- vapply(prov$fits[[assay]], function(r) identical(r$fit_source, "gDR"), logical(1)) &
+      keep_native & !identical(fit_source, "gDR")
+    prov$fits[[assay]] <- if (any(kept)) prov$fits[[assay]][kept] else list()
+  }
   prov$fits[[assay]][[fit_id]] <- c(list(fit_id = fit_id, fit_source = fit_source), recipe)
   if (!is.null(summary_assay)) {
     if (is.null(prov$fits[[summary_assay]])) prov$fits[[summary_assay]] <- list()

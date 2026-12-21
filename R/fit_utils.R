@@ -75,22 +75,27 @@
 #'   With \code{merge = "merge"} (default), existing rows keyed by
 #'   \code{fit_source} are replaced while all other rows are preserved —
 #'   safe for co-existing alongside native gDR metrics.
-#'   With \code{merge = "replace"}, the entire assay is overwritten.
+#'   With \code{merge = "replace"}, the entire assay is overwritten, except the
+#'   rows of \code{fit_source = "gDR"} when another \code{fit_source} is written.
 #' @param summary_fn optional function(\code{data.table}) → named list called
 #'   once per (row x column) cell on all rows returned by \code{fit_fn} for
 #'   that cell.  Requires \code{summary_assay}.
 #' @param summary_assay name of the assay to write summary results into.
 #'   Required when \code{summary_fn} is provided.
 #' @param merge \code{"merge"} (idempotent upsert keyed by \code{fit_source}
-#'   + \code{slicing_cols}) or \code{"replace"} (overwrite the whole assay).
+#'   + \code{slicing_cols}) or \code{"replace"} (overwrite the whole assay,
+#'   keeping the native gDR rows unless \code{fit_source} is \code{"gDR"}).
 #' @param on_error \code{"warn"} (skip failed cells with a warning) or
 #'   \code{"stop"} (propagate the error).
 #' @param fit_source character string recorded in the \code{fit_source} column
 #'   of every output row.  Forms part of the upsert key. Every row also gets a
 #'   \code{fit_id}, which names the recipe in the provenance that produced it
-#'   (see \code{\link{get_fit_recipe}}).
+#'   (see \code{\link{get_fit_recipe}}). \code{"gDR"} is reserved for the fits
+#'   of the gDR pipeline and needs \code{native = TRUE}.
 #' @param fit_args named list of extra arguments passed to \code{fit_fn} after
 #'   the data, e.g. \code{list(pcutoff = 0.1)}.  Recorded in the provenance.
+#' @param native logical; \code{TRUE} only for gDR's own pipeline. Allows
+#'   writing under \code{fit_source = "gDR"}.
 #'
 #' @return updated \code{SummarizedExperiment} with \code{output_assay} (and
 #'   optionally \code{summary_assay}) added or updated, and the recipe of the
@@ -120,7 +125,8 @@ apply_fit <- function(se,
                       merge = "merge",
                       on_error = "warn",
                       fit_source,
-                      fit_args = list()) {
+                      fit_args = list(),
+                      native = FALSE) {
 
   # names as the caller wrote them, for the recipe; read before anything is evaluated
   fit_fn_name <- .call_name(substitute(fit_fn))
@@ -144,6 +150,7 @@ apply_fit <- function(se,
   checkmate::assert_choice(on_error, c("warn", "stop"))
   checkmate::assert_string(fit_source)
   checkmate::assert_list(fit_args, names = "unique")
+  .assert_native_fit_source(fit_source, native)
   if (!is.null(summary_fn)) {
     checkmate::assert_function(summary_fn)
     checkmate::assert_string(summary_assay)
@@ -196,6 +203,7 @@ apply_fit <- function(se,
       fit_rows <- data.table::copy(new_metrics)
       data.table::set(fit_rows, j = "fit_id", value = fit_id)
       upsert_key <- c("fit_source", slicing_cols)
+      fit_rows <- .with_native_rows(se, fit_rows, merge, output_assay, fit_source)
       se <- persist_fit_assay(se, fit_rows, merge, output_assay, "row", "column", upsert_key)
 
       if (!is.null(summary_fn)) {
@@ -205,7 +213,7 @@ apply_fit <- function(se,
       }
 
       se <- .record_fit(se, output_assay, fit_id, fit_source, recipe,
-                        replace = merge == "replace", summary_assay = summary_assay)
+                        replace = merge == "replace", summary_assay = summary_assay, keep_native = TRUE)
       se <- .prune_fit_recipes(se, c(output_assay, summary_assay))
     }
   }
@@ -230,8 +238,11 @@ apply_fit <- function(se,
 #' @param metrics_assay name of the output assay
 #' @param merge \code{"merge"} (idempotent upsert) or \code{"replace"}
 #' @param on_error \code{"warn"} (skip + warning) or \code{"stop"}
-#' @param fit_source string recorded in the \code{fit_source} column
+#' @param fit_source string recorded in the \code{fit_source} column;
+#'   \code{"gDR"} needs \code{native = TRUE}
 #' @param fit_args named list of extra arguments passed to \code{fit_fn}
+#' @param native logical; \code{TRUE} only for gDR's own pipeline (see
+#'   \code{\link{apply_fit}})
 #'
 #' @return updated \code{SummarizedExperiment}
 #'
@@ -252,7 +263,8 @@ apply_fit_to_se <- function(se,
                             merge = "merge",
                             on_error = "warn",
                             fit_source = "custom",
-                            fit_args = list()) {
+                            fit_args = list(),
+                            native = FALSE) {
 
   # Warn for missing standard metric columns before delegating
   # (apply_fit does not impose column expectations on custom assays)
@@ -266,7 +278,8 @@ apply_fit_to_se <- function(se,
     merge = merge,
     on_error = on_error,
     fit_source = fit_source,
-    fit_args = fit_args
+    fit_args = fit_args,
+    native = native
   )
 
   # Warn only for the standard Metrics assay — custom assays (e.g. "musyc_params")
@@ -376,13 +389,16 @@ apply_fit_to_se <- function(se,
 #'   column; \code{NULL} uses profile default.  The other slicing columns
 #'   iterate over the values present in the data.
 #' @param input_assay string; \code{NULL} uses profile default.
-#' @param merge \code{"merge"} or \code{"replace"}.
+#' @param merge \code{"merge"} or \code{"replace"}, as in \code{\link{apply_fit}}.
 #' @param on_error \code{"warn"} or \code{"stop"}.
 #' @param fit_source character string stamped as \code{fit_source} in every
 #'   output row, with a \code{fit_id} naming the recipe that produced it.
+#'   \code{"gDR"} needs \code{native = TRUE}.
 #' @param fit_args named list of argument lists, keyed by names of
 #'   \code{fit_fns}, e.g. \code{list(custom_bliss = list(q = 0.9))}.  Each list
 #'   is passed to its function after the data and recorded in the provenance.
+#' @param native logical; \code{TRUE} only for gDR's own pipeline (see
+#'   \code{\link{apply_fit}}).
 #'
 #' @return updated \code{SummarizedExperiment} with one new (or updated) assay
 #'   per entry in \code{fit_fns}, and the recipe of each fit in
@@ -412,7 +428,8 @@ apply_fits <- function(se,
                        merge = "merge",
                        on_error = "warn",
                        fit_source,
-                       fit_args = list()) {
+                       fit_args = list(),
+                       native = FALSE) {
 
   # names as the caller wrote them, for the recipes
   fn_names <- .list_call_names(substitute(fit_fns))
@@ -435,6 +452,7 @@ apply_fits <- function(se,
   checkmate::assert_string(fit_source)
   checkmate::assert_list(fit_args, types = "list", names = "unique")
   checkmate::assert_subset(names(fit_args), names(fit_fns))
+  .assert_native_fit_source(fit_source, native)
 
   if (!input_assay %in% SummarizedExperiment::assayNames(se)) {
     stop(sprintf("%s assay is required", input_assay))
@@ -553,8 +571,10 @@ apply_fits <- function(se,
     )
     fit_id <- .recipe_id(recipe, fit_source)
     data.table::set(merged_dt, j = "fit_id", value = fit_id)
+    merged_dt <- .with_native_rows(se, merged_dt, merge, assay_nm, fit_source)
     se <- persist_fit_assay(se, merged_dt, merge, assay_nm, "row", "column", upsert_key)
-    se <- .record_fit(se, assay_nm, fit_id, fit_source, recipe, replace = merge == "replace")
+    se <- .record_fit(se, assay_nm, fit_id, fit_source, recipe, replace = merge == "replace",
+                      keep_native = TRUE)
     se <- .prune_fit_recipes(se, assay_nm)
   }
 
@@ -1219,9 +1239,44 @@ fit_drug_response_metrics_4p <- set_fit_fn_info(
   summary_rows <- Filter(Negate(is.null), summary_rows)
   if (length(summary_rows) > 0L) {
     summary_dt <- data.table::rbindlist(summary_rows, fill = TRUE)
+    summary_dt <- .with_native_rows(se, summary_dt, merge, summary_assay, fit_source)
     se <- persist_fit_assay(se, summary_dt, merge, summary_assay, "row", "column", "fit_source")
   }
   se
+}
+
+
+# "gDR" marks the results of the gDR pipeline, which the readers of Metrics take as the native
+# fit, so another function may not write under it.
+#' @keywords internal
+.assert_native_fit_source <- function(fit_source, native) {
+  checkmate::assert_flag(native)
+  if (identical(fit_source, "gDR") && !native) {
+    stop(paste('fit_source "gDR" is reserved for the fits of the gDR pipeline;',
+               "use another fit_source for a custom fit"), call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+
+# A replace by another fit_source keeps the native gDR rows of the assay: only a native fit
+# replaces them.
+#' @keywords internal
+.with_native_rows <- function(se, new_dt, merge, assay_name, fit_source) {
+  if (merge != "replace" || identical(fit_source, "gDR") ||
+      !assay_name %in% SummarizedExperiment::assayNames(se)) {
+    return(new_dt)
+  }
+  old <- .assay_dt(se, assay_name)
+  if (!"fit_source" %in% names(old)) {
+    return(new_dt)
+  }
+  native <- old[as.character(old[["fit_source"]]) %in% "gDR"]
+  if (NROW(native) == 0L) {
+    return(new_dt)
+  }
+  data.table::set(native, j = "fit_source", value = as.character(native[["fit_source"]]))
+  data.table::rbindlist(list(native, new_dt), fill = TRUE)
 }
 
 
