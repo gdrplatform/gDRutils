@@ -1,5 +1,5 @@
-## gDRutils 1.13.40 - 2026-12-21
-* warn when `apply_fit()` or `apply_fits()` meets a normalization type that the fit profile does not declare
+## gDRutils 1.13.41 - 2026-12-21
+* add a warning when `apply_fit()` or `apply_fits()` meets a normalization type that the fit profile does not declare
 * take the default normalization types of `apply_fit_to_se()` and `convert_combo_data_to_dt()` from the registry
 
 ## gDRutils 1.13.39 - 2026-12-20
