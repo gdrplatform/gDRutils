@@ -128,6 +128,7 @@ apply_fit <- function(se,
 
   checkmate::assert_string(data_type)
   profile <- get_fit_profile(data_type)  # errors with list of valid profiles if unknown
+  declared_by_profile <- is.null(slicing_cols) && is.null(slicing_values)
 
   if (is.null(slicing_cols)) slicing_cols <- profile$slicing_cols
   if (is.null(slicing_values)) slicing_values <- profile$slicing_values
@@ -153,6 +154,12 @@ apply_fit <- function(se,
     stop(sprintf("%s assay is required", input_assay))
   }
   input_hash <- .assay_hash(se, input_assay)
+  if (declared_by_profile) {
+    .check_undeclared_slicing_values(
+      SummarizedExperiment::assay(se, input_assay), slicing_cols[1L], slicing_values,
+      data_type, input_assay, on_error
+    )
+  }
 
   tmp_assay <- "__custom_fit_tmp__"
   wrapper_fn <- .make_fit_wrapper(
@@ -225,7 +232,8 @@ apply_fit <- function(se,
 #' @param se \code{\link[SummarizedExperiment]{SummarizedExperiment}} with
 #'   an Averaged assay
 #' @param fit_fn function taking a \code{data.table} and returning a named list
-#' @param normalization_types character vector of types to iterate
+#' @param normalization_types character vector of types to iterate; \code{NULL} (default)
+#'   iterates over the slicing values of the \code{"single-agent"} fit profile
 #' @param averaged_assay name of the input assay
 #' @param metrics_assay name of the output assay
 #' @param merge \code{"merge"} (idempotent upsert) or \code{"replace"}
@@ -246,7 +254,7 @@ apply_fit <- function(se,
 #'
 apply_fit_to_se <- function(se,
                             fit_fn,
-                            normalization_types = c("GR", "RV"),
+                            normalization_types = NULL,
                             averaged_assay = "Averaged",
                             metrics_assay = "Metrics",
                             merge = "merge",
@@ -419,6 +427,7 @@ apply_fits <- function(se,
 
   checkmate::assert_string(data_type)
   profile <- get_fit_profile(data_type)
+  declared_by_profile <- is.null(slicing_cols) && is.null(slicing_values)
 
   if (is.null(slicing_cols)) slicing_cols <- profile$slicing_cols
   if (is.null(slicing_values)) slicing_values <- profile$slicing_values
@@ -457,6 +466,10 @@ apply_fits <- function(se,
   # coerce to character so downstream comparisons and labels are always strings.
   .slicing_cols_as_character(dt_all, slicing_cols)
   slice_col <- slicing_cols[1L]
+  if (declared_by_profile) {
+    .check_undeclared_slicing_values(dt_all, slice_col, slicing_values,
+                                     data_type, input_assay, on_error)
+  }
   cell_list <- split(dt_all, by = c("row", "column"), sorted = FALSE)
 
   # Accumulate per-assay results: list(assay_name -> list of row data.tables)
@@ -1150,6 +1163,51 @@ fit_drug_response_metrics_4p <- set_fit_fn_info(
     }
   }
   slices
+}
+
+
+#' Report values of the first slicing column that the fit profile does not declare
+#'
+#' The fit iterates over the declared values only, so rows with any other value are not
+#' fitted. Called when both the slicing columns and the values come from the profile; a
+#' caller that passes \code{slicing_values} picks a subset on purpose and is not warned.
+#'
+#' @param x the input assay (a \code{BumpyMatrix}) or its rows as a \code{data.table}
+#' @param slice_col name of the first slicing column
+#' @param declared values declared by the profile; \code{NULL} declares every value
+#' @param data_type name of the fit profile, for the message
+#' @param input_assay name of the input assay, for the message
+#' @param on_error \code{"warn"} or \code{"stop"}
+#'
+#' @return \code{NULL}, invisibly
+#'
+#' @keywords internal
+.check_undeclared_slicing_values <- function(x, slice_col, declared, data_type,
+                                             input_assay, on_error) {
+  if (is.null(declared)) {
+    return(invisible(NULL))
+  }
+  if (!data.table::is.data.table(x)) {
+    x <- unlist(BumpyMatrix::undim(x))
+  }
+  if (!slice_col %in% names(x)) {
+    return(invisible(NULL))
+  }
+  present <- unique(as.character(x[[slice_col]]))
+  undeclared <- setdiff(present[!is.na(present)], declared)
+  if (length(undeclared) == 0L) {
+    return(invisible(NULL))
+  }
+  msg <- sprintf(
+    paste("rows of the %s assay with %s %s are not fitted: the fit profile '%s' declares",
+          "only %s. Declare the value in the profile (register_fit_profile()) or pass",
+          "slicing_values."),
+    input_assay, slice_col, toString(sQuote(undeclared, q = FALSE)), data_type,
+    toString(declared)
+  )
+  if (on_error == "stop") stop(msg, call. = FALSE)
+  warning(msg, call. = FALSE)
+  invisible(NULL)
 }
 
 

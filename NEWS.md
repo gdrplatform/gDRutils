@@ -1,3 +1,7 @@
+## gDRutils 1.13.40 - 2026-12-21
+* warn when `apply_fit()` or `apply_fits()` meets a normalization type that the fit profile does not declare
+* take the default normalization types of `apply_fit_to_se()` and `convert_combo_data_to_dt()` from the registry
+
 ## gDRutils 1.13.39 - 2026-12-20
 * fix `standardize_se()` and `rename_DFrame()` to copy a column shared by two identifiers instead of dropping one
 
@@ -976,4 +980,5 @@
 
 ## gDRutils 0.0.0.4 - 2020-06-10
 * including the masked field to be able to remove the masked data from averages
+
 
