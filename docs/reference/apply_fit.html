@@ -13,7 +13,7 @@ the results into a named output assay."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.39</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.40</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,7 +62,8 @@ the results into a named output assay.</p>
 <span>  merge <span class="op">=</span> <span class="st">"merge"</span>,</span>
 <span>  on_error <span class="op">=</span> <span class="st">"warn"</span>,</span>
 <span>  <span class="va">fit_source</span>,</span>
-<span>  fit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  fit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  native <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -110,7 +111,8 @@ Any assay name is accepted, including the native <code>"Metrics"</code> assay.
 With <code>merge = "merge"</code> (default), existing rows keyed by
 <code>fit_source</code> are replaced while all other rows are preserved —
 safe for co-existing alongside native gDR metrics.
-With <code>merge = "replace"</code>, the entire assay is overwritten.</p></dd>
+With <code>merge = "replace"</code>, the entire assay is overwritten, except the
+rows of <code>fit_source = "gDR"</code> when another <code>fit_source</code> is written.</p></dd>
 
 
 <dt id="arg-summary-fn">summary_fn<a class="anchor" aria-label="anchor" href="#arg-summary-fn"></a></dt>
@@ -125,7 +127,8 @@ Required when <code>summary_fn</code> is provided.</p></dd>
 
 
 <dt id="arg-merge">merge<a class="anchor" aria-label="anchor" href="#arg-merge"></a></dt>
-<dd><p><code>"merge"</code> (idempotent upsert keyed by <code>fit_source</code></p><ul><li><p><code>slicing_cols</code>) or <code>"replace"</code> (overwrite the whole assay).</p></li>
+<dd><p><code>"merge"</code> (idempotent upsert keyed by <code>fit_source</code></p><ul><li><p><code>slicing_cols</code>) or <code>"replace"</code> (overwrite the whole assay,
+keeping the native gDR rows unless <code>fit_source</code> is <code>"gDR"</code>).</p></li>
 </ul></dd>
 
 
@@ -138,12 +141,18 @@ Required when <code>summary_fn</code> is provided.</p></dd>
 <dd><p>character string recorded in the <code>fit_source</code> column
 of every output row.  Forms part of the upsert key. Every row also gets a
 <code>fit_id</code>, which names the recipe in the provenance that produced it
-(see <code><a href="fit_provenance.html">get_fit_recipe</a></code>).</p></dd>
+(see <code><a href="fit_provenance.html">get_fit_recipe</a></code>). <code>"gDR"</code> is reserved for the fits
+of the gDR pipeline and needs <code>native = TRUE</code>.</p></dd>
 
 
 <dt id="arg-fit-args">fit_args<a class="anchor" aria-label="anchor" href="#arg-fit-args"></a></dt>
 <dd><p>named list of extra arguments passed to <code>fit_fn</code> after
 the data, e.g. <code>list(pcutoff = 0.1)</code>.  Recorded in the provenance.</p></dd>
+
+
+<dt id="arg-native">native<a class="anchor" aria-label="anchor" href="#arg-native"></a></dt>
+<dd><p>logical; <code>TRUE</code> only for gDR's own pipeline. Allows
+writing under <code>fit_source = "gDR"</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

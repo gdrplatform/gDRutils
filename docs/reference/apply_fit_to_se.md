@@ -15,7 +15,8 @@ apply_fit_to_se(
   merge = "merge",
   on_error = "warn",
   fit_source = "custom",
-  fit_args = list()
+  fit_args = list(),
+  native = FALSE
 )
 ```
 
@@ -52,11 +53,17 @@ apply_fit_to_se(
 
 - fit_source:
 
-  string recorded in the `fit_source` column
+  string recorded in the `fit_source` column; `"gDR"` needs
+  `native = TRUE`
 
 - fit_args:
 
   named list of extra arguments passed to `fit_fn`
+
+- native:
+
+  logical; `TRUE` only for gDR's own pipeline (see
+  [`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md))
 
 ## Value
 

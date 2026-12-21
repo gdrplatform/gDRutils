@@ -21,7 +21,8 @@ apply_fit(
   merge = "merge",
   on_error = "warn",
   fit_source,
-  fit_args = list()
+  fit_args = list(),
+  native = FALSE
 )
 ```
 
@@ -66,7 +67,8 @@ apply_fit(
   `merge = "merge"` (default), existing rows keyed by `fit_source` are
   replaced while all other rows are preserved — safe for co-existing
   alongside native gDR metrics. With `merge = "replace"`, the entire
-  assay is overwritten.
+  assay is overwritten, except the rows of `fit_source = "gDR"` when
+  another `fit_source` is written.
 
 - summary_fn:
 
@@ -83,7 +85,8 @@ apply_fit(
 
   `"merge"` (idempotent upsert keyed by `fit_source`
 
-  - `slicing_cols`) or `"replace"` (overwrite the whole assay).
+  - `slicing_cols`) or `"replace"` (overwrite the whole assay, keeping
+    the native gDR rows unless `fit_source` is `"gDR"`).
 
 - on_error:
 
@@ -96,11 +99,18 @@ apply_fit(
   row. Forms part of the upsert key. Every row also gets a `fit_id`,
   which names the recipe in the provenance that produced it (see
   [`get_fit_recipe`](https://gdrplatform.github.io/gDRutils/reference/fit_provenance.md)).
+  `"gDR"` is reserved for the fits of the gDR pipeline and needs
+  `native = TRUE`.
 
 - fit_args:
 
   named list of extra arguments passed to `fit_fn` after the data, e.g.
   `list(pcutoff = 0.1)`. Recorded in the provenance.
+
+- native:
+
+  logical; `TRUE` only for gDR's own pipeline. Allows writing under
+  `fit_source = "gDR"`.
 
 ## Value
 

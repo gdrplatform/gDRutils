@@ -16,7 +16,8 @@ apply_fits(
   merge = "merge",
   on_error = "warn",
   fit_source,
-  fit_args = list()
+  fit_args = list(),
+  native = FALSE
 )
 ```
 
@@ -55,7 +56,8 @@ apply_fits(
 
 - merge:
 
-  `"merge"` or `"replace"`.
+  `"merge"` or `"replace"`, as in
+  [`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md).
 
 - on_error:
 
@@ -64,13 +66,19 @@ apply_fits(
 - fit_source:
 
   character string stamped as `fit_source` in every output row, with a
-  `fit_id` naming the recipe that produced it.
+  `fit_id` naming the recipe that produced it. `"gDR"` needs
+  `native = TRUE`.
 
 - fit_args:
 
   named list of argument lists, keyed by names of `fit_fns`, e.g.
   `list(custom_bliss = list(q = 0.9))`. Each list is passed to its
   function after the data and recorded in the provenance.
+
+- native:
+
+  logical; `TRUE` only for gDR's own pipeline (see
+  [`apply_fit`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)).
 
 ## Value
 
