@@ -1,3 +1,6 @@
+## gDRutils 1.13.39 - 2026-12-20
+* fix `standardize_se()` and `rename_DFrame()` to copy a column shared by two identifiers instead of dropping one
+
 ## gDRutils 1.13.38 - 2026-12-20
 * fix `refit_from_provenance()` to keep the model info of the installed fit function, not of the stored recipe
 

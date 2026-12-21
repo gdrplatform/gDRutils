@@ -15,6 +15,46 @@ test_that("rename_DFrame works as expected", {
   expect_equal(names(dframe_renamed), unname(mapping_vector))
 })
 
+test_that("rename_DFrame copies a column shared by several names", {
+  dframe <- S4Vectors::DataFrame(Clid = c("a", "b"), Tissue = "x")
+  renamed <- rename_DFrame(dframe, c(Clid = "clid", Clid = "CellLineName"))
+  expect_identical(names(renamed), c("clid", "Tissue", "CellLineName"))
+  expect_identical(renamed$CellLineName, dframe$Clid)
+
+  # kept when one of the names is its own, and an existing column is not overwritten
+  kept <- rename_DFrame(dframe, c(Clid = "Clid", Clid = "clid", Clid = "Tissue"))
+  expect_identical(names(kept), c("Clid", "Tissue", "clid"))
+  expect_identical(kept$Tissue, dframe$Tissue)
+
+  # several columns behind one name: the first is renamed, the others keep their names
+  dframe <- S4Vectors::DataFrame(clid = "a", CellLineName = "A")
+  expect_identical(names(rename_DFrame(dframe, c(clid = "Clid", CellLineName = "Clid"))),
+                   c("Clid", "CellLineName"))
+})
+
+test_that("standardize_se keeps both identifiers of a shared column", {
+  se_original <- get_synthetic_data("finalMAE_small")[[1]]
+  idfs <- get_SE_identifiers(se_original)
+  idfs$cellline <- "Clid"
+  idfs$cellline_name <- "Clid"
+
+  se <- se_original
+  cd <- colData(se)
+  cd$CellLineName <- NULL
+  cd <- rename_DFrame(cd, c(clid = "Clid"))
+  colData(se) <- cd
+  se <- purrr::quietly(set_SE_identifiers)(se, idfs)$result
+  cd_std <- colData(purrr::quietly(standardize_se)(se)$result)
+  expect_true(all(c("clid", "CellLineName") %in% names(cd_std)))
+  expect_identical(cd_std$CellLineName, colData(se_original)$clid)
+
+  se <- purrr::quietly(set_SE_identifiers)(se_original, idfs)$result
+  cd_custom <- colData(standardize_se(se, use_default = FALSE))
+  expect_identical(anyDuplicated(names(cd_custom)), 0L)
+  expect_identical(cd_custom$Clid, colData(se_original)$clid)
+  expect_identical(cd_custom$CellLineName, colData(se_original)$CellLineName)
+})
+
 test_that("standardize_se works as expected", {
   se_original <- get_synthetic_data("finalMAE_combo_matrix_small")[[1]]
   se <- se_original
