@@ -1,5 +1,13 @@
 # Changelog
 
+## gDRutils 1.13.39 - 2026-12-20
+
+- fix
+  [`standardize_se()`](https://gdrplatform.github.io/gDRutils/reference/standardize_se.md)
+  and
+  [`rename_DFrame()`](https://gdrplatform.github.io/gDRutils/reference/rename_DFrame.md)
+  to copy a column shared by two identifiers instead of dropping one
+
 ## gDRutils 1.13.38 - 2026-12-20
 
 - fix
