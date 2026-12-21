@@ -17,7 +17,12 @@ corresponding values the destination names.}
 a renamed DFrame object
 }
 \description{
-Rename DFrame
+A column mapped to several destination names (e.g. one column holding both
+the cell line id and its name) is renamed to the first of them and copied to
+the others, or kept and copied when one of them is its own name; a column
+the DFrame already has is not overwritten by a copy. When several columns map
+to one destination name, the first one is renamed and the others keep their
+names.
 }
 \examples{
 mae <- get_synthetic_data("finalMAE_small.qs2")
