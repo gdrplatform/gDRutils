@@ -13,7 +13,8 @@ apply_fit_to_se(
   merge = "merge",
   on_error = "warn",
   fit_source = "custom",
-  fit_args = list()
+  fit_args = list(),
+  native = FALSE
 )
 }
 \arguments{
@@ -33,9 +34,13 @@ iterates over the slicing values of the \code{"single-agent"} fit profile}
 
 \item{on_error}{\code{"warn"} (skip + warning) or \code{"stop"}}
 
-\item{fit_source}{string recorded in the \code{fit_source} column}
+\item{fit_source}{string recorded in the \code{fit_source} column;
+\code{"gDR"} needs \code{native = TRUE}}
 
 \item{fit_args}{named list of extra arguments passed to \code{fit_fn}}
+
+\item{native}{logical; \code{TRUE} only for gDR's own pipeline (see
+\code{\link{apply_fit}})}
 }
 \value{
 updated \code{SummarizedExperiment}

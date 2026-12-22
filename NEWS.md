@@ -1,6 +1,10 @@
-## gDRutils 1.13.41 - 2026-12-21
+## gDRutils 1.13.41 - 2026-12-22
 * add a warning when `apply_fit()` or `apply_fits()` meets a normalization type that the fit profile does not declare
 * take the default normalization types of `apply_fit_to_se()` and `convert_combo_data_to_dt()` from the registry
+
+## gDRutils 1.13.40 - 2026-12-21
+* add `native` to `apply_fit()`, `apply_fits()` and `apply_fit_to_se()`: fit_source "gDR" is reserved for the gDR pipeline
+* change merge = "replace" by another fit_source to keep the native gDR rows of the assay and their recipes
 
 ## gDRutils 1.13.39 - 2026-12-20
 * fix `standardize_se()` and `rename_DFrame()` to copy a column shared by two identifiers instead of dropping one
