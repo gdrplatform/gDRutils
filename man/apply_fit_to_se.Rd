@@ -7,7 +7,7 @@
 apply_fit_to_se(
   se,
   fit_fn,
-  normalization_types = c("GR", "RV"),
+  normalization_types = NULL,
   averaged_assay = "Averaged",
   metrics_assay = "Metrics",
   merge = "merge",
@@ -23,7 +23,8 @@ an Averaged assay}
 
 \item{fit_fn}{function taking a \code{data.table} and returning a named list}
 
-\item{normalization_types}{character vector of types to iterate}
+\item{normalization_types}{character vector of types to iterate; \code{NULL} (default)
+iterates over the slicing values of the \code{"single-agent"} fit profile}
 
 \item{averaged_assay}{name of the input assay}
 
