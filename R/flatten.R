@@ -14,6 +14,10 @@
 #' @details flattened columns will be named with original column names prefixed by \code{wide_cols} columns,
 #' concatenated together and separated by \code{sep}.
 #'
+#' A table with a \code{fit_source} column is flattened from its gDR fits (\code{fit_source = "gDR"});
+#' the columns that only the fits of other sources fill, other than \code{groups} and \code{wide_cols},
+#' are left out.
+#'
 #' A common use case for this function is
 #' when a flattened version of the \code{"Metrics"} assay is desired.
 #'
@@ -42,7 +46,13 @@ flatten <- function(tbl, groups, wide_cols, sep = "_") {
   checkmate::assert_class(tbl, "data.table")
 
   if ("fit_source" %in% names(tbl)) {
-    tbl <- tbl[fit_source == "gDR", ]
+    native <- tbl$fit_source %in% "gDR"
+    # columns that only the fits of other sources fill (e.g. the PRISM curve and pool identifiers)
+    # would be empty in the table of the gDR fits
+    other_only <- names(tbl)[vapply(tbl, function(x) all(is.na(x[native])) && any(!is.na(x[!native])),
+                                    logical(1))]
+    other_only <- setdiff(other_only, c(groups, wide_cols))
+    tbl <- tbl[native, setdiff(names(tbl), other_only), with = FALSE]
     groups <- setdiff(groups, "fit_source")
   }
 
