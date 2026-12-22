@@ -1,3 +1,6 @@
+## gDRutils 1.13.42 - 2026-12-22
+* change `flatten()` to leave out the columns that only the fits of other sources fill, e.g. those of PRISM
+
 ## gDRutils 1.13.41 - 2026-12-22
 * add a warning when `apply_fit()` or `apply_fits()` meets a normalization type that the fit profile does not declare
 * take the default normalization types of `apply_fit_to_se()` and `convert_combo_data_to_dt()` from the registry
