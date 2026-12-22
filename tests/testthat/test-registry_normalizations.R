@@ -48,7 +48,7 @@ test_that("a normalization declared by a registered type is fitted by apply_fit(
 
     se <- apply_fit(.toy_percent_se(), fit_drug_response_metrics,
                     data_type = "toy-percent", output_assay = "Metrics",
-                    fit_source = "gDR")
+                    fit_source = "toy")
     metrics <- convert_se_assay_to_dt(se, "Metrics")
 
     expect_identical(unique(metrics$normalization_type), "TP")
