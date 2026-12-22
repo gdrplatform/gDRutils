@@ -1,5 +1,18 @@
 # Changelog
 
+## gDRutils 1.13.41 - 2026-12-22
+
+- add a warning when
+  [`apply_fit()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit.md)
+  or
+  [`apply_fits()`](https://gdrplatform.github.io/gDRutils/reference/apply_fits.md)
+  meets a normalization type that the fit profile does not declare
+- take the default normalization types of
+  [`apply_fit_to_se()`](https://gdrplatform.github.io/gDRutils/reference/apply_fit_to_se.md)
+  and
+  [`convert_combo_data_to_dt()`](https://gdrplatform.github.io/gDRutils/reference/convert_combo_data_to_dt.md)
+  from the registry
+
 ## gDRutils 1.13.40 - 2026-12-21
 
 - add `native` to

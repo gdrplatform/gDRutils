@@ -9,7 +9,7 @@ data.tables
 convert_combo_data_to_dt(
   se,
   c_assays = get_combo_assay_names(),
-  normalization_type = c("RV", "GR"),
+  normalization_type = get_experiment_normalizations("combination"),
   prettify = TRUE
 )
 ```

@@ -41,6 +41,7 @@
 <url><loc>https://gdrplatform.github.io/gDRutils/reference/df_to_bm_assay.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRutils/reference/dot-apply_summary_fn.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRutils/reference/dot-cell_slices.html</loc></url>
+<url><loc>https://gdrplatform.github.io/gDRutils/reference/dot-check_undeclared_slicing_values.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRutils/reference/dot-convert_mae_summary_to_json.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRutils/reference/dot-convert_norm_specific_metrics.html</loc></url>
 <url><loc>https://gdrplatform.github.io/gDRutils/reference/dot-hill_model.html</loc></url>

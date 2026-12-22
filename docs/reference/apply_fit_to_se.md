@@ -9,7 +9,7 @@ normalization_type) triplet and persist results into the Metrics assay.
 apply_fit_to_se(
   se,
   fit_fn,
-  normalization_types = c("GR", "RV"),
+  normalization_types = NULL,
   averaged_assay = "Averaged",
   metrics_assay = "Metrics",
   merge = "merge",
@@ -33,7 +33,8 @@ apply_fit_to_se(
 
 - normalization_types:
 
-  character vector of types to iterate
+  character vector of types to iterate; `NULL` (default) iterates over
+  the slicing values of the `"single-agent"` fit profile
 
 - averaged_assay:
 
