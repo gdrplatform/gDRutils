@@ -1,5 +1,12 @@
 # Changelog
 
+## gDRutils 1.13.42 - 2026-12-22
+
+- change
+  [`flatten()`](https://gdrplatform.github.io/gDRutils/reference/flatten.md)
+  to leave out the columns that only the fits of other sources fill,
+  e.g. those of PRISM
+
 ## gDRutils 1.13.41 - 2026-12-22
 
 - add a warning when

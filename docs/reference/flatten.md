@@ -37,6 +37,10 @@ table of flattened data as defined by `wide_cols`.
 flattened columns will be named with original column names prefixed by
 `wide_cols` columns, concatenated together and separated by `sep`.
 
+A table with a `fit_source` column is flattened from its gDR fits
+(`fit_source = "gDR"`); the columns that only the fits of other sources
+fill, other than `groups` and `wide_cols`, are left out.
+
 A common use case for this function is when a flattened version of the
 `"Metrics"` assay is desired.
 

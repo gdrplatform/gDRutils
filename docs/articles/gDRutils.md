@@ -573,14 +573,14 @@ sessionInfo()
 #>  [5] Seqinfo_1.5.0               IRanges_2.49.0             
 #>  [7] S4Vectors_0.53.1            BiocGenerics_0.61.1        
 #>  [9] generics_0.1.4              MatrixGenerics_1.27.0      
-#> [11] matrixStats_1.6.0           gDRutils_1.13.41           
+#> [11] matrixStats_1.6.0           gDRutils_1.13.42           
 #> [13] BiocStyle_2.43.1           
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0          SparseArray_1.15.0  stringi_1.8.9      
 #>  [4] lattice_0.23-1      magrittr_2.0.5      digest_0.6.39      
 #>  [7] evaluate_1.0.5      grid_4.6.2          bookdown_0.48      
-#> [10] fastmap_1.2.0       qs2_0.5.0           jsonlite_2.0.0     
+#> [10] fastmap_1.2.0       qs2_0.5.0           jsonlite_2.1.0     
 #> [13] Matrix_1.7-6        charport_0.3.0      backports_1.5.1    
 #> [16] BiocManager_1.30.28 textshaping_1.1.0   jquerylib_0.1.4    
 #> [19] abind_1.4-8         cli_3.6.6           rlang_1.3.0        
@@ -593,5 +593,5 @@ sessionInfo()
 #> [40] RcppParallel_6.2.2  bslib_0.12.0        glue_1.8.1         
 #> [43] data.table_1.18.6.1 Rcpp_1.1.2          systemfonts_1.3.6  
 #> [46] xfun_0.64           knitr_1.52          htmltools_0.5.9    
-#> [49] rmarkdown_2.32      compiler_4.6.2
+#> [49] rmarkdown_2.33      compiler_4.6.2
 ```

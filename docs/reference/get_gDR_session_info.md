@@ -25,7 +25,7 @@ data.table with gDR packages and their versions
 get_gDR_session_info()
 #>        Package Version
 #>         <char>  <char>
-#> 1:    gDRutils 1.13.41
+#> 1:    gDRutils 1.13.42
 #> 2:    gDRstyle  1.13.3
 #> 3: gDRtestData  1.13.5
 ```

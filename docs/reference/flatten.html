@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.41</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.42</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,6 +72,9 @@ Defaults to <code>"_"</code>.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>flattened columns will be named with original column names prefixed by <code>wide_cols</code> columns,
 concatenated together and separated by <code>sep</code>.</p>
+<p>A table with a <code>fit_source</code> column is flattened from its gDR fits (<code>fit_source = "gDR"</code>);
+the columns that only the fits of other sources fill, other than <code>groups</code> and <code>wide_cols</code>,
+are left out.</p>
 <p>A common use case for this function is
 when a flattened version of the <code>"Metrics"</code> assay is desired.</p>
     </div>
