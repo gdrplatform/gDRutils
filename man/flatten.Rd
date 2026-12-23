@@ -26,6 +26,10 @@ Flatten a stacked table into a wide format.
 flattened columns will be named with original column names prefixed by \code{wide_cols} columns,
 concatenated together and separated by \code{sep}.
 
+A table with a \code{fit_source} column is flattened from its gDR fits (\code{fit_source = "gDR"});
+the columns that only the fits of other sources fill, other than \code{groups} and \code{wide_cols},
+are left out.
+
 A common use case for this function is
 when a flattened version of the \code{"Metrics"} assay is desired.
 }

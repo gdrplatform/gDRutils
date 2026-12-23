@@ -43,3 +43,20 @@ test_that("flatten works as expected", {
                     "constant", "GRvalue", "RelativeViability"
                   ))
 })
+
+test_that("flatten leaves out the columns that only the fits of other sources fill", {
+  tbl <- data.table::data.table(
+    id = rep(c("A", "B"), each = 3),
+    normalization_type = rep(c("RV", "GR", "RV"), 2),
+    fit_source = rep(c("gDR", "gDR", "PRISM"), 2),
+    x_mean = c(NA, NA, 0.5, NA, NA, 0.6),
+    xc50 = c(1, 2, NA, 3, 4, NA),
+    prism_auc = c(NA, NA, 0.7, NA, NA, 0.8),
+    pool_id = c(NA, NA, "P1", NA, NA, "P2"),
+    note = NA_character_
+  )
+
+  out <- flatten(tbl, groups = c("normalization_type", "fit_source"), wide_cols = c("x_mean", "xc50"))
+  expect_setequal(colnames(out), c("id", "fit_source", "note", "RV_x_mean", "RV_xc50", "GR_x_mean", "GR_xc50"))
+  expect_identical(out[order(id)]$RV_xc50, c(1, 3))
+})
