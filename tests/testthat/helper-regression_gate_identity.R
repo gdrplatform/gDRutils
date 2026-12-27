@@ -24,11 +24,16 @@ gate_identity_platform <- function() {
        blas = basename(extSoftVersion()[["BLAS"]]), lapack = basename(La_library()))
 }
 
-# An assay in the layout of gate_assay_dt(), as the check stores it.
+# An assay in the layout of gate_assay_dt(), as the check stores it, without record_id: that id names one run
+# (two runs of one commit differ in it), not a result. fit_id stays: it is compared like every column.
 gate_identity_table <- function(se, assay) {
   dt <- gate_assay_dt(se, assay)
-  if (!is.null(dt)) {
-    data.table::setattr(dt, "keys", NULL)
+  if (is.null(dt)) {
+    return(NULL)
+  }
+  data.table::setattr(dt, "keys", NULL)
+  if ("record_id" %in% names(dt)) {
+    data.table::set(dt, j = "record_id", value = NULL)
   }
   dt
 }
