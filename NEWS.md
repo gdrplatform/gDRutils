@@ -1,3 +1,7 @@
+## gDRutils 1.13.45 - 2026-12-28
+* change the help example of `register_experiment_type()` to the enzyme-inhibition record of the gDRcore vignette
+* change the help pages of the record fields to say which packages read the normalizations and the metrics
+
 ## gDRutils 1.13.42 - 2026-12-22
 * change `flatten()` to leave out the columns that only the fits of other sources fill, e.g. those of PRISM
 
