@@ -1145,8 +1145,9 @@ cap_assay_infinities <- function(conc_assay_dt,
       orig_col_order <- colnames(mt)
 
       # calculate min and max conc for each combination
-      min_max_conc <-
-        conc_assay_dt[get(conc) > 0, .(min = min(get(conc)), max = max(get(conc))), by = group_cols]
+      keep <- conc_assay_dt[[conc]] > 0
+      min_max_conc <- conc_assay_dt[keep, list(min = min(.SD[[1L]]), max = max(.SD[[1L]])),
+                                    by = group_cols, .SDcols = conc]
 
       mt <- merge(mt, min_max_conc, by = group_cols)
       mt[get(col) == -Inf, col] <- mt[get(col) == -Inf, "min"] / capping_fold
@@ -1165,12 +1166,12 @@ cap_assay_infinities <- function(conc_assay_dt,
 
       if (any(assay_dt$dilution_drug %in% c("drug_1", "drug_2"))) {
         # calculate min and max conc & conc_2 for each combination
-        min_max_conc <-
-          conc_assay_dt[get(conc) > 0, .(min_conc = min(get(conc)), max_conc = max(get(conc))),
-                        by = group_cols]
-        min_max_conc_2 <-
-          conc_assay_dt[get(conc_2) > 0, .(min_conc_2 = min(get(conc_2)), max_conc_2 = max(get(conc_2))),
-                        by = group_cols]
+        keep <- conc_assay_dt[[conc]] > 0
+        min_max_conc <- conc_assay_dt[keep, list(min_conc = min(.SD[[1L]]), max_conc = max(.SD[[1L]])),
+                                      by = group_cols, .SDcols = conc]
+        keep <- conc_assay_dt[[conc_2]] > 0
+        min_max_conc_2 <- conc_assay_dt[keep, list(min_conc_2 = min(.SD[[1L]]), max_conc_2 = max(.SD[[1L]])),
+                                        by = group_cols, .SDcols = conc_2]
 
         # all = TRUE to avoid skipping values with min_con == 2 and/or min_con_2 == 0
         min_max_conc <- merge(min_max_conc, min_max_conc_2, by = group_cols, all = TRUE)
@@ -1245,7 +1246,8 @@ cap_assay_infinities <- function(conc_assay_dt,
 
   conc_dict <- unique(conc_assay_dt[, c(group_cols_cd, conc, conc_2), with = FALSE])
   # filter out all single-agents.
-  conc_dict <- conc_dict[!(conc_dict[[conc]] == 0 | conc_dict[[conc_2]] == 0)]
+  keep <- !(conc_dict[[conc]] == 0 | conc_dict[[conc_2]] == 0)
+  conc_dict <- conc_dict[keep]
   # add standardized concentration
   conc_dict <- merge(conc_dict, conc_map, by.x = conc, by.y = "concs")
   conc_dict <- merge(conc_dict, conc_map, by.x = conc_2, by.y = "concs", suffixes = c("", "_2"))
