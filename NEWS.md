@@ -1,3 +1,6 @@
+## gDRutils 1.13.46 - 2026-12-29
+* add a design note on the record schema: versions, the fields added once, reserved fields and the gate
+
 ## gDRutils 1.13.42 - 2026-12-22
 * change `flatten()` to leave out the columns that only the fits of other sources fill, e.g. those of PRISM
 
