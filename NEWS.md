@@ -1,3 +1,6 @@
+## gDRutils 1.13.47 - 2026-12-29
+* fix `convert_se_assay_to_dt()`, `cap_assay_infinities()` and `get_combo_layout()` for a column named `conc`
+
 ## gDRutils 1.13.42 - 2026-12-22
 * change `flatten()` to leave out the columns that only the fits of other sources fill, e.g. those of PRISM
 
