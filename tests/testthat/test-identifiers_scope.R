@@ -176,3 +176,20 @@ test_that("validate_SE stops when the SE's identifiers name columns it does not 
   bad <- suppressWarnings(set_SE_identifiers(se, ids))
   expect_error(validate_SE(bad), "drug = 'no_such_column'")
 })
+
+
+test_that("an SE with three roles under its own names is read with them in a default session", {
+  reset_env_identifiers()
+  se <- get_synthetic_data("finalMAE_small")[["single-agent"]]
+  roles <- list(drug_name = "drug_label", cellline_name = "line_label", concentration = "dose")
+  custom <- .rename_se_roles(se, roles)
+  for (assay in c("Averaged", "Normalized", "Metrics")) {
+    ref <- convert_se_assay_to_dt(se, assay)
+    got <- expect_session_unchanged(convert_se_assay_to_dt(custom, assay), ids = IDENTIFIERS_LIST)
+    present <- unlist(roles)[unlist(roles) %in% names(got)]
+    expect_false(any(c("DrugName", "CellLineName", "Concentration") %in% names(got)), info = assay)
+    data.table::setnames(got, present, unlist(IDENTIFIERS_LIST[names(present)]))
+    expect_equal(got[, names(ref), with = FALSE], ref, info = assay)
+  }
+  expect_identical(get_env_identifiers(), IDENTIFIERS_LIST)
+})
