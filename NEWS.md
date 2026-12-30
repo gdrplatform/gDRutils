@@ -1,4 +1,4 @@
-## gDRutils 1.13.46 - 2026-12-29
+## gDRutils 1.13.49 - 2026-12-30
 * add a design note on the record schema: versions, the fields added once, reserved fields and the gate
 
 ## gDRutils 1.13.47 - 2026-12-29
