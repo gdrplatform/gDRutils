@@ -133,6 +133,9 @@ link](https://gdrplatform.github.io/gDRutils/).
   : Use a set of identifiers for the duration of a call
 - [`prettify_flat_metrics()`](https://gdrplatform.github.io/gDRutils/reference/prettify_flat_metrics.md)
   : Prettify metric names in flat 'Metrics' assay
+- [`rename_role_columns()`](https://gdrplatform.github.io/gDRutils/reference/rename_role_columns.md)
+  : Rename the role columns of a table, for tests with custom column
+  names
 - [`update_env_idfs_from_mae()`](https://gdrplatform.github.io/gDRutils/reference/update_env_idfs_from_mae.md)
   : Update environment identifiers from MAE object identifiers
 - [`update_idfs_synonyms()`](https://gdrplatform.github.io/gDRutils/reference/update_idfs_synonyms.md)
