@@ -911,3 +911,53 @@ test_that("merge_MAE passes additional_col_name and discard_keys on to merge_SE"
   expect_error(suppressWarnings(merge_MAE(list(a = mae, b = mae), discard_keys = 1)), "character")
   expect_error(suppressWarnings(merge_MAE(list(a = mae, b = mae), additional_col_name = 1)), "string")
 })
+
+
+test_that("default and renamed inputs merge in either order, on shared or disjoint cell lines", {
+  roles <- list(drug_name = "drug_label", cellline_name = "line_label")
+  custom <- .rename_se_roles(se_mc, roles)
+  half <- seq_len(NCOL(se_mc) %/% 2L)
+  baseline <- merge_SE(list(a = se_mc, b = se_mc))
+  key_cols <- function(merged) {
+    ids <- get_SE_identifiers(merged)
+    unlist(ids[c("drug", "drug_name", "cellline", "cellline_name", "concentration")])
+  }
+  cases <- list(
+    "default first" = list(inputs = list(a = se_mc, b = custom), names = IDENTIFIERS_LIST[names(roles)]),
+    "renamed first" = list(inputs = list(a = custom, b = se_mc), names = roles),
+    "default first, disjoint" = list(inputs = list(a = se_mc[, half], b = custom[, -half]),
+                                     names = IDENTIFIERS_LIST[names(roles)]),
+    "renamed first, disjoint" = list(inputs = list(a = custom[, half], b = se_mc[, -half]), names = roles)
+  )
+  for (label in names(cases)) {
+    case <- cases[[label]]
+    # merged inside a session that names other columns, which must not leak into the result
+    merged <- expect_session_unchanged(merge_SE(case$inputs))
+    expect_identical(dim(merged), dim(baseline), info = label)
+    expect_identical(get_SE_identifiers(merged)[names(roles)], case$names, info = label)
+    other <- setdiff(unlist(c(roles, IDENTIFIERS_LIST[names(roles)])), unlist(case$names))
+    expect_false(any(other %in% c(names(SummarizedExperiment::rowData(merged)),
+                                  names(SummarizedExperiment::colData(merged)))), info = label)
+    dt <- convert_se_assay_to_dt(merged, "Averaged")
+    cols <- key_cols(merged)
+    expect_true(all(cols %in% names(dt)), info = label)
+    expect_false(any(vapply(dt[, cols, with = FALSE], anyNA, logical(1))), info = label)
+  }
+})
+
+
+test_that("a first input without identifiers is read with the session's names, with warnings", {
+  reset_env_identifiers()
+  legacy <- se_mc
+  S4Vectors::metadata(legacy)$identifiers <- NULL
+  custom <- .rename_se_roles(se_mc, list(drug_name = "drug_label"))
+  warned <- character()
+  merged <- withCallingHandlers(merge_SE(list(a = legacy, b = custom)), warning = function(w) {
+    warned <<- c(warned, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+  expect_true(any(grepl("not found on se's identifiers", warned)))
+  expect_identical(dim(merged), dim(merge_SE(list(a = se_mc, b = se_mc))))
+  expect_identical(get_SE_identifiers(merged, "drug_name"), "DrugName")
+  expect_false("drug_label" %in% names(SummarizedExperiment::rowData(merged)))
+})
