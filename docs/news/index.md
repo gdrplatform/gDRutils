@@ -1,5 +1,14 @@
 # Changelog
 
+## gDRutils 1.13.47 - 2026-12-29
+
+- fix
+  [`convert_se_assay_to_dt()`](https://gdrplatform.github.io/gDRutils/reference/convert_se_assay_to_dt.md),
+  [`cap_assay_infinities()`](https://gdrplatform.github.io/gDRutils/reference/cap_assay_infinities.md)
+  and
+  [`get_combo_layout()`](https://gdrplatform.github.io/gDRutils/reference/get_combo_layout.md)
+  for a column named `conc`
+
 ## gDRutils 1.13.45 - 2026-12-28
 
 - change the help example of
