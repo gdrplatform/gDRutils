@@ -47,3 +47,32 @@ expect_session_unchanged <- function(code, ids = .GUARD_SESSION_IDS) {
   ids$drug <- name
   suppressWarnings(set_SE_identifiers(se, ids))
 }
+
+# The same SE with the columns of the given roles renamed, in rowData, colData and every
+# assay, and its identifiers saying so. The route for building a custom-named object without
+# gDRcore; with gDRcore, run the pipeline on a table renamed by rename_role_columns().
+.rename_se_roles <- function(se, roles) {
+  ids <- get_SE_identifiers(se)
+  rd <- SummarizedExperiment::rowData(se)
+  cd <- SummarizedExperiment::colData(se)
+  for (role in names(roles)) {
+    old <- ids[[role]]
+    names(rd)[names(rd) == old] <- roles[[role]]
+    names(cd)[names(cd) == old] <- roles[[role]]
+    for (a in SummarizedExperiment::assayNames(se)) {
+      bm <- SummarizedExperiment::assay(se, a, withDimnames = FALSE)
+      if (old %in% BumpyMatrix::commonColnames(bm)) {
+        df <- BumpyMatrix::unsplitAsDataFrame(bm, row.field = ".row", column.field = ".col")
+        names(df)[names(df) == old] <- roles[[role]]
+        SummarizedExperiment::assay(se, a, withDimnames = FALSE) <- BumpyMatrix::splitAsBumpyMatrix(
+          df[setdiff(names(df), c(".row", ".col"))],
+          row = factor(df$.row, levels = rownames(bm)), column = factor(df$.col, levels = colnames(bm))
+        )
+      }
+    }
+  }
+  SummarizedExperiment::rowData(se) <- rd
+  SummarizedExperiment::colData(se) <- cd
+  ids[names(roles)] <- roles
+  suppressWarnings(set_SE_identifiers(se, ids))
+}

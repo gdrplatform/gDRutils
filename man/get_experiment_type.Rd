@@ -74,8 +74,9 @@ profile of the type that slices by \code{normalization_type} is declared here. U
 computed from alternative data lists in \code{requires} the data of the fallback and says in
 its \code{description} what the
 alternative is: \code{GR} uses the day 0 readouts when every well has one, and otherwise needs
-the reference division time of the cell line and the treatment duration. Nothing in the
-package reads the entries yet.}
+the reference division time of the cell line and the treatment duration. gDRcore reads the
+entries for the normalizations a step works on, and gDRplots for the default normalization of
+a plot and the label of its response axis.}
 \item{\code{metrics}}{The columns of the \code{Metrics} assay that the type declares, an
 unnamed list with one entry per column. An entry has \code{name} (the name of the column,
 for example \code{"xc50"}), \code{label}, \code{better} (\code{"lower"} or \code{"higher"}: the
@@ -83,8 +84,8 @@ direction of a stronger effect; \code{"none"} for a value that does not measure 
 effect, such as a count or the quality of a fit) and \code{normalizations} (the ids of the normalizations
 the metric applies to; empty when it applies to all the normalizations of the record).
 The concentration-derived metrics (\code{xc50}, \code{ec50}, \code{maxlog10Concentration})
-are expressed in the concentration unit of the data; a metric has no unit field. Nothing in
-the package reads the entries yet.}
+are expressed in the concentration unit of the data; a metric has no unit field. gDRplots
+reads the label for the y axis of the single-agent metric boxplots.}
 \item{\code{report}}{Does the analysis report handle the type?}
 \item{\code{fixed_headers}}{Headers of tables the pipeline creates that are not
 identifier roles and cannot be customized.}
