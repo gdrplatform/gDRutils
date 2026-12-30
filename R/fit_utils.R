@@ -57,7 +57,8 @@
 #' @param se \code{\link[SummarizedExperiment]{SummarizedExperiment}}
 #' @param fit_fn function(\code{data.table}) returning a named list or
 #'   single-row data.frame.  Receives data already filtered to one
-#'   \code{slicing_cols} combination.
+#'   \code{slicing_cols} combination.  May also be the name of a registered
+#'   fit function (see \code{\link{register_fit_fn}}).
 #' @param data_type one of \code{"single-agent"}, \code{"co-dilution"},
 #'   \code{"combination"}, \code{"time-course"}.  Resolves profile defaults.
 #' @param slicing_cols character vector of column name(s) used to split each
@@ -142,6 +143,10 @@ apply_fit <- function(se,
 
   checkmate::assert_class(se, "SummarizedExperiment")
   local_SE_identifiers(se)
+  if (checkmate::test_string(fit_fn)) {
+    fit_fn_name <- fit_fn
+    fit_fn <- get_fit_fn(fit_fn)
+  }
   checkmate::assert_function(fit_fn)
   checkmate::assert_character(slicing_cols, min.len = 1L)
   checkmate::assert_character(slicing_values, null.ok = TRUE, min.len = 1L)
@@ -387,7 +392,8 @@ apply_fit_to_se <- function(se,
 #' @param se \code{\link[SummarizedExperiment]{SummarizedExperiment}}
 #' @param fit_fns named list of functions.  Each name becomes an output assay
 #'   name; each value is a function(\code{data.table}) → named list (or a named
-#'   list of named lists for the shared pre-computation pattern).
+#'   list of named lists for the shared pre-computation pattern), or the name
+#'   of a registered fit function.
 #' @param data_type one of \code{"single-agent"}, \code{"co-dilution"},
 #'   \code{"combination"}, \code{"time-course"}.
 #' @param slicing_cols character vector; \code{NULL} uses profile default.
@@ -452,6 +458,11 @@ apply_fits <- function(se,
 
   checkmate::assert_class(se, "SummarizedExperiment")
   local_SE_identifiers(se)
+  if (is.list(fit_fns)) {
+    by_name <- vapply(fit_fns, checkmate::test_string, logical(1))
+    fn_names[names(fit_fns)[by_name]] <- fit_fns[by_name]
+    fit_fns[by_name] <- lapply(fit_fns[by_name], get_fit_fn)
+  }
   checkmate::assert_list(fit_fns, min.len = 1L, types = "function", names = "unique")
   checkmate::assert_character(slicing_cols, min.len = 1L)
   checkmate::assert_character(slicing_values, null.ok = TRUE, min.len = 1L)
@@ -635,7 +646,8 @@ apply_fits <- function(se,
 #' @param x_0 numeric; the upper asymptote, fixed in the fit. Default \code{1}.
 #'   \code{NA} fits it (4-parameter model).
 #' @param solver function fitting the Hill parameters, with the signature of
-#'   \code{\link{solver_drc}} (the default). See \code{\link{get_solvers}}.
+#'   \code{\link{solver_drc}} (the default), or the name of a registered solver.
+#'   See \code{\link{get_solvers}}.
 #' @param solver_control named list passed to \code{solver} as its \code{control}
 #'   argument (for \code{solver_drc}, \code{drc::drmc()} settings).
 #'
@@ -818,6 +830,7 @@ fit_drug_response_metrics_4p <- set_fit_fn_info(
                                             solver_control = list()) {
   checkmate::assert_string(x_col)
   checkmate::assert_number(x_0, na.ok = TRUE)
+  solver <- .as_solver(solver)
   checkmate::assert_function(solver, args = c("conc", "x", "model", "control"))
   checkmate::assert_list(solver_control, names = "unique")
   if (!x_col %in% names(avg_dt)) {

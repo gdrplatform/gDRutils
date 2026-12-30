@@ -53,7 +53,8 @@ range. Default \code{0.1}.}
 \code{NA} fits it (4-parameter model).}
 
 \item{solver}{function fitting the Hill parameters, with the signature of
-\code{\link{solver_drc}} (the default). See \code{\link{get_solvers}}.}
+\code{\link{solver_drc}} (the default), or the name of a registered solver.
+See \code{\link{get_solvers}}.}
 
 \item{solver_control}{named list passed to \code{solver} as its \code{control}
 argument (for \code{solver_drc}, \code{drc::drmc()} settings).}

@@ -566,6 +566,7 @@ record_processing_step <- function(se,
     fn_args = if (length(fn_args) > 0L) fn_args,
     args_not_stored = if (length(stored_args$not_stored) > 0L) stored_args$not_stored,
     solver = solver,
+    solver_package = .recipe_solver_package(solver),
     summary_fn = summary_record,
     data_type = data_type,
     input_assay = input_assay,
@@ -966,6 +967,10 @@ record_processing_step <- function(se,
     return(fn)
   }
 
+  # a function registered in this session is the same code: no need to evaluate the source
+  registered <- .session_fn_for(record$hash)
+  if (!is.null(registered)) return(registered)
+
   if (!allow_source) {
     stop(paste0(
       "this fit was produced by a function stored as source code; ",
@@ -994,6 +999,24 @@ record_processing_step <- function(se,
   fn <- eval(parse(text = record$source), envir = env)
   if (!is.null(record$info)) attr(fn, "fit_fn_info") <- record$info
   fn
+}
+
+
+# The function of a session-only entry of the fit function or the solver registry whose
+# code has this hash, or NULL.
+#' @keywords internal
+.session_fn_for <- function(hash) {
+  if (is.null(hash)) return(NULL)
+  .ensure_fit_fns()
+  .ensure_solvers()
+  entries <- c(as.list(.fit_fn_registry_env), as.list(.solver_registry))
+  for (e in entries) {
+    if (isTRUE(e$session_only) &&
+        identical(digest::digest(.deparse_fn(e$fn), algo = "xxhash64", serialize = FALSE), hash)) {
+      return(e$fn)
+    }
+  }
+  NULL
 }
 
 
@@ -1285,11 +1308,18 @@ record_processing_step <- function(se,
   }
   if (is.character(solver) && length(solver) == 1L) return(solver)
   if (!is.function(solver)) return(NULL)
+  .solver_name(solver) %||% "custom"
+}
+
+
+# Package of a registered solver, or NULL for one of the session or not registered.
+#' @keywords internal
+.recipe_solver_package <- function(solver) {
+  if (is.null(solver)) return(NULL)
   .ensure_solvers()
-  for (nm in ls(.solver_registry)) {
-    if (identical(get(nm, envir = .solver_registry)$fn, solver)) return(nm)
-  }
-  "custom"
+  if (!exists(solver, envir = .solver_registry, inherits = FALSE)) return(NULL)
+  pkg <- get(solver, envir = .solver_registry)$package
+  if (is.na(pkg)) NULL else pkg
 }
 
 

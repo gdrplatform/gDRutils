@@ -8,12 +8,14 @@ get_solver_info(available_only = FALSE)
 }
 \arguments{
 \item{available_only}{logical; if \code{TRUE}, only solvers whose
-\code{available()} check passes. Defaults to \code{FALSE}, so a solver that
-cannot run is still listed, and marked.}
+\code{available()} check passes and whose package is installed. Defaults to
+\code{FALSE}, so a solver that cannot run is still listed, and marked.}
 }
 \value{
 \code{data.frame} with one row per solver: \code{name},
-\code{description} and \code{available}.
+\code{description}, \code{available}, \code{package}, \code{fn_name} and
+\code{session_only} (\code{TRUE} for a solver registered from the session,
+whose \code{package} and \code{fn_name} are \code{NA}).
 }
 \description{
 The menu \code{get_solvers()} returns, with what each solver does and whether it

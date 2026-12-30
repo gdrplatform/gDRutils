@@ -13,8 +13,10 @@ profiles. \code{NULL} keeps all.}
 \value{
 \code{data.frame}, one row per registered function, with columns
 \code{name}, \code{package}, \code{fn_name}, \code{data_type} (comma
-separated), \code{model}, \code{description}, \code{reference} and
-\code{available}. Zero rows when nothing matches.
+separated), \code{model}, \code{description}, \code{reference},
+\code{available} and \code{session_only} (\code{TRUE} for a function
+registered from the session, whose \code{package} and \code{fn_name} are
+\code{NA}). Zero rows when nothing matches.
 }
 \description{
 The fit functions known to this session, with the description each one

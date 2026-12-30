@@ -6,33 +6,53 @@
 \usage{
 register_solver(
   name,
-  fn,
+  fn = NULL,
   description = NA_character_,
-  available = function() TRUE
+  available = function() TRUE,
+  package = NULL,
+  fn_name = name
 )
 }
 \arguments{
 \item{name}{string, the solver's name.}
 
-\item{fn}{the solver function.}
+\item{fn}{the solver function, for a solver written in the session. Give either
+\code{fn} or \code{package}. Its argument names are checked here.}
 
 \item{description}{string, what it does.}
 
 \item{available}{function of no arguments returning \code{TRUE} when the solver can
 run (e.g. its package is installed). Defaults to always available.}
+
+\item{package}{string; package exporting the solver.}
+
+\item{fn_name}{string; the exported name, when it differs from \code{name}.}
 }
 \value{
 \code{NULL}, invisibly.
 }
 \description{
-Records a solver under a name so it can be listed with \code{get_solvers()}. Any
-function with the \code{\link{solver_drc}} signature can be passed to
-\code{fit_drug_response_metrics(solver = )} whether or not it is registered; the
-registry is a menu.
+Records a solver under a name. A registered solver can be chosen by its name,
+\code{fit_args = list(solver = "name")} in \code{\link{apply_fit}} or
+\code{fit_drug_response_metrics(solver = "name")}, and is listed by
+\code{get_solvers()}. Any function with the \code{\link{solver_drc}}
+signature can also be passed itself, registered or not. The built-in solvers
+cannot be redefined.
+}
+\details{
+Solvers are registered as fit functions are (see \code{\link{register_fit_fn}}):
+a solver of a package by its package and exported name, from the package's
+\code{.onLoad()}, and looked up when it is used; a solver written in the session
+with \code{fn}, for the session only.
 }
 \examples{
-register_solver("drc", solver_drc, "drc::drm, L-BFGS-B within the model bounds")
-names(get_solvers())
+my_solver <- function(conc, x, model, control = list()) solver_drc(conc, x, model, control)
+register_solver("my_drc", my_solver, "drc, registered for the example")
+get_solver_info()
+unregister_solver("my_drc")
 
+}
+\seealso{
+\code{\link{unregister_solver}}, \code{\link{get_solver}}
 }
 \keyword{fit_curves}
