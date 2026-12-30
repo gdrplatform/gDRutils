@@ -171,8 +171,11 @@ reported by name. The slicing values of a fit profile that slices by
 profiles do; a fit profile that slices by another column (for example
 `assay_type`) is not held to this, and its values are not derived as
 normalizations. An entry without an `id` or without a `label` is
-refused, and the ids are unique. Nothing in the package reads the two
-fields yet; the fit helpers, the plots and the report will.
+refused, and the ids are unique. gDRcore reads the normalizations for
+what a step works on; gDRplots reads them for the default normalization
+of a plot and the label of its response axis, and the metrics for the
+label of the y axis of the single-agent metric boxplots. The analysis
+report reads neither yet.
 
 A normalization declares the scale of its value in `unit`:
 `"dimensionless"` (a plain number, whatever its anchors, which the
@@ -215,27 +218,29 @@ with_experiment_types({
 })
 #> [1] "single-agent" "combination"  "co-dilution"  "time-course"  "biochemical" 
 
-# A biochemical type with its own normalization, enzyme inhibition (EI), and two metrics. The
-# slicing value of the fit profile is the id of the normalization.
+# A biochemical type with its own normalization, enzyme inhibition (EI), and two metrics: the
+# record of the section "Bring your own experiment type" of the custom-fitting vignette of
+# gDRcore. The value is the enzyme activity left, 1 without inhibitor. The slicing value of the
+# fit profile is the id of the normalization.
 with_experiment_types({
   register_fit_profile("enzyme-inhibition", slicing_cols = "normalization_type",
                        slicing_values = "EI", input_assay = "Averaged")
   register_experiment_type(
     name = "enzyme-inhibition", key = "ei",
     nested_roles = "concentration",
-    assays = list(normalized = "Normalized", averaged = "Averaged", metrics = "Metrics"),
+    assays = list(averaged = "Averaged", metrics = "Metrics"),
     fit_profiles = "enzyme-inhibition",
+    required_metadata = character(0),
     normalizations = list(
-      list(id = "EI", label = "Enzyme inhibition (percent)",
-           description = "Inhibition of the enzyme activity relative to the uninhibited control",
-           requires = "enzyme_activity_control", direction = "higher_is_stronger",
-           unit = "percent")
+      list(id = "EI", label = "Enzyme activity (fraction of control)",
+           description = "Enzyme activity relative to the uninhibited control: 1 without inhibitor",
+           direction = "lower_is_stronger", unit = "dimensionless")
     ),
     metrics = list(
-      list(name = "xc50", label = "IC50", better = "lower"),
-      list(name = "x_max", label = "Maximal inhibition", better = "higher",
-           normalizations = "EI")
-    )
+      list(name = "ec50", label = "IC50", better = "lower"),
+      list(name = "h", label = "Hill coefficient")
+    ),
+    description = "Compounds x targets, enzyme activity over a dilution series"
   )
   get_experiment_normalizations("enzyme-inhibition")
 })

@@ -128,8 +128,10 @@ lists of strings, so it converts to JSON and back. Its fields are
   alternative data lists in `requires` the data of the fallback and says
   in its `description` what the alternative is: `GR` uses the day 0
   readouts when every well has one, and otherwise needs the reference
-  division time of the cell line and the treatment duration. Nothing in
-  the package reads the entries yet.
+  division time of the cell line and the treatment duration. gDRcore
+  reads the entries for the normalizations a step works on, and gDRplots
+  for the default normalization of a plot and the label of its response
+  axis.
 
 - `metrics`:
 
@@ -142,8 +144,8 @@ lists of strings, so it converts to JSON and back. Its fields are
   normalizations the metric applies to; empty when it applies to all the
   normalizations of the record). The concentration-derived metrics
   (`xc50`, `ec50`, `maxlog10Concentration`) are expressed in the
-  concentration unit of the data; a metric has no unit field. Nothing in
-  the package reads the entries yet.
+  concentration unit of the data; a metric has no unit field. gDRplots
+  reads the label for the y axis of the single-agent metric boxplots.
 
 - `report`:
 

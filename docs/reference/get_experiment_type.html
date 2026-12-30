@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gDRutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.44</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.13.45</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -142,8 +142,9 @@ profile of the type that slices by <code>normalization_type</code> is declared h
 computed from alternative data lists in <code>requires</code> the data of the fallback and says in
 its <code>description</code> what the
 alternative is: <code>GR</code> uses the day 0 readouts when every well has one, and otherwise needs
-the reference division time of the cell line and the treatment duration. Nothing in the
-package reads the entries yet.</p></dd>
+the reference division time of the cell line and the treatment duration. gDRcore reads the
+entries for the normalizations a step works on, and gDRplots for the default normalization of
+a plot and the label of its response axis.</p></dd>
 
 <dt><code>metrics</code></dt>
 <dd><p>The columns of the <code>Metrics</code> assay that the type declares, an
@@ -153,8 +154,8 @@ direction of a stronger effect; <code>"none"</code> for a value that does not me
 effect, such as a count or the quality of a fit) and <code>normalizations</code> (the ids of the normalizations
 the metric applies to; empty when it applies to all the normalizations of the record).
 The concentration-derived metrics (<code>xc50</code>, <code>ec50</code>, <code>maxlog10Concentration</code>)
-are expressed in the concentration unit of the data; a metric has no unit field. Nothing in
-the package reads the entries yet.</p></dd>
+are expressed in the concentration unit of the data; a metric has no unit field. gDRplots
+reads the label for the y axis of the single-agent metric boxplots.</p></dd>
 
 <dt><code>report</code></dt>
 <dd><p>Does the analysis report handle the type?</p></dd>

@@ -32,8 +32,8 @@ and lists the valid names, if the type does not exist.
 
 ## Details
 
-The function reads the declaration only: nothing else in the package
-uses it yet.
+gDRcore calls it for the normalizations a step works on, and gDRplots
+for the normalizations a plot may draw.
 
 ## See also
 
