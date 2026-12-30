@@ -1,6 +1,16 @@
 ## gDRutils 1.13.50 - 2026-12-30
 * add the excess, isobolograms and scores of the combination golden objects to the opt-in regression gate
 
+## gDRutils 1.13.47 - 2026-12-29
+* fix `convert_se_assay_to_dt()`, `cap_assay_infinities()` and `get_combo_layout()` for a column named `conc`
+
+## gDRutils 1.13.45 - 2026-12-28
+* change the help example of `register_experiment_type()` to the enzyme-inhibition record of the gDRcore vignette
+* change the help pages of the record fields to say which packages read the normalizations and the metrics
+
+## gDRutils 1.13.44 - 2026-12-28
+* add `rename_role_columns()` for tests with custom column names, and pin the known gaps of such names
+
 ## gDRutils 1.13.43 - 2026-12-27
 * add an identity check to the opt-in regression gate: the Metrics of the golden objects compared with `identical()`
 
