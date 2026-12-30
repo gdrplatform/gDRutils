@@ -1,3 +1,6 @@
+## gDRutils 1.13.50 - 2026-12-30
+* add the excess, isobolograms and scores of the combination golden objects to the opt-in regression gate
+
 ## gDRutils 1.13.43 - 2026-12-27
 * add an identity check to the opt-in regression gate: the Metrics of the golden objects compared with `identical()`
 
