@@ -1,11 +1,11 @@
 {
   "comment": "Regression-gate fixture: the summary of the assay tables of the base that it was pinned on. Re-pin only with fixtures/pin_regression_gate.R, on the commit of main that is the new base, and only in a commit of its own that is reviewed; never in a pull request that changes code.",
-  "note": "gDRutils 1.13.26 at commit 9e2039a01d59a261548e6f86901774e557c2c13b; units of the golden objects of gDRtestData 1.13.5",
-  "pinned": "2026-12-14",
-  "r_version": "R version 4.5.0 (2025-04-11)",
+  "note": "gDRutils 1.13.43 at commit ef8ff76c; units of the golden objects of gDRtestData 1.13.5",
+  "pinned": "2026-12-30",
+  "r_version": "R version 4.6.2 (2026-10-29)",
   "numeric_fields": ["n_na", "n_pos_inf", "n_neg_inf", "sum", "abs_sum", "wsum", "abs_wsum"],
   "tolerance": {
-    "fit_assays": ["Metrics", "GrowthRates"],
+    "fit_assays": ["Metrics", "GrowthRates", "excess", "isobolograms", "all_iso_points", "scores", "musyc_params", "musyc_summary"],
     "arithmetic": {
       "rtol": 1e-08,
       "atol": 1e-10,
@@ -42,7 +42,7 @@
       "finalMAE_wLigand": "e476e1f282810fdb13b85d5b22b6e8f8"
     }
   },
-  "n_units": 57,
+  "n_units": 89,
   "units": {
     "stored::finalMAE_combo_2dose_nonoise::combination::Normalized": {
       "nrow": 2106,
@@ -107,6 +107,59 @@
         "x_mean": [0, 0, 0, 26.6277322743, 27.3971754405, 813.659903501, 833.302787506],
         "x_sd_avg": [0, 0, 0, 0, 0, 0, 0],
         "xc50": [0, 22, 6, 0.165268873539, 0.165268873539, 3.44426848934, 3.44426848934]
+      }
+    },
+    "stored::finalMAE_combo_2dose_nonoise::combination::excess": {
+      "nrow": 540,
+      "columns": ["CellLineName", "Concentration", "Concentration_2", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_excess", "cId", "clid", "drug_moa", "drug_moa_2", "hsa_excess", "normalization_type", "rId", "smooth"],
+      "key_digest": "e68e199d9070e348e0cfbdcfa75b068d",
+      "text_digest": "e85d7d59a9c0a062670624bb9bbcf1bb",
+      "text_counts": {},
+      "numeric": {
+        "Concentration": [0, 0, 0, 789.57504, 789.57504, 270968.67792, 270968.67792],
+        "Concentration_2": [0, 0, 0, 216, 216, 59508, 59508],
+        "Duration": [0, 0, 0, 38880, 38880, 10517040, 10517040],
+        "ReferenceDivisionTime": [0, 0, 0, 16200, 16200, 4641300, 4641300],
+        "bliss_excess": [216, 0, 0, 8.63114060343, 8.88010426623, 2022.97010591, 2077.53457498],
+        "hsa_excess": [216, 0, 0, 24.4943244327, 24.4943766054, 5127.02247689, 5127.0455372],
+        "smooth": [0, 0, 0, 289.907060108, 296.721819051, 80934.2748695, 82982.7891712]
+      }
+    },
+    "stored::finalMAE_combo_2dose_nonoise::combination::isobolograms": {
+      "nrow": 18,
+      "columns": ["CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "normalization_type", "rId"],
+      "key_digest": "3ca1e751f23dba14b1196a50f5074c73",
+      "text_digest": "d0801fc05d777c5e31a8ac1e2a2dace8",
+      "text_counts": {},
+      "numeric": {
+        "Duration": [0, 0, 0, 1296, 1296, 12312, 12312],
+        "ReferenceDivisionTime": [0, 0, 0, 540, 540, 5418, 5418]
+      }
+    },
+    "stored::finalMAE_combo_2dose_nonoise::combination::all_iso_points": {
+      "nrow": 18,
+      "columns": ["CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "normalization_type", "rId"],
+      "key_digest": "3ca1e751f23dba14b1196a50f5074c73",
+      "text_digest": "d0801fc05d777c5e31a8ac1e2a2dace8",
+      "text_counts": {},
+      "numeric": {
+        "Duration": [0, 0, 0, 1296, 1296, 12312, 12312],
+        "ReferenceDivisionTime": [0, 0, 0, 540, 540, 5418, 5418]
+      }
+    },
+    "stored::finalMAE_combo_2dose_nonoise::combination::scores": {
+      "nrow": 18,
+      "columns": ["CIScore_50", "CIScore_80", "CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_score", "cId", "clid", "drug_moa", "drug_moa_2", "fit_source", "hsa_score", "normalization_type", "rId"],
+      "key_digest": "6126d18706ec0d899c02081f7734f5b5",
+      "text_digest": "e22fd530d0f6840a07b7a48cca41f377",
+      "text_counts": {},
+      "numeric": {
+        "CIScore_50": [18, 0, 0, 0, 0, 0, 0],
+        "CIScore_80": [18, 0, 0, 0, 0, 0, 0],
+        "Duration": [0, 0, 0, 1296, 1296, 12312, 12312],
+        "ReferenceDivisionTime": [0, 0, 0, 540, 540, 5418, 5418],
+        "bliss_score": [0, 0, 0, 0.951374726153, 0.951374726153, 6.15035510415, 6.15035510415],
+        "hsa_score": [0, 0, 0, 2.34258835129, 2.34258835129, 14.8553248495, 14.8553248495]
       }
     },
     "stored::finalMAE_combo_2dose_nonoise::single-agent::Normalized": {
@@ -236,6 +289,59 @@
         "xc50": [0, 34, 6, 2.31771361503, 2.31771361503, 89.4271087534, 89.4271087534]
       }
     },
+    "stored::finalMAE_combo_2dose_nonoise2::combination::excess": {
+      "nrow": 540,
+      "columns": ["CellLineName", "Concentration", "Concentration_2", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_excess", "cId", "clid", "drug_moa", "drug_moa_2", "hsa_excess", "normalization_type", "rId", "smooth"],
+      "key_digest": "e68e199d9070e348e0cfbdcfa75b068d",
+      "text_digest": "e85d7d59a9c0a062670624bb9bbcf1bb",
+      "text_counts": {},
+      "numeric": {
+        "Concentration": [0, 0, 0, 789.57504, 789.57504, 270968.67792, 270968.67792],
+        "Concentration_2": [0, 0, 0, 216, 216, 59508, 59508],
+        "Duration": [0, 0, 0, 38880, 38880, 10517040, 10517040],
+        "ReferenceDivisionTime": [0, 0, 0, 16200, 16200, 4641300, 4641300],
+        "bliss_excess": [216, 0, 0, 8.59297200404, 8.63742453142, 2004.7954613, 2013.97595856],
+        "hsa_excess": [216, 0, 0, 24.4588335663, 24.4595822321, 5118.13742899, 5118.19183497],
+        "smooth": [0, 0, 0, 289.897567633, 296.712296727, 80919.4124336, 82967.8983279]
+      }
+    },
+    "stored::finalMAE_combo_2dose_nonoise2::combination::isobolograms": {
+      "nrow": 18,
+      "columns": ["CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "normalization_type", "rId"],
+      "key_digest": "3ca1e751f23dba14b1196a50f5074c73",
+      "text_digest": "d0801fc05d777c5e31a8ac1e2a2dace8",
+      "text_counts": {},
+      "numeric": {
+        "Duration": [0, 0, 0, 1296, 1296, 12312, 12312],
+        "ReferenceDivisionTime": [0, 0, 0, 540, 540, 5418, 5418]
+      }
+    },
+    "stored::finalMAE_combo_2dose_nonoise2::combination::all_iso_points": {
+      "nrow": 18,
+      "columns": ["CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "normalization_type", "rId"],
+      "key_digest": "3ca1e751f23dba14b1196a50f5074c73",
+      "text_digest": "d0801fc05d777c5e31a8ac1e2a2dace8",
+      "text_counts": {},
+      "numeric": {
+        "Duration": [0, 0, 0, 1296, 1296, 12312, 12312],
+        "ReferenceDivisionTime": [0, 0, 0, 540, 540, 5418, 5418]
+      }
+    },
+    "stored::finalMAE_combo_2dose_nonoise2::combination::scores": {
+      "nrow": 18,
+      "columns": ["CIScore_50", "CIScore_80", "CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_score", "cId", "clid", "drug_moa", "drug_moa_2", "fit_source", "hsa_score", "normalization_type", "rId"],
+      "key_digest": "6126d18706ec0d899c02081f7734f5b5",
+      "text_digest": "e22fd530d0f6840a07b7a48cca41f377",
+      "text_counts": {},
+      "numeric": {
+        "CIScore_50": [18, 0, 0, 0, 0, 0, 0],
+        "CIScore_80": [18, 0, 0, 0, 0, 0, 0],
+        "Duration": [0, 0, 0, 1296, 1296, 12312, 12312],
+        "ReferenceDivisionTime": [0, 0, 0, 540, 540, 5418, 5418],
+        "bliss_score": [0, 0, 0, 0.948436192138, 0.948752964256, 6.12664573324, 6.12978573462],
+        "hsa_score": [0, 0, 0, 2.3399174936, 2.3399174936, 14.8288231566, 14.8288231566]
+      }
+    },
     "stored::finalMAE_combo_2dose_nonoise2::single-agent::Normalized": {
       "nrow": 648,
       "columns": ["CellLineName", "Concentration", "DrugName", "Duration", "Gnumber", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "normalization_type", "rId", "x"],
@@ -361,6 +467,59 @@
         "x_mean": [0, 0, 0, 26.637798061, 27.3948968148, 813.842327588, 833.225993939],
         "x_sd_avg": [0, 0, 0, 0, 0, 0, 0],
         "xc50": [0, 22, 6, 0.226928000637, 0.226928000637, 4.36961083876, 4.36961083876]
+      }
+    },
+    "stored::finalMAE_combo_2dose_nonoise3::combination::excess": {
+      "nrow": 540,
+      "columns": ["CellLineName", "Concentration", "Concentration_2", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_excess", "cId", "clid", "drug_moa", "drug_moa_2", "hsa_excess", "normalization_type", "rId", "smooth"],
+      "key_digest": "e68e199d9070e348e0cfbdcfa75b068d",
+      "text_digest": "e85d7d59a9c0a062670624bb9bbcf1bb",
+      "text_counts": {},
+      "numeric": {
+        "Concentration": [0, 0, 0, 789.57504, 789.57504, 270968.67792, 270968.67792],
+        "Concentration_2": [0, 0, 0, 216, 216, 59508, 59508],
+        "Duration": [0, 0, 0, 38880, 38880, 10517040, 10517040],
+        "ReferenceDivisionTime": [0, 0, 0, 16200, 16200, 4641300, 4641300],
+        "bliss_excess": [216, 0, 0, 10.8668765351, 11.3910614704, 2272.71175485, 2386.90945847],
+        "hsa_excess": [216, 0, 0, 25.9370407189, 26.1997211623, 5174.79738322, 5232.2690392],
+        "smooth": [0, 0, 0, 290.207710169, 297.026203451, 80956.1208111, 82977.8075078]
+      }
+    },
+    "stored::finalMAE_combo_2dose_nonoise3::combination::isobolograms": {
+      "nrow": 18,
+      "columns": ["CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "normalization_type", "rId"],
+      "key_digest": "3ca1e751f23dba14b1196a50f5074c73",
+      "text_digest": "d0801fc05d777c5e31a8ac1e2a2dace8",
+      "text_counts": {},
+      "numeric": {
+        "Duration": [0, 0, 0, 1296, 1296, 12312, 12312],
+        "ReferenceDivisionTime": [0, 0, 0, 540, 540, 5418, 5418]
+      }
+    },
+    "stored::finalMAE_combo_2dose_nonoise3::combination::all_iso_points": {
+      "nrow": 18,
+      "columns": ["CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "normalization_type", "rId"],
+      "key_digest": "3ca1e751f23dba14b1196a50f5074c73",
+      "text_digest": "d0801fc05d777c5e31a8ac1e2a2dace8",
+      "text_counts": {},
+      "numeric": {
+        "Duration": [0, 0, 0, 1296, 1296, 12312, 12312],
+        "ReferenceDivisionTime": [0, 0, 0, 540, 540, 5418, 5418]
+      }
+    },
+    "stored::finalMAE_combo_2dose_nonoise3::combination::scores": {
+      "nrow": 18,
+      "columns": ["CIScore_50", "CIScore_80", "CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_score", "cId", "clid", "drug_moa", "drug_moa_2", "fit_source", "hsa_score", "normalization_type", "rId"],
+      "key_digest": "6126d18706ec0d899c02081f7734f5b5",
+      "text_digest": "e22fd530d0f6840a07b7a48cca41f377",
+      "text_counts": {},
+      "numeric": {
+        "CIScore_50": [18, 0, 0, 0, 0, 0, 0],
+        "CIScore_80": [18, 0, 0, 0, 0, 0, 0],
+        "Duration": [0, 0, 0, 1296, 1296, 12312, 12312],
+        "ReferenceDivisionTime": [0, 0, 0, 540, 540, 5418, 5418],
+        "bliss_score": [0, 0, 0, 1.2328563053, 1.23292192269, 8.52209213064, 8.52261706977],
+        "hsa_score": [0, 0, 0, 2.5764371828, 2.5764371828, 16.6250962393, 16.6250962393]
       }
     },
     "stored::finalMAE_combo_2dose_nonoise3::single-agent::Normalized": {
@@ -491,6 +650,59 @@
         "xc50": [0, 3, 0, 0.20068294705, 0.20068294705, 1.01512388281, 1.01512388281]
       }
     },
+    "stored::finalMAE_combo_codilution_small::combination::excess": {
+      "nrow": 1200,
+      "columns": ["CellLineName", "Concentration", "Concentration_2", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_excess", "cId", "clid", "drug_moa", "drug_moa_2", "hsa_excess", "normalization_type", "rId", "smooth"],
+      "key_digest": "c4faaecf7ef0a5601c5f321481dae775",
+      "text_digest": "cd8c53e2851e0b35f2e831d9970521a9",
+      "text_counts": {},
+      "numeric": {
+        "Concentration": [0, 0, 0, 877.3056, 877.3056, 739372.4928, 739372.4928],
+        "Concentration_2": [0, 0, 0, 877.3056, 877.3056, 548077.0608, 548077.0608],
+        "Duration": [0, 0, 0, 86400, 86400, 51883200, 51883200],
+        "ReferenceDivisionTime": [0, 0, 0, 28800, 28800, 18014400, 18014400],
+        "bliss_excess": [1200, 0, 0, 0, 0, 0, 0],
+        "hsa_excess": [1200, 0, 0, 0, 0, 0, 0],
+        "smooth": [1080, 0, 0, 68.8968166149, 68.8968166149, 35244.9570767, 35244.9570767]
+      }
+    },
+    "stored::finalMAE_combo_codilution_small::combination::isobolograms": {
+      "nrow": 12,
+      "columns": ["CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "normalization_type", "rId"],
+      "key_digest": "de2b90f3d3dc71c3867dc492065b0241",
+      "text_digest": "b2c485a01ec4336795479c65a231f011",
+      "text_counts": {},
+      "numeric": {
+        "Duration": [0, 0, 0, 864, 864, 5616, 5616],
+        "ReferenceDivisionTime": [0, 0, 0, 288, 288, 1944, 1944]
+      }
+    },
+    "stored::finalMAE_combo_codilution_small::combination::all_iso_points": {
+      "nrow": 12,
+      "columns": ["CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "normalization_type", "rId"],
+      "key_digest": "de2b90f3d3dc71c3867dc492065b0241",
+      "text_digest": "b2c485a01ec4336795479c65a231f011",
+      "text_counts": {},
+      "numeric": {
+        "Duration": [0, 0, 0, 864, 864, 5616, 5616],
+        "ReferenceDivisionTime": [0, 0, 0, 288, 288, 1944, 1944]
+      }
+    },
+    "stored::finalMAE_combo_codilution_small::combination::scores": {
+      "nrow": 12,
+      "columns": ["CIScore_50", "CIScore_80", "CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_score", "cId", "clid", "drug_moa", "drug_moa_2", "fit_source", "hsa_score", "normalization_type", "rId"],
+      "key_digest": "e282685382705177b952a4b6568a1d65",
+      "text_digest": "b7b7b4bdedd0ef8f21ba81b849c47f1b",
+      "text_counts": {},
+      "numeric": {
+        "CIScore_50": [12, 0, 0, 0, 0, 0, 0],
+        "CIScore_80": [12, 0, 0, 0, 0, 0, 0],
+        "Duration": [0, 0, 0, 864, 864, 5616, 5616],
+        "ReferenceDivisionTime": [0, 0, 0, 288, 288, 1944, 1944],
+        "bliss_score": [12, 0, 0, 0, 0, 0, 0],
+        "hsa_score": [12, 0, 0, 0, 0, 0, 0]
+      }
+    },
     "stored::finalMAE_combo_codilution::combination::Normalized": {
       "nrow": 4752,
       "columns": ["CellLineName", "Concentration", "Concentration_2", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "normalization_type", "rId", "x"],
@@ -557,6 +769,59 @@
         "xc50": [0, 39, 0, 12.6494000842, 12.6494000842, 1787.11661976, 1787.11661976]
       }
     },
+    "stored::finalMAE_combo_codilution::combination::excess": {
+      "nrow": 17600,
+      "columns": ["CellLineName", "Concentration", "Concentration_2", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_excess", "cId", "clid", "drug_moa", "drug_moa_2", "hsa_excess", "normalization_type", "rId", "smooth"],
+      "key_digest": "d87296f46e76b6a17f730347c3476e96",
+      "text_digest": "651ed2df9bea96dd076af6234f391b6d",
+      "text_counts": {},
+      "numeric": {
+        "Concentration": [0, 0, 0, 12867.1488, 12867.1488, 124667835.494, 124667835.494],
+        "Concentration_2": [0, 0, 0, 12867.1488, 12867.1488, 114380392.262, 114380392.262],
+        "Duration": [0, 0, 0, 1267200, 1267200, 11151993600, 11151993600],
+        "ReferenceDivisionTime": [0, 0, 0, 880000, 880000, 9370680000, 9370680000],
+        "bliss_excess": [17600, 0, 0, 0, 0, 0, 0],
+        "hsa_excess": [17600, 0, 0, 0, 0, 0, 0],
+        "smooth": [15840, 0, 0, 823.798059157, 1188.19945729, 6154308.23036, 10339084.7737]
+      }
+    },
+    "stored::finalMAE_combo_codilution::combination::isobolograms": {
+      "nrow": 176,
+      "columns": ["CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "normalization_type", "rId"],
+      "key_digest": "93d285e30465a06da2d57f7ae7f8e815",
+      "text_digest": "82e3393c5112d329191c2777626dac52",
+      "text_counts": {},
+      "numeric": {
+        "Duration": [0, 0, 0, 12672, 12672, 1121472, 1121472],
+        "ReferenceDivisionTime": [0, 0, 0, 8800, 8800, 941424, 941424]
+      }
+    },
+    "stored::finalMAE_combo_codilution::combination::all_iso_points": {
+      "nrow": 176,
+      "columns": ["CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "normalization_type", "rId"],
+      "key_digest": "93d285e30465a06da2d57f7ae7f8e815",
+      "text_digest": "82e3393c5112d329191c2777626dac52",
+      "text_counts": {},
+      "numeric": {
+        "Duration": [0, 0, 0, 12672, 12672, 1121472, 1121472],
+        "ReferenceDivisionTime": [0, 0, 0, 8800, 8800, 941424, 941424]
+      }
+    },
+    "stored::finalMAE_combo_codilution::combination::scores": {
+      "nrow": 176,
+      "columns": ["CIScore_50", "CIScore_80", "CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_score", "cId", "clid", "drug_moa", "drug_moa_2", "fit_source", "hsa_score", "normalization_type", "rId"],
+      "key_digest": "ac9ce43e85a8d23e99cb710eb6772117",
+      "text_digest": "451561a39b4ec68298d3752df6c78d07",
+      "text_counts": {},
+      "numeric": {
+        "CIScore_50": [176, 0, 0, 0, 0, 0, 0],
+        "CIScore_80": [176, 0, 0, 0, 0, 0, 0],
+        "Duration": [0, 0, 0, 12672, 12672, 1121472, 1121472],
+        "ReferenceDivisionTime": [0, 0, 0, 8800, 8800, 941424, 941424],
+        "bliss_score": [176, 0, 0, 0, 0, 0, 0],
+        "hsa_score": [176, 0, 0, 0, 0, 0, 0]
+      }
+    },
     "stored::finalMAE_combo_matrix_small::combination::Normalized": {
       "nrow": 10368,
       "columns": ["CellLineName", "Concentration", "Concentration_2", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "normalization_type", "rId", "x"],
@@ -621,6 +886,75 @@
         "x_mean": [0, 0, 0, 63.5570778454, 218.962311274, 33070.6372822, 67489.8235881],
         "x_sd_avg": [0, 0, 0, 0, 0, 0, 0],
         "xc50": [0, 17, 166, 86.8671894229, 86.8671894229, 27934.9140242, 27934.9140242]
+      }
+    },
+    "stored::finalMAE_combo_matrix_small::combination::excess": {
+      "nrow": 1944,
+      "columns": ["CellLineName", "Concentration", "Concentration_2", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_excess", "cId", "clid", "drug_moa", "drug_moa_2", "hsa_excess", "normalization_type", "rId", "smooth"],
+      "key_digest": "a02f3fe9ddeb6a4d3946b47d155d6edb",
+      "text_digest": "92c91d7c91476f0a74e37d0801a154bb",
+      "text_counts": {},
+      "numeric": {
+        "Concentration": [0, 0, 0, 998.30016, 998.30016, 1352322.22464, 1352322.22464],
+        "Concentration_2": [0, 0, 0, 998.30016, 998.30016, 1013233.05216, 1013233.05216],
+        "Duration": [0, 0, 0, 139968, 139968, 136118880, 136118880],
+        "ReferenceDivisionTime": [0, 0, 0, 93312, 93312, 92635488, 92635488],
+        "bliss_excess": [408, 0, 0, 33.2602755037, 35.8070927079, 42581.5684911, 45001.025717],
+        "hsa_excess": [408, 0, 0, 55.6768743578, 57.3041019798, 68080.6398728, 69230.6668436],
+        "smooth": [0, 0, 0, 352.443548836, 966.904590774, 183564.308709, 840020.527714]
+      }
+    },
+    "stored::finalMAE_combo_matrix_small::combination::isobolograms": {
+      "nrow": 13962,
+      "columns": ["CI_100x", "CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "iso_level", "log10_ratio_conc", "log2_CI", "normalization_type", "pos_x", "pos_x_ref", "pos_y", "pos_y_ref", "rId"],
+      "key_digest": "48d5a018d8e1562087e5b465d9f41a05",
+      "text_digest": "c7954ce204515c6a1362cde5226637a0",
+      "text_counts": {},
+      "numeric": {
+        "CI_100x": [0, 0, 0, -6188.60876053, 6890.05083405, -64534085.8533, 69919403.1473],
+        "Duration": [0, 0, 0, 1005264, 1005264, 7018250616, 7018250616],
+        "ReferenceDivisionTime": [0, 0, 0, 671920, 671920, 4788098010, 4788098010],
+        "log10_ratio_conc": [0, 0, 0, 10058.8918367, 15757.93471, 59374417.5889, 110931522.657],
+        "log2_CI": [0, 0, 0, -2256.25841645, 3536.19459855, -24761628.481, 33779654.1474],
+        "pos_x": [0, 0, 0, -15879.7663523, 19199.618644, -107725071.502, 130351895.109],
+        "pos_x_ref": [0, 0, 0, -15254.8076745, 19268.0809549, -101003645.905, 130887354.764],
+        "pos_y": [0, 0, 0, -29880.1027284, 30429.8427676, -190537575.86, 197339148.748],
+        "pos_y_ref": [0, 0, 0, -29252.2493966, 30102.3809951, -183635401.546, 194070270.732]
+      }
+    },
+    "stored::finalMAE_combo_matrix_small::combination::all_iso_points": {
+      "nrow": 6839,
+      "columns": ["CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "conc_1", "conc_2", "drug_moa", "drug_moa_2", "fit_type", "iso_level", "normalization_type", "pos_x", "pos_y", "rId"],
+      "key_digest": "682a681963baf8154040a46d510b258b",
+      "text_digest": "7ad56af97f5e211628bd357958bc2081",
+      "text_counts": {
+        "fit_type": {
+          "values": ["by_codil", "by_col", "by_row"],
+          "counts": [1957, 3355, 1527]
+        }
+      },
+      "numeric": {
+        "Duration": [0, 0, 0, 492408, 492408, 1684035360, 1684035360],
+        "ReferenceDivisionTime": [0, 0, 0, 328582, 328582, 1147124388, 1147124388],
+        "conc_1": [0, 0, 0, 1130.34498467, 1130.34498467, 6814767.06515, 6814767.06515],
+        "conc_2": [0, 0, 0, 7840.97314939, 7840.97314939, 25237948.2183, 25237948.2183],
+        "pos_x": [0, 0, 0, -9409.52683373, 10712.8175912, -31247744.1888, 35334799.8534],
+        "pos_y": [0, 0, 0, -14815.5844869, 14977.2703989, -46754966.3283, 47748662.3853]
+      }
+    },
+    "stored::finalMAE_combo_matrix_small::combination::scores": {
+      "nrow": 24,
+      "columns": ["CIScore_50", "CIScore_80", "CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_score", "cId", "clid", "drug_moa", "drug_moa_2", "fit_source", "hsa_score", "normalization_type", "rId"],
+      "key_digest": "3d8a178f5e9351844b73177a8244da7a",
+      "text_digest": "970a89fdb2fb0146f44a67c740cc5793",
+      "text_counts": {},
+      "numeric": {
+        "CIScore_50": [0, 0, 0, -3.0308441634, 4.49270592282, -38.6279589591, 62.2921950106],
+        "CIScore_80": [0, 0, 0, -11.9993068663, 12.5700175856, -232.729374133, 239.657089995],
+        "Duration": [0, 0, 0, 1728, 1728, 21600, 21600],
+        "ReferenceDivisionTime": [0, 0, 0, 1152, 1152, 14688, 14688],
+        "bliss_score": [0, 0, 0, 2.46108969643, 2.46108969643, 35.6333904919, 35.6333904919],
+        "hsa_score": [0, 0, 0, 4.15597656922, 4.15597656922, 57.5587544149, 57.5587544149]
       }
     },
     "stored::finalMAE_combo_matrix_small::single-agent::Normalized": {
@@ -749,6 +1083,75 @@
         "x_mean": [0, 0, 0, 1982.02381224, 2228.8409173, 3761250.39926, 4446755.69644],
         "x_sd_avg": [0, 0, 0, 125.859124235, 125.859124235, 285937.328524, 285937.328524],
         "xc50": [0, 1027, 745, 2533.8190607, 2533.8190607, 5324484.17258, 5324484.17258]
+      }
+    },
+    "stored::finalMAE_combo_matrix::combination::excess": {
+      "nrow": 14400,
+      "columns": ["CellLineName", "Concentration", "Concentration_2", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_excess", "cId", "clid", "drug_moa", "drug_moa_2", "hsa_excess", "normalization_type", "rId", "smooth"],
+      "key_digest": "ed23983a75df792b595d4165d7f0a06c",
+      "text_digest": "27324ae080b30d5c230a05d81e3d23b0",
+      "text_counts": {},
+      "numeric": {
+        "Concentration": [0, 0, 0, 21055.3344, 21055.3344, 166912569.907, 166912569.907],
+        "Concentration_2": [0, 0, 0, 21055.3344, 21055.3344, 153139298.803, 153139298.803],
+        "Duration": [0, 0, 0, 1036800, 1036800, 7465478400, 7465478400],
+        "ReferenceDivisionTime": [0, 0, 0, 691200, 691200, 6039705600, 6039705600],
+        "bliss_excess": [2736, 0, 0, 233.962058077, 326.838828945, 2142688.88392, 2846718.89248],
+        "hsa_excess": [2736, 0, 0, 523.584860925, 585.837484871, 4007967.17954, 4492633.30734],
+        "smooth": [0, 0, 0, 7325.72885611, 8523.41890955, 46136182.0348, 58364993.1652]
+      }
+    },
+    "stored::finalMAE_combo_matrix::combination::isobolograms": {
+      "nrow": 81163,
+      "columns": ["CI_100x", "CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "iso_level", "log10_ratio_conc", "log2_CI", "normalization_type", "pos_x", "pos_x_ref", "pos_y", "pos_y_ref", "rId"],
+      "key_digest": "100343d7dac4bb49b2ae3c89e053f740",
+      "text_digest": "6fbc3fb5b75390189cec633838241fc3",
+      "text_counts": {},
+      "numeric": {
+        "CI_100x": [5, 0, 0, -94849.097064, 98328.6031663, -3292603530.86, 3427632922.72],
+        "Duration": [0, 0, 0, 5843736, 5843736, 237150494352, 237150494352],
+        "ReferenceDivisionTime": [0, 0, 0, 4138606, 4138606, 200361654396, 200361654396],
+        "log10_ratio_conc": [5, 0, 0, 30850.197133, 110543.111425, 1382814442.96, 4427663430.56],
+        "log2_CI": [5, 0, 0, -36589.9971267, 45798.1131869, -1207173910.84, 1587978463.11],
+        "pos_x": [5, 0, 0, -62796.639068, 107431.41059, -2515813799.76, 4385365803.75],
+        "pos_x_ref": [5, 0, 0, -52897.9935257, 109247.422739, -2190787942.12, 4460348627.72],
+        "pos_y": [5, 0, 0, -105941.053502, 130888.246922, -4435592377.65, 5293598481.33],
+        "pos_y_ref": [5, 0, 0, -95588.8668571, 128915.495146, -4096218573.39, 5247150642.39]
+      }
+    },
+    "stored::finalMAE_combo_matrix::combination::all_iso_points": {
+      "nrow": 37199,
+      "columns": ["CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "cId", "clid", "conc_1", "conc_2", "drug_moa", "drug_moa_2", "fit_type", "iso_level", "normalization_type", "pos_x", "pos_y", "rId"],
+      "key_digest": "686f9c9ac6a33d0b126e6e1a2693e4c8",
+      "text_digest": "3b3a9ae459e2e5acce1bb53e0371fbfc",
+      "text_counts": {
+        "fit_type": {
+          "values": ["by_codil", "by_col", "by_row", "NA"],
+          "counts": [10925, 15508, 10761, 5]
+        }
+      },
+      "numeric": {
+        "Duration": [0, 0, 0, 2678328, 2678328, 49816900800, 49816900800],
+        "ReferenceDivisionTime": [0, 0, 0, 1909394, 1909394, 42250414680, 42250414680],
+        "conc_1": [5, 0, 0, 89327.8281416, 89327.8281416, 1394546441.36, 1394546441.36],
+        "conc_2": [5, 0, 0, 154587.250298, 154587.250298, 2919130633.06, 2919130633.06],
+        "pos_x": [5, 0, 0, -34350.0493024, 51133.3454933, -642078552.129, 958100257.345],
+        "pos_y": [5, 0, 0, -51681.6911253, 59404.6777255, -979038323.839, 1098749520.65]
+      }
+    },
+    "stored::finalMAE_combo_matrix::combination::scores": {
+      "nrow": 144,
+      "columns": ["CIScore_50", "CIScore_80", "CellLineName", "DrugName", "DrugName_2", "Duration", "Gnumber", "Gnumber_2", "ReferenceDivisionTime", "Tissue", "bliss_score", "cId", "clid", "drug_moa", "drug_moa_2", "fit_source", "hsa_score", "normalization_type", "rId"],
+      "key_digest": "056011ef2826a472251ef5a7a8dce671",
+      "text_digest": "991bbd45ab8a0d3cf7c91ea133f5dcc3",
+      "text_counts": {},
+      "numeric": {
+        "CIScore_50": [5, 0, 0, -106.089737552, 114.340278932, -5412.50227309, 6095.29272289],
+        "CIScore_80": [5, 0, 0, -285.310537802, 286.9942541, -17743.0342356, 17900.9258246],
+        "Duration": [0, 0, 0, 10368, 10368, 751680, 751680],
+        "ReferenceDivisionTime": [0, 0, 0, 6912, 6912, 607392, 607392],
+        "bliss_score": [0, 0, 0, 13.4047878729, 13.4047878729, 1139.6441668, 1139.6441668],
+        "hsa_score": [0, 0, 0, 24.7498904657, 24.7498904657, 1911.86319693, 1911.86319693]
       }
     },
     "stored::finalMAE_combo_matrix::single-agent::Normalized": {
@@ -880,6 +1283,79 @@
         "x_mean": [0, 0, 0, -257.528807671, 655.810210526, -234664.21616, 569607.785816],
         "x_sd_avg": [0, 0, 0, 0, 0, 0, 0],
         "xc50": [0, 19, 1118, 96.812368797, 96.812368797, 57069.0784935, 57069.0784935]
+      }
+    },
+    "stored::finalMAE_combo_triple::combination::excess": {
+      "nrow": 6372,
+      "columns": ["CellLineName", "Concentration", "Concentration_2", "Concentration_3", "DrugName", "DrugName_2", "DrugName_3", "Duration", "Gnumber", "Gnumber_2", "Gnumber_3", "ReferenceDivisionTime", "Tissue", "bliss_excess", "cId", "clid", "drug_moa", "drug_moa_2", "drug_moa_3", "hsa_excess", "normalization_type", "rId", "smooth"],
+      "key_digest": "eb6def9a7e679584a3d3892712b9f8d2",
+      "text_digest": "8cd8ea311c90970cf89ec10291244370",
+      "text_counts": {},
+      "numeric": {
+        "Concentration": [0, 0, 0, 3272.20608, 3272.20608, 14525389.5677, 14525389.5677],
+        "Concentration_2": [0, 0, 0, 3192.90048, 3192.90048, 10615611.4762, 10615611.4762],
+        "Concentration_3": [0, 0, 0, 2138.4, 2138.4, 6840903.6, 6840903.6],
+        "Duration": [0, 0, 0, 458784, 458784, 1461915216, 1461915216],
+        "ReferenceDivisionTime": [0, 0, 0, 305856, 305856, 994911336, 994911336],
+        "bliss_excess": [1444, 0, 0, -1.20599208213, 217.727105659, 69017.2571076, 786841.667872],
+        "hsa_excess": [1444, 0, 0, 137.496787667, 164.887273914, 545141.878679, 634934.668706],
+        "smooth": [0, 0, 0, -461.620366965, 2658.38878711, -2580162.94499, 8086581.01608]
+      }
+    },
+    "stored::finalMAE_combo_triple::combination::isobolograms": {
+      "nrow": 14030,
+      "columns": ["CI_100x", "CellLineName", "Concentration_3", "DrugName", "DrugName_2", "DrugName_3", "Duration", "Gnumber", "Gnumber_2", "Gnumber_3", "ReferenceDivisionTime", "Tissue", "cId", "clid", "drug_moa", "drug_moa_2", "drug_moa_3", "iso_level", "log10_ratio_conc", "log2_CI", "normalization_type", "pos_x", "pos_x_ref", "pos_y", "pos_y_ref", "rId"],
+      "key_digest": "8d2ada5c9fe7a706f904ccbbb38ee60d",
+      "text_digest": "d15e8f3ea4f5efa570975e8281250696",
+      "text_counts": {},
+      "numeric": {
+        "CI_100x": [68, 0, 0, -6188.60876053, 6890.05083405, -64752735.6503, 70154570.4641],
+        "Concentration_3": [0, 0, 0, 26.4, 26.4, 271864.8, 271864.8],
+        "Duration": [0, 0, 0, 1010160, 1010160, 7086777480, 7086777480],
+        "ReferenceDivisionTime": [0, 0, 0, 675184, 675184, 4834793610, 4834793610],
+        "log10_ratio_conc": [68, 0, 0, 10058.8918367, 15757.93471, 59559487.251, 111285211.425],
+        "log2_CI": [68, 0, 0, -2256.25841645, 3536.19459855, -24846872.1966, 33891967.1345],
+        "pos_x": [68, 0, 0, -15879.7663523, 19199.618644, -108063780.133, 130764491.195],
+        "pos_x_ref": [68, 0, 0, -15254.8076745, 19268.0809549, -101319093.559, 131301311.879],
+        "pos_y": [68, 0, 0, -29880.1027284, 30429.8427676, -191133911.772, 197957474.262],
+        "pos_y_ref": [68, 0, 0, -29252.2493966, 30102.3809951, -184207890.663, 194676765.112]
+      }
+    },
+    "stored::finalMAE_combo_triple::combination::all_iso_points": {
+      "nrow": 6907,
+      "columns": ["CellLineName", "Concentration_3", "DrugName", "DrugName_2", "DrugName_3", "Duration", "Gnumber", "Gnumber_2", "Gnumber_3", "ReferenceDivisionTime", "Tissue", "cId", "clid", "conc_1", "conc_2", "drug_moa", "drug_moa_2", "drug_moa_3", "fit_type", "iso_level", "normalization_type", "pos_x", "pos_y", "rId"],
+      "key_digest": "8a06f87082bd14c3db97206345a3e3ec",
+      "text_digest": "141dbe23beaced66150e075b93dcc0e6",
+      "text_counts": {
+        "fit_type": {
+          "values": ["by_codil", "by_col", "by_row", "NA"],
+          "counts": [1957, 3355, 1527, 68]
+        }
+      },
+      "numeric": {
+        "Concentration_3": [0, 0, 0, 26.4, 26.4, 135561.6, 135561.6],
+        "Duration": [0, 0, 0, 497304, 497304, 1717688016, 1717688016],
+        "ReferenceDivisionTime": [0, 0, 0, 331846, 331846, 1170037396, 1170037396],
+        "conc_1": [68, 0, 0, 1130.34498467, 1130.34498467, 6859137.21193, 6859137.21193],
+        "conc_2": [68, 0, 0, 7840.97314939, 7840.97314939, 25399404.9407, 25399404.9407],
+        "pos_x": [68, 0, 0, -9409.52683373, 10712.8175912, -31442502.6543, 35555077.7444],
+        "pos_y": [68, 0, 0, -14815.5844869, 14977.2703989, -47043021.6644, 48043185.1579]
+      }
+    },
+    "stored::finalMAE_combo_triple::combination::scores": {
+      "nrow": 92,
+      "columns": ["CIScore_50", "CIScore_80", "CellLineName", "Concentration_3", "DrugName", "DrugName_2", "DrugName_3", "Duration", "Gnumber", "Gnumber_2", "Gnumber_3", "ReferenceDivisionTime", "Tissue", "bliss_score", "cId", "clid", "drug_moa", "drug_moa_2", "drug_moa_3", "fit_source", "hsa_score", "normalization_type", "rId"],
+      "key_digest": "39fa294f02af62053ef2524d9b4ec943",
+      "text_digest": "7a20b1d0bbeb7fdd51d27fa7ac9e2cb9",
+      "text_counts": {},
+      "numeric": {
+        "CIScore_50": [68, 0, 0, -3.0308441634, 4.49270592282, -105.073419655, 172.859622034],
+        "CIScore_80": [68, 0, 0, -11.9993068663, 12.5700175856, -657.503354355, 674.67040807],
+        "Concentration_3": [0, 0, 0, 26.4, 26.4, 1647.6, 1647.6],
+        "Duration": [0, 0, 0, 6624, 6624, 308016, 308016],
+        "ReferenceDivisionTime": [0, 0, 0, 4416, 4416, 209576, 209576],
+        "bliss_score": [0, 0, 0, 8.61217498322, 9.37631641879, 400.206233323, 455.110432044],
+        "hsa_score": [0, 0, 0, 12.9045221102, 12.9045221102, 597.369350613, 597.369350613]
       }
     },
     "stored::finalMAE_combo_triple::single-agent::Normalized": {
