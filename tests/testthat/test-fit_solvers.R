@@ -146,7 +146,8 @@ test_that("register_solver adds to the menu", {
   expect_true("never_available" %in% names(get_solvers(available_only = FALSE)))
 
   info <- get_solver_info()
-  expect_identical(names(info), c("name", "description", "available"))
+  expect_identical(names(info), c("name", "description", "available", "package", "fn_name", "session_only"))
+  expect_true(info$session_only[info$name == "nls_port_test"])
   expect_identical(sort(info$name), sort(names(get_solvers(available_only = FALSE))))
   expect_false(info$available[info$name == "never_available"])
   expect_identical(info$description[info$name == "nls_port_test"], "nls port, for the tests")
