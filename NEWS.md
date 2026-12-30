@@ -1,6 +1,9 @@
 ## gDRutils 1.13.44 - 2026-12-28
 * add `rename_role_columns()` for tests with custom column names, and pin the known gaps of such names
 
+## gDRutils 1.13.43 - 2026-12-27
+* add an identity check to the opt-in regression gate: the Metrics of the golden objects compared with `identical()`
+
 ## gDRutils 1.13.42 - 2026-12-22
 * change `flatten()` to leave out the columns that only the fits of other sources fill, e.g. those of PRISM
 
