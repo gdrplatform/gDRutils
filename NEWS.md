@@ -1,3 +1,8 @@
+## gDRutils 1.13.48 - 2026-12-29
+* add `unregister_fit_fn()`, `unregister_solver()` and `get_solver()`; refuse to redefine the built-in entries
+* allow fit functions and solvers written in the session in the registries, and solvers given by name in `fit_args`
+* allow `apply_fit()` and `apply_fits()` to take a registered fit function by name
+
 ## gDRutils 1.13.42 - 2026-12-22
 * change `flatten()` to leave out the columns that only the fits of other sources fill, e.g. those of PRISM
 
