@@ -1,3 +1,6 @@
+## gDRutils 1.13.47 - 2026-12-29
+* fix `convert_se_assay_to_dt()`, `cap_assay_infinities()` and `get_combo_layout()` for a column named `conc`
+
 ## gDRutils 1.13.45 - 2026-12-28
 * change the help example of `register_experiment_type()` to the enzyme-inhibition record of the gDRcore vignette
 * change the help pages of the record fields to say which packages read the normalizations and the metrics
