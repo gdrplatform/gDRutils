@@ -129,6 +129,20 @@ test_that("the gate notices a change of a number beyond the tolerance, and not o
   expect_identical(gate_tolerance(fixture, combo_label)$kind, "fit_combination")
   expect_identical(gate_tolerance(fixture, "regen::g::single-agent::Averaged")$kind, "arithmetic")
   expect_identical(gate_tolerance(fixture, "timecourse::fit_SE.timecourse::Metrics")$kind, "fit")
+  # the assays made from the combination fits: a regenerated one has the class of those fits, a stored one is
+  # only converted
+  for (a in c("excess", "isobolograms", "all_iso_points", "scores")) {
+    expect_identical(gate_tolerance(fixture, paste("regen::g::combination", a, sep = "::"))$kind, "fit_combination")
+    expect_identical(gate_tolerance(fixture, paste("stored::g::combination", a, sep = "::"))$kind, "arithmetic")
+  }
+})
+
+test_that("the stored units include the assays of the combination experiments", {
+  require_gate_data()
+  fixture <- gate_read_fixture(fixture_path())
+  combo <- grep("^stored::finalMAE_combo_matrix_small::combination::", names(fixture$units), value = TRUE)
+  expect_true(all(paste0("stored::finalMAE_combo_matrix_small::combination::",
+                         c("excess", "isobolograms", "all_iso_points", "scores")) %in% combo))
 })
 
 test_that("the gate notices a change of the shape, the keys, the text, the counts and the order", {

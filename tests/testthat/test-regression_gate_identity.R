@@ -72,7 +72,7 @@ test_that("the fit-outcome unit holds the four outcomes and removes its solver",
   reference
 }
 
-test_that("the Metrics of the golden objects and the fit outcomes are identical to the reference", {
+test_that("the fit assays of the golden objects and the fit outcomes are identical to the reference", {
   reference <- .read_identity_reference()
   skip_unless_identity_platform(reference)
   diffs <- gate_identity_compare(reference, gate_identity_units())
@@ -91,4 +91,20 @@ test_that("the identity check catches a move of 1e-12 in one ec50 of a golden ob
   diffs <- gate_identity_compare(reference, units)
   expect_identical(names(diffs), label)
   expect_match(diffs[[label]], sprintf("^column 'ec50', row %d:", row))
+})
+
+test_that("the identity check catches a move of 1e-12 in one score of a golden object", {
+  reference <- .read_identity_reference()
+  skip_unless_identity_platform(reference)
+  units <- gate_identity_units()
+  label <- "stored::finalMAE_combo_matrix_small::combination::scores"
+  expect_true(label %in% names(units))
+  dt <- units[[label]]
+  col <- grep("score", names(dt)[vapply(dt, is.numeric, logical(1))], value = TRUE, ignore.case = TRUE)[1]
+  row <- which(is.finite(dt[[col]]) & dt[[col]] != 0)[1]
+  data.table::set(dt, i = row, j = col, value = dt[[col]][row] * (1 + 1e-12))
+  units[[label]] <- dt
+  diffs <- gate_identity_compare(reference, units)
+  expect_identical(names(diffs), label)
+  expect_match(diffs[[label]], sprintf("^column '%s', row %d:", col, row))
 })
