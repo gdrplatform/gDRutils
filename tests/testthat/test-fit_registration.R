@@ -117,18 +117,19 @@ test_that("a registered solver is chosen by its name", {
   expect_equal(fit_drug_response_metrics(dt, solver = "drc"), fit_drug_response_metrics(dt))
   expect_error(fit_drug_response_metrics(dt, solver = "no_such_solver"), "Unknown solver")
 
-  se <- apply_fit(.registration_se(), fit_drug_response_metrics, "single-agent",
-                  output_assay = "hill_by_name", fit_source = "by_name",
-                  fit_args = list(solver = "drc"))
+  # drc warns "NaNs produced" on some slices of the synthetic data
+  se <- suppressWarnings(apply_fit(.registration_se(), fit_drug_response_metrics, "single-agent",
+                                   output_assay = "hill_by_name", fit_source = "by_name",
+                                   fit_args = list(solver = "drc")))
   rec <- get_fit_provenance(se, "hill_by_name", "by_name")
   expect_identical(rec$solver, "drc")
   expect_identical(rec$solver_package, "gDRutils")
   chk <- check_reproducibility(se, "hill_by_name", "by_name")
   expect_true(all(chk$reproducible), info = paste(chk$detail, collapse = "; "))
 
-  se <- apply_fit(.registration_se(), fit_drug_response_metrics, "single-agent",
-                  output_assay = "hill_session", fit_source = "session",
-                  fit_args = list(solver = "session_drc"))
+  se <- suppressWarnings(apply_fit(.registration_se(), fit_drug_response_metrics, "single-agent",
+                                   output_assay = "hill_session", fit_source = "session",
+                                   fit_args = list(solver = "session_drc")))
   rec <- get_fit_provenance(se, "hill_session", "session")
   expect_identical(rec$solver, "session_drc")
   expect_null(rec$solver_package)
@@ -136,8 +137,8 @@ test_that("a registered solver is chosen by its name", {
 
 
 test_that("apply_fits takes registered names", {
-  se <- apply_fits(.registration_se(), list(hill = "fit_drug_response_metrics"), "single-agent",
-                   fit_source = "by_name")
+  se <- suppressWarnings(apply_fits(.registration_se(), list(hill = "fit_drug_response_metrics"),
+                                    "single-agent", fit_source = "by_name"))
   expect_true("hill" %in% SummarizedExperiment::assayNames(se))
   expect_identical(get_fit_provenance(se, "hill", "by_name")$fn$name, "fit_drug_response_metrics")
 })
@@ -188,8 +189,8 @@ test_that("a package registers a fit function and a solver from .onLoad() like t
                   output_assay = "toy_mean", fit_source = "toy")
   rec <- get_fit_provenance(se, "toy_mean", "toy")$fn
   native_rec <- get_fit_provenance(
-    apply_fit(.registration_se(), "fit_drug_response_metrics", "single-agent",
-              output_assay = "hill", fit_source = "hill"),
+    suppressWarnings(apply_fit(.registration_se(), "fit_drug_response_metrics", "single-agent",
+                               output_assay = "hill", fit_source = "hill")),
     "hill", "hill"
   )$fn
   expect_identical(rec$package, "toyfit")
@@ -201,9 +202,9 @@ test_that("a package registers a fit function and a solver from .onLoad() like t
   chk <- check_reproducibility(se, "toy_mean", "toy")
   expect_true(all(chk$reproducible), info = paste(chk$detail, collapse = "; "))
 
-  se <- apply_fit(.registration_se(), fit_drug_response_metrics, "single-agent",
-                  output_assay = "toy_hill", fit_source = "toy",
-                  fit_args = list(solver = "toy_solver"))
+  se <- suppressWarnings(apply_fit(.registration_se(), fit_drug_response_metrics, "single-agent",
+                                   output_assay = "toy_hill", fit_source = "toy",
+                                   fit_args = list(solver = "toy_solver")))
   rec <- get_fit_provenance(se, "toy_hill", "toy")
   expect_identical(rec$solver, "toy_solver")
   expect_identical(rec$solver_package, "toyfit")
