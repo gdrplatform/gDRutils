@@ -97,11 +97,14 @@ convert_se_assay_to_dt <- function(se,
     if ("normalization_type" %in% names(dt)) {
       dt <- dt[!is.na(normalization_type)]
     }
+    # a single variable in i is evaluated outside the table, so a column named like the variable is no problem
     if (conc %in% names(dt)) {
-      dt <- dt[!is.na(get(conc))]
+      keep <- !is.na(dt[[conc]])
+      dt <- dt[keep]
     }
     if (masked_tag %in% names(dt)) {
-      dt <- dt[get(masked_tag) == FALSE]
+      keep <- dt[[masked_tag]] == FALSE
+      dt <- dt[keep]
     }
   }
   if (include_metadata) {

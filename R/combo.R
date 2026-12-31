@@ -243,9 +243,10 @@ get_combo_layout <- function(dt,
   group_cols <- c(name_cols, intersect(id_cols, names(dt)), additional_group_cols)
 
   # the wells with both drugs, one row per pair of concentrations
-  both <- dt[get(conc) > 0 & get(conc_2) > 0, c(group_cols, conc, conc_2), with = FALSE]
-  both[, conc_1_r := round_concentration(get(conc))]
-  both[, conc_2_r := round_concentration(get(conc_2))]
+  keep <- dt[[conc]] > 0 & dt[[conc_2]] > 0
+  both <- dt[keep, c(group_cols, conc, conc_2), with = FALSE]
+  data.table::set(both, j = "conc_1_r", value = round_concentration(both[[conc]]))
+  data.table::set(both, j = "conc_2_r", value = round_concentration(both[[conc_2]]))
   both <- unique(both[, c(group_cols, "conc_1_r", "conc_2_r"), with = FALSE])
 
   out <- both[, list(n_conc_1 = data.table::uniqueN(conc_1_r),

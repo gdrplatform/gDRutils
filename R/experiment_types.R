@@ -37,13 +37,15 @@
 #                      direction ("lower_is_stronger", "higher_is_stronger" or "none") and unit (the
 #                      scale of the normalized value: "dimensionless", "percent" or "" for not
 #                      declared). Every slicing value of a fit profile of the type that slices
-#                      by normalization_type is declared here. Nothing reads the field yet; the fit
-#                      helpers, the plots and the report will
+#                      by normalization_type is declared here. gDRcore reads the field for the
+#                      normalizations a step works on, gDRplots for the default normalization of a
+#                      plot and the label of its response axis; the report does not read it yet
 #   metrics            list of entries, one per column of the Metrics assay the type declares: name,
 #                      label, better ("lower", "higher" or "none": the direction of a stronger effect)
 #                      and normalizations (character; the ids it applies to, empty for all of the
 #                      record). A metric has no unit field: the concentration-derived metrics are
-#                      expressed in the concentration unit of the data. Nothing reads the field yet
+#                      expressed in the concentration unit of the data. gDRplots reads the label for
+#                      the y axis of the single-agent metric boxplots
 #   report             flag; does the analysis report know the type
 #   fixed_headers      character; headers of pipeline-created tables that are not roles and are not
 #                      customizable
@@ -669,8 +671,9 @@ get_experiment_types <- function(status = NULL) {
 #'     computed from alternative data lists in \code{requires} the data of the fallback and says in
 #'     its \code{description} what the
 #'     alternative is: \code{GR} uses the day 0 readouts when every well has one, and otherwise needs
-#'     the reference division time of the cell line and the treatment duration. Nothing in the
-#'     package reads the entries yet.}
+#'     the reference division time of the cell line and the treatment duration. gDRcore reads the
+#'     entries for the normalizations a step works on, and gDRplots for the default normalization of
+#'     a plot and the label of its response axis.}
 #'   \item{\code{metrics}}{The columns of the \code{Metrics} assay that the type declares, an
 #'     unnamed list with one entry per column. An entry has \code{name} (the name of the column,
 #'     for example \code{"xc50"}), \code{label}, \code{better} (\code{"lower"} or \code{"higher"}: the
@@ -678,8 +681,8 @@ get_experiment_types <- function(status = NULL) {
 #'     effect, such as a count or the quality of a fit) and \code{normalizations} (the ids of the normalizations
 #'     the metric applies to; empty when it applies to all the normalizations of the record).
 #'     The concentration-derived metrics (\code{xc50}, \code{ec50}, \code{maxlog10Concentration})
-#'     are expressed in the concentration unit of the data; a metric has no unit field. Nothing in
-#'     the package reads the entries yet.}
+#'     are expressed in the concentration unit of the data; a metric has no unit field. gDRplots
+#'     reads the label for the y axis of the single-agent metric boxplots.}
 #'   \item{\code{report}}{Does the analysis report handle the type?}
 #'   \item{\code{fixed_headers}}{Headers of tables the pipeline creates that are not
 #'     identifier roles and cannot be customized.}
@@ -743,7 +746,8 @@ get_experiment_type <- function(name) {
 #' \code{\link{register_experiment_type}} declares its own, or the slicing values of its fit
 #' profiles when it declares none.
 #'
-#' The function reads the declaration only: nothing else in the package uses it yet.
+#' gDRcore calls it for the normalizations a step works on, and gDRplots for the normalizations a
+#' plot may draw.
 #'
 #' @param name string; the name (\code{"single-agent"}) or the key (\code{"sa"}) of the type.
 #'
@@ -815,8 +819,10 @@ get_experiment_normalizations <- function(name) {
 #' \code{normalization_type} are read as normalization ids, as the built-in fit profiles do; a fit
 #' profile that slices by another column (for example \code{assay_type}) is not held to this, and
 #' its values are not derived as normalizations. An entry without an \code{id} or without a
-#' \code{label} is refused, and the ids are unique. Nothing in the package reads the two fields
-#' yet; the fit helpers, the plots and the report will.
+#' \code{label} is refused, and the ids are unique. gDRcore reads the normalizations for what a step
+#' works on; gDRplots reads them for the default normalization of a plot and the label of its
+#' response axis, and the metrics for the label of the y axis of the single-agent metric boxplots.
+#' The analysis report reads neither yet.
 #'
 #' A normalization declares the scale of its value in \code{unit}: \code{"dimensionless"} (a plain
 #' number, whatever its anchors, which the description states), \code{"percent"} (the same ratio
@@ -883,27 +889,29 @@ get_experiment_normalizations <- function(name) {
 #'   get_supported_experiments()
 #' })
 #'
-#' # A biochemical type with its own normalization, enzyme inhibition (EI), and two metrics. The
-#' # slicing value of the fit profile is the id of the normalization.
+#' # A biochemical type with its own normalization, enzyme inhibition (EI), and two metrics: the
+#' # record of the section "Bring your own experiment type" of the custom-fitting vignette of
+#' # gDRcore. The value is the enzyme activity left, 1 without inhibitor. The slicing value of the
+#' # fit profile is the id of the normalization.
 #' with_experiment_types({
 #'   register_fit_profile("enzyme-inhibition", slicing_cols = "normalization_type",
 #'                        slicing_values = "EI", input_assay = "Averaged")
 #'   register_experiment_type(
 #'     name = "enzyme-inhibition", key = "ei",
 #'     nested_roles = "concentration",
-#'     assays = list(normalized = "Normalized", averaged = "Averaged", metrics = "Metrics"),
+#'     assays = list(averaged = "Averaged", metrics = "Metrics"),
 #'     fit_profiles = "enzyme-inhibition",
+#'     required_metadata = character(0),
 #'     normalizations = list(
-#'       list(id = "EI", label = "Enzyme inhibition (percent)",
-#'            description = "Inhibition of the enzyme activity relative to the uninhibited control",
-#'            requires = "enzyme_activity_control", direction = "higher_is_stronger",
-#'            unit = "percent")
+#'       list(id = "EI", label = "Enzyme activity (fraction of control)",
+#'            description = "Enzyme activity relative to the uninhibited control: 1 without inhibitor",
+#'            direction = "lower_is_stronger", unit = "dimensionless")
 #'     ),
 #'     metrics = list(
-#'       list(name = "xc50", label = "IC50", better = "lower"),
-#'       list(name = "x_max", label = "Maximal inhibition", better = "higher",
-#'            normalizations = "EI")
-#'     )
+#'       list(name = "ec50", label = "IC50", better = "lower"),
+#'       list(name = "h", label = "Hill coefficient")
+#'     ),
+#'     description = "Compounds x targets, enzyme activity over a dilution series"
 #'   )
 #'   get_experiment_normalizations("enzyme-inhibition")
 #' })
