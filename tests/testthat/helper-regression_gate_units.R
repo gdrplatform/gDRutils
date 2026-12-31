@@ -2,11 +2,14 @@
 #
 # gDRutils owns the conversion of the assays of a stored object into tables, so its units are the
 # Normalized, Averaged and Metrics assays of every experiment of the golden objects of gDRtestData
-# (finalMAE_*.qs2): the objects are read as they are, and only the code of gDRutils runs on them. The
-# units that run the gDRcore pipeline (regenerated datasets, the time-course plate) are gDRcore's.
+# (finalMAE_*.qs2), with the excess, isobolograms, all_iso_points and scores of the combination
+# experiments: the objects are read as they are, and only the code of gDRutils runs on them. The units
+# that run the gDRcore pipeline (regenerated datasets, the time-course plate) are gDRcore's.
 # The same split as in the digest script that the CI pipeline runs outside this package: its "stored::" units.
 
 .GATE_ASSAYS <- c("Normalized", "Averaged", "Metrics")
+# the assays that a combination experiment holds besides those, all made from its fits
+.GATE_COMBO_ASSAYS <- c("excess", "isobolograms", "all_iso_points", "scores")
 
 gate_golden_files <- function() {
   sort(list.files(system.file("testdata", package = "gDRtestData"), pattern = "^finalMAE_.*\\.qs2$",
@@ -28,7 +31,7 @@ gate_units <- function() {
     nm <- sub("\\.qs2$", "", basename(f))
     mae <- qs2::qs_read(f)
     for (e in names(MultiAssayExperiment::experiments(mae))) {
-      for (a in .GATE_ASSAYS) {
+      for (a in c(.GATE_ASSAYS, .GATE_COMBO_ASSAYS)) {
         dt <- gate_assay_dt(mae[[e]], a)
         if (!is.null(dt)) units[[paste("stored", nm, e, a, sep = "::")]] <- gate_summarize_unit(dt)
       }
@@ -68,15 +71,20 @@ gate_fit_outcomes <- function() {
 }
 
 # The tables of the identity check (helper-regression_gate_identity.R): the Metrics of every experiment of
-# the golden objects, and the four fit outcomes.
+# the golden objects, the excess and scores of their combination experiments, and the four fit outcomes. The
+# isobolograms are left out: their full tables would be two thirds of the reference, and the gate compares
+# their summaries within the tolerance of the combination fits.
+.GATE_IDENTITY_COMBO_ASSAYS <- c("excess", "scores")
 gate_identity_units <- function() {
   units <- list()
   for (f in gate_golden_files()) {
     nm <- sub("\\.qs2$", "", basename(f))
     mae <- qs2::qs_read(f)
     for (e in names(MultiAssayExperiment::experiments(mae))) {
-      dt <- gate_identity_table(mae[[e]], "Metrics")
-      if (!is.null(dt)) units[[paste("stored", nm, e, "Metrics", sep = "::")]] <- dt
+      for (a in c("Metrics", .GATE_IDENTITY_COMBO_ASSAYS)) {
+        dt <- gate_identity_table(mae[[e]], a)
+        if (!is.null(dt)) units[[paste("stored", nm, e, a, sep = "::")]] <- dt
+      }
     }
   }
   units[["synthetic::fit_outcomes::Metrics"]] <- gate_fit_outcomes()

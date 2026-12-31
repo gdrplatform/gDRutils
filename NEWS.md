@@ -1,3 +1,6 @@
+## gDRutils 1.13.50 - 2026-12-30
+* add the excess, isobolograms and scores of the combination golden objects to the opt-in regression gate
+
 ## gDRutils 1.13.49 - 2026-12-30
 * add a design note on the record schema: versions, the fields added once, reserved fields and the gate
 
