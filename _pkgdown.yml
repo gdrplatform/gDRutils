@@ -64,6 +64,7 @@ reference:
   - get_fit_fns
   - get_fit_fn
   - register_fit_fn
+  - unregister_fit_fn
 - title: Concentration units
   desc: >
     The unit table, the conversion between molar units and the unit of

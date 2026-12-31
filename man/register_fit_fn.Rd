@@ -4,7 +4,15 @@
 \alias{register_fit_fn}
 \title{Register or update a fit function}
 \usage{
-register_fit_fn(name, package, fn_name = name, data_type, available = NULL)
+register_fit_fn(
+  name,
+  package = NULL,
+  fn_name = name,
+  data_type,
+  available = NULL,
+  fn = NULL,
+  check = !is.null(fn)
+)
 }
 \arguments{
 \item{name}{string; unique identifier, conventionally the function name.}
@@ -22,31 +30,50 @@ a function may serve more than one profile.}
 Evaluated by \code{\link{get_fit_fns}} to decide whether the function can
 run here — \code{musyc_available} for a fit needing Python, for instance.
 \code{NULL} means available whenever the package is installed.}
+
+\item{fn}{the function, for a function written in the session. Give either
+\code{package} or \code{fn}.}
+
+\item{check}{logical; call the function on a small synthetic slice before
+registering it, and refuse it if the call fails or does not return a named
+list or a one-row \code{data.frame} with a number in it. Done for the
+\code{"single-agent"}, \code{"co-dilution"} and
+\code{"time-course-standard"} profiles, whose slices hold one row per
+concentration. Defaults to \code{TRUE} when \code{fn} is given; an entry
+given by package and name is not looked up at registration, so that
+registering from \code{.onLoad()} runs no code.}
 }
 \value{
 Invisibly, the registered entry.
 }
 \description{
 Adds a fit function to the registry read by \code{\link{get_fit_fns}}, or
-overwrites an entry of the same name. The entry is available immediately in
-the current R session and is not saved anywhere: register it again after
-restarting R, or from the registering package's \code{.onLoad()}.
+overwrites an entry of the same name. The built-in functions of gDRutils
+cannot be redefined.
 }
 \details{
-Registering a function does not change how it is called.
-\code{\link{apply_fit}} takes the function itself, with or without an entry
-here.
+A function of a package is registered by its package and exported name, and
+is looked up each time it is used, as the built-ins are. A package registers
+its functions from its \code{.onLoad()}; the entries are then the same as the
+built-in ones in every respect.
+
+A function written in the session is registered with \code{fn}. Its entry
+holds the function itself, is marked \code{session_only} by
+\code{\link{get_fit_fns}} and is gone when R restarts. A function passed in
+\code{fn} that a package exports is registered by its package and name.
+
+A registered function can be passed to \code{\link{apply_fit}} by its name.
+\code{apply_fit} also takes any function, registered or not.
 }
 \examples{
-register_fit_fn(
-  "fit_drug_response_metrics",
-  package = "gDRutils",
-  data_type = "single-agent"
-)
-get_fit_fn("fit_drug_response_metrics")
+mean_fit <- function(dt) list(x_mean = mean(dt$x, na.rm = TRUE))
+register_fit_fn("mean_fit", fn = mean_fit, data_type = "single-agent")
+get_fit_fns()[, c("name", "package", "session_only")]
+unregister_fit_fn("mean_fit")
 
 }
 \seealso{
-\code{\link{get_fit_fns}}, \code{\link{register_fit_profile}}
+\code{\link{get_fit_fns}}, \code{\link{unregister_fit_fn}},
+\code{\link{register_fit_profile}}
 }
 \keyword{fit_registry}

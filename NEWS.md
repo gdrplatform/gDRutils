@@ -1,3 +1,8 @@
+## gDRutils 1.13.51 - 2026-12-31
+* add `unregister_fit_fn()`, `unregister_solver()` and `get_solver()`; refuse to redefine the built-in entries
+* allow fit functions and solvers written in the session in the registries, and solvers given by name in `fit_args`
+* allow `apply_fit()` and `apply_fits()` to take a registered fit function by name
+
 ## gDRutils 1.13.49 - 2026-12-30
 * add a design note on the record schema: versions, the fields added once, reserved fields and the gate
 

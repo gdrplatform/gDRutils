@@ -11,7 +11,8 @@ get_solvers(available_only = TRUE)
 \code{available()} check passes.}
 }
 \value{
-named list of solver functions.
+named list of solver functions. A solver whose package is not installed
+is left out.
 }
 \description{
 List the registered solvers

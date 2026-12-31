@@ -26,7 +26,8 @@ apply_fit(
 
 \item{fit_fn}{function(\code{data.table}) returning a named list or
 single-row data.frame.  Receives data already filtered to one
-\code{slicing_cols} combination.}
+\code{slicing_cols} combination.  May also be the name of a registered
+fit function (see \code{\link{register_fit_fn}}).}
 
 \item{data_type}{one of \code{"single-agent"}, \code{"co-dilution"},
 \code{"combination"}, \code{"time-course"}.  Resolves profile defaults.}

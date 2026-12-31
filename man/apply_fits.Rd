@@ -23,7 +23,8 @@ apply_fits(
 
 \item{fit_fns}{named list of functions.  Each name becomes an output assay
 name; each value is a function(\code{data.table}) → named list (or a named
-list of named lists for the shared pre-computation pattern).}
+list of named lists for the shared pre-computation pattern), or the name
+of a registered fit function.}
 
 \item{data_type}{one of \code{"single-agent"}, \code{"co-dilution"},
 \code{"combination"}, \code{"time-course"}.}

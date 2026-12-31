@@ -136,44 +136,130 @@ solver_drc <- function(conc, x, model, control = list()) {
 #' @keywords internal
 .ensure_solvers <- function() {
   if (!isTRUE(.solver_registry_state$loaded)) {
-    .solver_registry_state$loaded <- TRUE   # first: register_solver() calls back here
+    .solver_registry_state$loaded <- TRUE
     .register_default_solvers()
+    .solver_registry_state$builtin <- ls(.solver_registry)
   }
   invisible(NULL)
 }
 
 
+#' @keywords internal
+.builtin_solvers <- function() {
+  .ensure_solvers()
+  .solver_registry_state$builtin
+}
+
+
 #' Register a solver for the Hill fit
 #'
-#' Records a solver under a name so it can be listed with \code{get_solvers()}. Any
-#' function with the \code{\link{solver_drc}} signature can be passed to
-#' \code{fit_drug_response_metrics(solver = )} whether or not it is registered; the
-#' registry is a menu.
+#' Records a solver under a name. A registered solver can be chosen by its name,
+#' \code{fit_args = list(solver = "name")} in \code{\link{apply_fit}} or
+#' \code{fit_drug_response_metrics(solver = "name")}, and is listed by
+#' \code{get_solvers()}. Any function with the \code{\link{solver_drc}}
+#' signature can also be passed itself, registered or not. The built-in solvers
+#' cannot be redefined.
+#'
+#' Solvers are registered as fit functions are (see \code{\link{register_fit_fn}}):
+#' a solver of a package by its package and exported name, from the package's
+#' \code{.onLoad()}, and looked up when it is used; a solver written in the session
+#' with \code{fn}, for the session only.
 #'
 #' @param name string, the solver's name.
-#' @param fn the solver function.
+#' @param fn the solver function, for a solver written in the session. Give either
+#'   \code{fn} or \code{package}. Its argument names are checked here.
 #' @param description string, what it does.
 #' @param available function of no arguments returning \code{TRUE} when the solver can
 #'   run (e.g. its package is installed). Defaults to always available.
+#' @param package string; package exporting the solver.
+#' @param fn_name string; the exported name, when it differs from \code{name}.
 #'
 #' @return \code{NULL}, invisibly.
 #'
 #' @examples
-#' register_solver("drc", solver_drc, "drc::drm, L-BFGS-B within the model bounds")
-#' names(get_solvers())
+#' my_solver <- function(conc, x, model, control = list()) solver_drc(conc, x, model, control)
+#' register_solver("my_drc", my_solver, "drc, registered for the example")
+#' get_solver_info()
+#' unregister_solver("my_drc")
 #'
+#' @seealso \code{\link{unregister_solver}}, \code{\link{get_solver}}
 #' @keywords fit_curves
 #' @export
-register_solver <- function(name, fn, description = NA_character_,
-                            available = function() TRUE) {
+register_solver <- function(name, fn = NULL, description = NA_character_,
+                            available = function() TRUE, package = NULL, fn_name = name) {
   checkmate::assert_string(name)
-  checkmate::assert_function(fn, args = c("conc", "x", "model", "control"))
+  checkmate::assert_function(fn, args = c("conc", "x", "model", "control"), null.ok = TRUE)
   checkmate::assert_string(description, na.ok = TRUE)
   checkmate::assert_function(available)
-  .ensure_solvers()
-  assign(name, list(fn = fn, description = description, available = available),
-         envir = .solver_registry)
+  checkmate::assert_string(package, null.ok = TRUE)
+  checkmate::assert_string(fn_name)
+  if (name %in% .builtin_solvers()) {
+    stop(sprintf("'%s' is a built-in solver and cannot be redefined. Built-in solvers: %s",
+                 name, toString(.builtin_solvers())), call. = FALSE)
+  }
+  entry <- c(.registry_ref(name, package, fn_name, fn),
+             list(description = description, available = available))
+  assign(name, entry, envir = .solver_registry)
   invisible(NULL)
+}
+
+
+#' Remove a registered solver
+#'
+#' @param name string, the solver's name. The built-in solvers cannot be removed.
+#'
+#' @return Invisibly, the removed entry.
+#'
+#' @examples
+#' my_solver <- function(conc, x, model, control = list()) solver_drc(conc, x, model, control)
+#' register_solver("my_drc", my_solver)
+#' unregister_solver("my_drc")
+#'
+#' @seealso \code{\link{register_solver}}
+#' @keywords fit_curves
+#' @export
+unregister_solver <- function(name) {
+  checkmate::assert_string(name)
+  if (name %in% .builtin_solvers()) {
+    stop(sprintf("'%s' is a built-in solver and cannot be removed", name), call. = FALSE)
+  }
+  if (!exists(name, envir = .solver_registry, inherits = FALSE)) {
+    stop(sprintf("'%s' is not a registered solver. Registered: %s",
+                 name, toString(ls(.solver_registry))), call. = FALSE)
+  }
+  entry <- get(name, envir = .solver_registry)
+  rm(list = name, envir = .solver_registry)
+  invisible(entry)
+}
+
+
+#' Get a registered solver
+#'
+#' @param name string, the solver's name.
+#'
+#' @return The solver function. Stops if the name is not registered, or if its
+#'   package is not installed.
+#'
+#' @examples
+#' get_solver("drc")
+#'
+#' @seealso \code{\link{get_solvers}}
+#' @keywords fit_curves
+#' @export
+get_solver <- function(name) {
+  checkmate::assert_string(name)
+  .ensure_solvers()
+  if (!exists(name, envir = .solver_registry, inherits = FALSE)) {
+    stop(sprintf("Unknown solver '%s'. Registered: %s",
+                 name, toString(ls(.solver_registry))), call. = FALSE)
+  }
+  entry <- get(name, envir = .solver_registry)
+  fn <- .resolve_ref(entry)
+  if (is.null(fn)) {
+    stop(sprintf("solver '%s' is registered from package '%s', which does not export it here.",
+                 name, entry$package), call. = FALSE)
+  }
+  fn
 }
 
 
@@ -182,7 +268,8 @@ register_solver <- function(name, fn, description = NA_character_,
 #' @param available_only logical; if \code{TRUE} (default), only solvers whose
 #'   \code{available()} check passes.
 #'
-#' @return named list of solver functions.
+#' @return named list of solver functions. A solver whose package is not installed
+#'   is left out.
 #'
 #' @examples
 #' names(get_solvers())
@@ -192,12 +279,11 @@ register_solver <- function(name, fn, description = NA_character_,
 get_solvers <- function(available_only = TRUE) {
   checkmate::assert_flag(available_only)
   .ensure_solvers()
-  out <- lapply(ls(.solver_registry), function(nm) get(nm, envir = .solver_registry))
-  names(out) <- ls(.solver_registry)
+  entries <- mget(ls(.solver_registry), envir = .solver_registry)
   if (available_only) {
-    out <- Filter(function(s) isTRUE(tryCatch(s$available(), error = function(e) FALSE)), out)
+    entries <- Filter(function(s) isTRUE(tryCatch(s$available(), error = function(e) FALSE)), entries)
   }
-  lapply(out, `[[`, "fn")
+  Filter(Negate(is.null), lapply(entries, .resolve_ref))
 }
 
 
@@ -208,11 +294,13 @@ get_solvers <- function(available_only = TRUE) {
 #' advance.
 #'
 #' @param available_only logical; if \code{TRUE}, only solvers whose
-#'   \code{available()} check passes. Defaults to \code{FALSE}, so a solver that
-#'   cannot run is still listed, and marked.
+#'   \code{available()} check passes and whose package is installed. Defaults to
+#'   \code{FALSE}, so a solver that cannot run is still listed, and marked.
 #'
 #' @return \code{data.frame} with one row per solver: \code{name},
-#'   \code{description} and \code{available}.
+#'   \code{description}, \code{available}, \code{package}, \code{fn_name} and
+#'   \code{session_only} (\code{TRUE} for a solver registered from the session,
+#'   whose \code{package} and \code{fn_name} are \code{NA}).
 #'
 #' @examples
 #' get_solver_info()
@@ -223,13 +311,16 @@ get_solver_info <- function(available_only = FALSE) {
   checkmate::assert_flag(available_only)
   .ensure_solvers()
   nms <- ls(.solver_registry)
-  entries <- lapply(nms, function(nm) get(nm, envir = .solver_registry))
+  entries <- mget(nms, envir = .solver_registry)
   out <- data.frame(
     name = nms,
     description = vapply(entries, function(s) as.character(s$description), character(1)),
     available = vapply(entries, function(s) {
-      isTRUE(tryCatch(s$available(), error = function(e) FALSE))
+      !is.null(.resolve_ref(s)) && isTRUE(tryCatch(s$available(), error = function(e) FALSE))
     }, logical(1)),
+    package = vapply(entries, function(s) as.character(s$package), character(1)),
+    fn_name = vapply(entries, function(s) as.character(s$fn_name), character(1)),
+    session_only = vapply(entries, function(s) isTRUE(s$session_only), logical(1)),
     stringsAsFactors = FALSE
   )
   if (available_only) {
@@ -240,8 +331,29 @@ get_solver_info <- function(available_only = FALSE) {
 }
 
 
+# The registered name of a solver function, or NULL when it is not registered.
+#' @keywords internal
+.solver_name <- function(fn) {
+  .ensure_solvers()
+  for (nm in ls(.solver_registry)) {
+    if (identical(.resolve_ref(get(nm, envir = .solver_registry)), fn)) return(nm)
+  }
+  NULL
+}
+
+
+# A solver given by name or as a function, as a function.
+#' @keywords internal
+.as_solver <- function(solver) {
+  if (is.character(solver) && length(solver) == 1L) get_solver(solver) else solver
+}
+
+
 #' @keywords internal
 .register_default_solvers <- function() {
-  register_solver("drc", solver_drc,
-                  "drc::drm with LL.3u/LL.4 within the model bounds (stats::optim L-BFGS-B)")
+  assign("drc", c(
+    .registry_ref("drc", "gDRutils", "solver_drc", NULL),
+    list(description = "drc::drm with LL.3u/LL.4 within the model bounds (stats::optim L-BFGS-B)",
+         available = function() TRUE)
+  ), envir = .solver_registry)
 }
